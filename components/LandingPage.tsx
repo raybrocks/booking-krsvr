@@ -59,7 +59,7 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": "5.0",
-      "reviewCount": "28"
+      "reviewCount": "40"
     },
     "offers": {
       "@type": "AggregateOffer",

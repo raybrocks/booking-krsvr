@@ -124,7 +124,7 @@ export default function VrUtdrikningslagPage() {
         "aggregateRating": {
           "@type": "AggregateRating",
           "ratingValue": 5.0,
-          "reviewCount": 28
+          "reviewCount": 40
         }
       },
       {

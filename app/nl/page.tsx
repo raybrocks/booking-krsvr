@@ -120,7 +120,7 @@ export default function DutchLandingPage() {
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: 5.0,
-        reviewCount: 25,
+        reviewCount: 40,
       },
     },
     {

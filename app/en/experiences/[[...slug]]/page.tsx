@@ -367,7 +367,7 @@ export default async function EnglishExperiencesPage({
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: 5.0,
-        reviewCount: 25,
+        reviewCount: 40,
       },
     };
   } else if (experiences.length > 0) {

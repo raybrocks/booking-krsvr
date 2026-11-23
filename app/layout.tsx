@@ -199,7 +199,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": "5.0",
-      "reviewCount": "28"
+      "reviewCount": "40"
     },
     "memberOf": {
       "@type": "Organization",
