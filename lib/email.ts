@@ -1013,6 +1013,40 @@ export async function sendAdminNewGiftCardEmail(giftCard: any) {
   }
 }
 
+async function sendAccountingVoucherPdfEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  filename: string;
+  pdfBuffer: Buffer;
+}): Promise<{ id: string | null; error: string | null }> {
+  if (!process.env.RESEND_API_KEY) {
+    return { id: null, error: 'RESEND_API_KEY is not set' };
+  }
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: 'KRS VR Arena Regnskap <booking@donotreply.krsvr.no>',
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+      attachments: [
+        {
+          filename: params.filename,
+          content: params.pdfBuffer,
+        },
+      ],
+    });
+
+    if (error) {
+      return { id: null, error: error.message || JSON.stringify(error) };
+    }
+    return { id: data?.id || null, error: null };
+  } catch (err: any) {
+    return { id: null, error: err?.message || 'Unknown Resend error' };
+  }
+}
+
 export async function sendDailySettlementVoucherEmail(params: {
   to: string;
   day: {
@@ -1036,10 +1070,6 @@ export async function sendDailySettlementVoucherEmail(params: {
   };
   pdfBuffer: Buffer;
 }): Promise<{ id: string | null; error: string | null }> {
-  if (!process.env.RESEND_API_KEY) {
-    return { id: null, error: 'RESEND_API_KEY is not set' };
-  }
-
   const { to, day, pdfBuffer } = params;
   const filename = `Dagsoppgjor_${day.settlementCode}_${day.date}.pdf`;
   const fmt = (n: number) =>
@@ -1074,27 +1104,70 @@ export async function sendDailySettlementVoucherEmail(params: {
     </div>
   `;
 
-  try {
-    const { data, error } = await resend.emails.send({
-      from: 'KRS VR Arena Regnskap <booking@donotreply.krsvr.no>',
-      to,
-      subject: `Vipps Dagsoppgjør ${day.settlementCode} (${day.date}) – Krs VR Arena AS`,
-      html,
-      attachments: [
-        {
-          filename,
-          content: pdfBuffer,
-        },
-      ],
+  return sendAccountingVoucherPdfEmail({
+    to,
+    subject: `Vipps Dagsoppgjør ${day.settlementCode} (${day.date}) – Krs VR Arena AS`,
+    html,
+    filename,
+    pdfBuffer,
+  });
+}
+
+export async function sendGiftCardMonthlyVoucherEmail(params: {
+  to: string;
+  monthData: {
+    reportCode: string;
+    month: string;
+    periodEndDate: string;
+    paidRedemptionCount: number;
+    paidTotalAmount: number;
+    revenue0VatBasis: number;
+    revenue12VatBasis: number;
+    outgoingVat: number;
+    goodwillRedemptionCount: number;
+    goodwillTotalAmount: number;
+    soldPaidCount: number;
+    soldPaidAmount: number;
+  };
+  pdfBuffer: Buffer;
+}): Promise<{ id: string | null; error: string | null }> {
+  const { to, monthData, pdfBuffer } = params;
+  const code = monthData.reportCode || `MND-${monthData.month}`;
+  const filename = `Gavekort_Innlosning_${code}_${monthData.month}.pdf`;
+  const fmt = (n: number) =>
+    Number(n || 0).toLocaleString('nb-NO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     });
 
-    if (error) {
-      return { id: null, error: error.message || JSON.stringify(error) };
-    }
-    return { id: data?.id || null, error: null };
-  } catch (err: any) {
-    return { id: null, error: err?.message || 'Unknown Resend error' };
-  }
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; max-width: 600px; line-height: 1.5;">
+      <h2 style="margin: 0 0 8px 0; font-size: 18px;">Gavekort Innløsningsrapport ${code} (${monthData.month})</h2>
+      <p style="margin: 0 0 12px 0; font-size: 13px; color: #4b5563;">
+        Krs VR Arena AS · Org.nr 936 318 878${monthData.outgoingVat > 0 || monthData.revenue12VatBasis > 0 ? ' MVA' : ''} · Bilagsdato: ${monthData.periodEndDate}
+      </p>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px;">
+        <tr><td style="padding: 4px 0; color: #4b5563;">Betalte gavekortinnløsninger:</td><td style="padding: 4px 0; text-align: right; font-weight: 600;">${monthData.paidRedemptionCount} stk</td></tr>
+        <tr><td style="padding: 4px 0; color: #4b5563;">Innløst 0 % MVA:</td><td style="padding: 4px 0; text-align: right;">${fmt(monthData.revenue0VatBasis)} kr</td></tr>
+        <tr><td style="padding: 4px 0; color: #4b5563;">MVA-pliktig grunnlag (12 %):</td><td style="padding: 4px 0; text-align: right;">${fmt(monthData.revenue12VatBasis)} kr</td></tr>
+        <tr><td style="padding: 4px 0; color: #4b5563;">Utgående MVA (12 %):</td><td style="padding: 4px 0; text-align: right;">${fmt(monthData.outgoingVat)} kr</td></tr>
+        <tr style="border-top: 1px solid #d1d5db;"><td style="padding: 6px 0; font-weight: 700;">Sum innløste betalte gavekort (inkl. MVA):</td><td style="padding: 6px 0; text-align: right; font-weight: 700;">${fmt(monthData.paidTotalAmount)} kr</td></tr>
+        <tr><td style="padding: 4px 0; color: #4b5563;">Solgte betalte gavekort i perioden (0 % MVA):</td><td style="padding: 4px 0; text-align: right;">${fmt(monthData.soldPaidAmount)} kr (${monthData.soldPaidCount} stk)</td></tr>
+        <tr><td style="padding: 4px 0; color: #4b5563;">Goodwill-innløsninger (ikke inntektsført):</td><td style="padding: 4px 0; text-align: right;">${fmt(monthData.goodwillTotalAmount)} kr (${monthData.goodwillRedemptionCount} stk)</td></tr>
+      </table>
+      <p style="margin: 0; font-size: 12px; color: #6b7280;">
+        Fullstendig spesifikasjon ligger vedlagt som PDF (${filename}). Kontering i Fiken (Fri postering): Debet 2900/2970 Gavekortgjeld -> Kredit 3050 Salgsinntekt tjenester (12 % MVA).
+      </p>
+    </div>
+  `;
+
+  return sendAccountingVoucherPdfEmail({
+    to,
+    subject: `Gavekort Innløsning ${code} (${monthData.month}) – Krs VR Arena AS`,
+    html,
+    filename,
+    pdfBuffer,
+  });
 }
 
 

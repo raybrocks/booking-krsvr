@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { sendAdminPushNotification } from '@/lib/push';
-import { computeReceiptVat, getStoreSettings, resolveEffectiveVatRate } from '@/lib/store-settings';
+import { computeReceiptVat } from '@/lib/store-settings';
 
 /**
  * Generates an 8-character human-friendly uppercase code: KRS-XXXX-YYYY
@@ -126,9 +126,8 @@ export async function confirmPaidGiftCardAtomically(params: {
     });
 
     if (!existingReceipt) {
-      const storeSettings = await getStoreSettings(tx);
-      const effectiveVatRate = resolveEffectiveVatRate(storeSettings);
-      const vatSplit = computeReceiptVat(capturedNok, effectiveVatRate);
+      // Gavekort (flerbruks-/forskuddssalg) bokføres med 0 % MVA ved salgstidspunktet.
+      const vatSplit = computeReceiptVat(capturedNok, 0);
 
       await tx.receipt.create({
         data: {
