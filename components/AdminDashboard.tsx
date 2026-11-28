@@ -896,7 +896,7 @@ export default function AdminDashboard() {
 
     const expTitle = experiencesMap[booking.experienceId] || booking.experienceId;
     const weekday = getNorwegianWeekday(booking.date);
-    const { monthUpper, monthLower, dayNumber } = getDateBadgeParts(booking.date);
+    const { monthUpper, dayNumber } = getDateBadgeParts(booking.date);
     const timeRange = getBookingTimeRange(booking.time, booking.duration);
     const isSelected = inspectedBookingId === booking.id;
 
@@ -916,30 +916,36 @@ export default function AdminDashboard() {
         }}
         className="group apple-surface-card w-full text-left rounded-2xl px-3.5 sm:px-5 py-4 cursor-pointer flex items-center gap-3.5 sm:gap-5"
       >
-        {/* 1. Left Date Badge & Time Column */}
+        {/* 1. Left Weekday + Date Badge & Time Column */}
         <div className="w-[74px] sm:w-[88px] shrink-0 flex flex-col items-center justify-center text-center">
+          {weekday && (
+            <span className="text-[10px] font-semibold tracking-[0.06em] uppercase text-zinc-300 leading-none">
+              {weekday}
+            </span>
+          )}
           {monthUpper && (
-            <span className="text-[11px] font-medium tracking-wider uppercase text-zinc-400 leading-none">
+            <span className="text-[10px] font-medium tracking-wider uppercase text-zinc-400 leading-none mt-1">
               {monthUpper}
             </span>
           )}
-          <span className="text-[26px] sm:text-[28px] font-semibold text-white tabular-nums leading-tight mt-0.5">
+          <span className="text-[26px] sm:text-[28px] font-semibold text-white tabular-nums leading-none mt-1">
             {dayNumber}
           </span>
-          <span className="text-[11px] sm:text-xs font-medium text-zinc-300 tabular-nums whitespace-nowrap mt-0.5">
+          <span className="text-[11px] sm:text-xs font-medium text-zinc-300 tabular-nums whitespace-nowrap mt-1">
             {timeRange}
           </span>
         </div>
 
         {/* 2. Content Column */}
-        <div className="flex-1 min-w-0 space-y-1">
-          {/* Primary Title + Players + Optional Status */}
+        <div className="flex-1 min-w-0 space-y-1.5">
+          {/* Primary Title + Players + Duration + Optional Status */}
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
               {expTitle}
             </span>
-            <span className="text-xs text-zinc-400">
-              · {booking.players} {booking.players === 1 ? "spiller" : "spillere"}
+            <span className="text-xs text-zinc-400 tabular-nums">
+              {booking.players} {booking.players === 1 ? "spiller" : "spillere"} ·{" "}
+              {booking.duration || 90} min
             </span>
             {booking.bookingType === "corporate" && booking.companyName && (
               <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300">
@@ -956,12 +962,6 @@ export default function AdminDashboard() {
                 Avbestilt
               </span>
             )}
-          </div>
-
-          {/* Weekday + Date + Duration */}
-          <div className="text-xs sm:text-sm text-zinc-200">
-            {weekday} {dayNumber}. {monthLower} ·{" "}
-            <span className="text-zinc-400 tabular-nums">{booking.duration || 90}m</span>
           </div>
 
           {/* Customer + Phone + Mobile Payment */}
