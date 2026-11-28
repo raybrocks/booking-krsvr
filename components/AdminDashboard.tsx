@@ -883,7 +883,7 @@ export default function AdminDashboard() {
                     setInspectedBookingId(booking.id);
                   }
                 }}
-                className={`group w-full text-left px-4 sm:px-5 py-4 transition-colors cursor-pointer flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5 ${
+                className={`group w-full text-left px-4 sm:px-5 py-4 transition-colors cursor-pointer flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-5 ${
                   isSelected
                     ? "bg-white/[0.07]"
                     : isExpired
@@ -1005,7 +1005,7 @@ export default function AdminDashboard() {
                   ) : null}
 
                   {booking.internalNotes && (
-                    <p className="text-xs text-zinc-400 truncate max-w-2xl pt-0.5">
+                    <p className="text-xs text-zinc-400 whitespace-pre-wrap break-words leading-relaxed pt-0.5">
                       Notat: <span className="text-zinc-300">{booking.internalNotes}</span>
                     </p>
                   )}
