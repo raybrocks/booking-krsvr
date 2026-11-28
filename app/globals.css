@@ -168,6 +168,31 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.admin-apple .apple-surface-card {
+  background: var(--apple-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.admin-apple .apple-surface-card:hover {
+  background: #1a1a1f;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.admin-apple .apple-surface-card[data-selected="true"] {
+  background: #1d1d24;
+  border-color: rgba(156, 57, 255, 0.48);
+}
+
+.admin-apple .apple-surface-card[data-expired="true"] {
+  background: rgba(69, 10, 10, 0.22);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.admin-apple .apple-surface-card[data-expired="true"]:hover {
+  background: rgba(69, 10, 10, 0.34);
+}
+
 .admin-apple .apple-surface-raised {
   background: var(--apple-surface-raised);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -197,6 +222,7 @@
 
 @media (prefers-contrast: more) {
   .admin-apple .apple-surface,
+  .admin-apple .apple-surface-card,
   .admin-apple .apple-surface-raised,
   .admin-apple .apple-chrome {
     border-color: rgba(255, 255, 255, 0.24) !important;

@@ -814,13 +814,13 @@ export default function AdminDashboard() {
 
       {sectionTitle === "I dag" && renderTodaySummary(tableBookings)}
 
-      <div className="apple-surface rounded-2xl overflow-hidden divide-y divide-white/[0.06]">
-        {tableBookings.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-zinc-400">
-            Ingen bookinger funnet.
-          </div>
-        ) : (
-          tableBookings.map((booking) => {
+      {tableBookings.length === 0 ? (
+        <div className="apple-surface rounded-2xl px-5 py-10 text-center text-sm text-zinc-400">
+          Ingen bookinger funnet.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {tableBookings.map((booking) => {
             const p = getBookingPaymentBreakdown(booking);
             const nowMs = new Date(currentTime).getTime();
             const flags = getPaymentDisplayFlags(p, booking.createdAt, nowMs);
@@ -876,6 +876,8 @@ export default function AdminDashboard() {
                 key={booking.id}
                 role="button"
                 tabIndex={0}
+                data-selected={isSelected ? "true" : undefined}
+                data-expired={isExpired && !isSelected ? "true" : undefined}
                 onClick={() => setInspectedBookingId(booking.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -883,37 +885,16 @@ export default function AdminDashboard() {
                     setInspectedBookingId(booking.id);
                   }
                 }}
-                className={`group w-full text-left px-4 sm:px-5 py-4 transition-colors cursor-pointer flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-5 ${
-                  isSelected
-                    ? "bg-white/[0.07]"
-                    : isExpired
-                    ? "bg-red-950/10 hover:bg-red-950/20"
-                    : "hover:bg-white/[0.035]"
-                }`}
+                className="group apple-surface-card w-full text-left rounded-2xl px-4 sm:px-5 py-4 cursor-pointer flex items-center justify-between gap-4"
               >
-                {/* 1. Date & Time Block */}
-                <div className="lg:w-44 shrink-0 flex lg:flex-col items-baseline lg:items-start justify-between gap-2">
-                  <div>
-                    <div className="text-xs text-zinc-400 font-medium">
-                      {weekday} · <span className="tabular-nums">{shortDate}</span>
-                    </div>
-                    <div className="text-base font-semibold text-white tabular-nums mt-0.5">
-                      {timeRange}
-                      <span className="text-xs font-normal text-zinc-400 ml-1.5">
-                        ({booking.duration || 90}m)
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. Experience + Customer + Inline Player Copy Buttons */}
                 <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <span className="text-sm sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
+                  {/* 1. Primary Title + Players + Status */}
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
                       {expTitle}
                     </span>
                     <span className="text-xs text-zinc-400">
-                      {booking.players} {booking.players === 1 ? "spiller" : "spillere"}
+                      · {booking.players} {booking.players === 1 ? "spiller" : "spillere"}
                     </span>
                     {booking.bookingType === "corporate" && booking.companyName && (
                       <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300">
@@ -932,31 +913,46 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div className="text-xs sm:text-sm text-zinc-200 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-medium">
+                  {/* 2. Date & Time Line */}
+                  <div className="text-xs sm:text-sm text-zinc-200 tabular-nums">
+                    {weekday} {shortDate} · {timeRange}{" "}
+                    <span className="text-zinc-400">({booking.duration || 90}m)</span>
+                  </div>
+
+                  {/* 3. Customer + Payment Inline on Mobile */}
+                  <div className="text-xs sm:text-sm text-zinc-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span className="text-zinc-300">
                       {booking.companyName
                         ? `${booking.companyName} (${booking.firstName} ${booking.lastName})`
                         : `${booking.firstName} ${booking.lastName}`}
                     </span>
                     {!isSystem && booking.phone && (
-                      <span className="text-xs text-zinc-400 tabular-nums">· {booking.phone}</span>
+                      <span className="tabular-nums">· {booking.phone}</span>
                     )}
                     {!isSystem && booking.email && (
-                      <span className="text-xs text-zinc-400 hidden sm:inline">· {booking.email}</span>
+                      <span className="hidden sm:inline">· {booking.email}</span>
+                    )}
+                    <span className={`lg:hidden font-medium tabular-nums ${paymentTone}`}>
+                      · {paymentLine}
+                    </span>
+                    {booking.discountCode && (
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        · {booking.discountCode}
+                      </span>
                     )}
                   </div>
 
-                  {/* Quick Arena Name Copy Strip (preserved 1-tap workflow without heavy borders) */}
+                  {/* Quick Arena Name Copy Strip */}
                   {validNames.length > 0 ? (
                     <div
-                      className="flex flex-wrap items-center gap-1 pt-0.5"
+                      className="flex flex-wrap items-center gap-1.5 pt-1"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => handleCopyPlayerNames(booking.id, validNames)}
                         title="Kopier alle navn i JSON-format"
-                        className="apple-press inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 mr-1"
+                        className="apple-press inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200"
                       >
                         {copiedBookingId === booking.id ? (
                           <>
@@ -971,7 +967,7 @@ export default function AdminDashboard() {
                         )}
                       </button>
                       {hasPartialNames && (
-                        <span className="text-[11px] font-medium text-amber-300 mr-1">
+                        <span className="text-[11px] font-medium text-amber-300">
                           ({validNames.length}/{booking.players})
                         </span>
                       )}
@@ -1005,32 +1001,24 @@ export default function AdminDashboard() {
                   ) : null}
 
                   {booking.internalNotes && (
-                    <p className="text-xs text-zinc-400 whitespace-pre-wrap break-words leading-relaxed pt-0.5">
+                    <p className="text-xs text-zinc-400 whitespace-pre-wrap break-words leading-relaxed pt-1">
                       Notat: <span className="text-zinc-300">{booking.internalNotes}</span>
                     </p>
                   )}
                 </div>
 
-                {/* 3. Right Summary + Inspector Arrow */}
-                <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-1.5 shrink-0 pt-1 lg:pt-0 border-t border-white/[0.05] lg:border-t-0">
-                  <div className={`text-xs sm:text-sm font-medium tabular-nums ${paymentTone}`}>
+                {/* Right Column: Desktop Payment Summary + Clean Chevron */}
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className={`hidden lg:block text-sm font-medium tabular-nums text-right ${paymentTone}`}>
                     {paymentLine}
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                    {booking.discountCode && (
-                      <span className="font-mono text-zinc-400">{booking.discountCode}</span>
-                    )}
-                    <span className="inline-flex items-center gap-0.5 text-zinc-400 group-hover:text-white transition-colors">
-                      <span>Detaljer</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
+                  <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </section>
   );
 
