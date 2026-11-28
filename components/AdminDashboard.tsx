@@ -123,6 +123,54 @@ const getNorwegianWeekday = (dateStr: string) => {
   return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
 };
 
+const NORWEGIAN_MONTHS_SHORT = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAI",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OKT",
+  "NOV",
+  "DES",
+];
+
+const getDateBadgeParts = (dateStr: string) => {
+  if (!dateStr || !dateStr.includes("-")) {
+    return { monthUpper: "", monthLower: "", dayNumber: dateStr || "" };
+  }
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) {
+    return { monthUpper: "", monthLower: "", dayNumber: dateStr };
+  }
+  const monthIdx = Math.max(0, Math.min(11, parts[1] - 1));
+  const monthUpper = NORWEGIAN_MONTHS_SHORT[monthIdx] || "";
+  return {
+    monthUpper,
+    monthLower: `${monthUpper.toLowerCase()}.`,
+    dayNumber: String(parts[2]),
+  };
+};
+
+const getIsoWeekInfo = (dateStr: string, referenceYear: number) => {
+  if (!dateStr || !dateStr.includes("-")) return null;
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const weekYear = dt.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(weekYear, 0, 1));
+  const week = Math.ceil(((dt.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return {
+    key: `${weekYear}-W${week}`,
+    label: weekYear !== referenceYear ? `Uke ${week} · ${weekYear}` : `Uke ${week}`,
+  };
+};
+
 export default function AdminDashboard() {
   const shouldReduceMotion = useReducedMotion();
   const [bookings, setBookings] = useState<any[]>([]);
@@ -801,226 +849,281 @@ export default function AdminDashboard() {
     );
   };
 
-  const renderBookingRows = (tableBookings: any[], sectionTitle?: string) => (
-    <section className="mb-8 last:mb-0" key={sectionTitle || "list"}>
-      {sectionTitle && (
-        <div className="flex items-center justify-between mb-3 px-1">
-          <h2 className="apple-display text-lg font-semibold text-white">{sectionTitle}</h2>
-          <span className="text-xs text-zinc-400 tabular-nums">
-            {tableBookings.length} {tableBookings.length === 1 ? "booking" : "bookinger"}
+  const renderBookingCard = (booking: any) => {
+    const p = getBookingPaymentBreakdown(booking);
+    const nowMs = new Date(currentTime).getTime();
+    const flags = getPaymentDisplayFlags(p, booking.createdAt, nowMs);
+    const isExpired = flags.isPendingExpired;
+    const isSystem = booking.bookingType === "system" || booking.email?.includes("system@sperret");
+    const validNames: string[] = (booking.playerNames || []).filter(
+      (n: string) => n && n.trim() !== ""
+    );
+    const isTodayOrFuture = booking.date >= new Date(currentTime).toISOString().split("T")[0];
+    const missingNames = !isSystem && isTodayOrFuture && validNames.length === 0 && booking.players > 0;
+    const hasPartialNames =
+      !isSystem && validNames.length > 0 && validNames.length < booking.players;
+
+    // Monochrome calm payment summary with color ONLY when action or attention is needed
+    let paymentLine = "";
+    let paymentTone = "text-zinc-300";
+    if (p.isRefunded) {
+      paymentLine = `Refundert (${p.totalPrice.toLocaleString("nb-NO")} kr)`;
+      paymentTone = "text-zinc-400";
+    } else if (flags.isCancelledUnpaid) {
+      paymentLine = "Avbrutt / 0 kr";
+      paymentTone = "text-zinc-500";
+    } else if (flags.isAuthorizedUncaptured) {
+      paymentLine = "Reservert (må trekkes)";
+      paymentTone = "text-amber-300";
+    } else if (p.isPending) {
+      paymentLine = flags.isPendingExpired ? "Utløpt (ikke betalt)" : "Venter på Vipps";
+      paymentTone = flags.isPendingExpired ? "text-red-300" : "text-amber-300";
+    } else if (flags.isFree) {
+      paymentLine = "0 kr";
+      paymentTone = "text-zinc-400";
+    } else if (flags.isFullySettled) {
+      paymentLine = p.isTerminal
+        ? `Oppgjort i terminal · ${p.totalPrice.toLocaleString("nb-NO")} kr`
+        : `Forhåndsbetalt (Webshop) · ${p.totalPrice.toLocaleString("nb-NO")} kr`;
+      paymentTone = "text-zinc-200";
+    } else if (p.isTerminal) {
+      paymentLine = `Betales i arena · ${p.remaining.toLocaleString("nb-NO")} kr`;
+      paymentTone = "text-zinc-200";
+    } else {
+      paymentLine = `Gjenstår · ${p.remaining.toLocaleString("nb-NO")} kr`;
+      paymentTone = "text-amber-300";
+    }
+
+    const expTitle = experiencesMap[booking.experienceId] || booking.experienceId;
+    const weekday = getNorwegianWeekday(booking.date);
+    const { monthUpper, monthLower, dayNumber } = getDateBadgeParts(booking.date);
+    const timeRange = getBookingTimeRange(booking.time, booking.duration);
+    const isSelected = inspectedBookingId === booking.id;
+
+    return (
+      <div
+        key={booking.id}
+        role="button"
+        tabIndex={0}
+        data-selected={isSelected ? "true" : undefined}
+        data-expired={isExpired && !isSelected ? "true" : undefined}
+        onClick={() => setInspectedBookingId(booking.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setInspectedBookingId(booking.id);
+          }
+        }}
+        className="group apple-surface-card w-full text-left rounded-2xl px-3.5 sm:px-5 py-4 cursor-pointer flex items-center gap-3.5 sm:gap-5"
+      >
+        {/* 1. Left Date Badge & Time Column */}
+        <div className="w-[74px] sm:w-[88px] shrink-0 flex flex-col items-center justify-center text-center">
+          {monthUpper && (
+            <span className="text-[11px] font-medium tracking-wider uppercase text-zinc-400 leading-none">
+              {monthUpper}
+            </span>
+          )}
+          <span className="text-[26px] sm:text-[28px] font-semibold text-white tabular-nums leading-tight mt-0.5">
+            {dayNumber}
+          </span>
+          <span className="text-[11px] sm:text-xs font-medium text-zinc-300 tabular-nums whitespace-nowrap mt-0.5">
+            {timeRange}
           </span>
         </div>
-      )}
 
-      {sectionTitle === "I dag" && renderTodaySummary(tableBookings)}
+        {/* 2. Content Column */}
+        <div className="flex-1 min-w-0 space-y-1">
+          {/* Primary Title + Players + Optional Status */}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
+              {expTitle}
+            </span>
+            <span className="text-xs text-zinc-400">
+              · {booking.players} {booking.players === 1 ? "spiller" : "spillere"}
+            </span>
+            {booking.bookingType === "corporate" && booking.companyName && (
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300">
+                Bedrift
+              </span>
+            )}
+            {booking.status === "pending" && (
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                Venter
+              </span>
+            )}
+            {booking.status === "cancelled" && (
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">
+                Avbestilt
+              </span>
+            )}
+          </div>
 
-      {tableBookings.length === 0 ? (
-        <div className="apple-surface rounded-2xl px-5 py-10 text-center text-sm text-zinc-400">
-          Ingen bookinger funnet.
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {tableBookings.map((booking) => {
-            const p = getBookingPaymentBreakdown(booking);
-            const nowMs = new Date(currentTime).getTime();
-            const flags = getPaymentDisplayFlags(p, booking.createdAt, nowMs);
-            const isExpired = flags.isPendingExpired;
-            const isSystem = booking.bookingType === "system" || booking.email?.includes("system@sperret");
-            const validNames: string[] = (booking.playerNames || []).filter(
-              (n: string) => n && n.trim() !== ""
-            );
-            const isTodayOrFuture = booking.date >= new Date(currentTime).toISOString().split("T")[0];
-            const missingNames = !isSystem && isTodayOrFuture && validNames.length === 0 && booking.players > 0;
-            const hasPartialNames =
-              !isSystem && validNames.length > 0 && validNames.length < booking.players;
+          {/* Weekday + Date + Duration */}
+          <div className="text-xs sm:text-sm text-zinc-200">
+            {weekday} {dayNumber}. {monthLower} ·{" "}
+            <span className="text-zinc-400 tabular-nums">{booking.duration || 90}m</span>
+          </div>
 
-            // Monochrome calm payment summary with color ONLY when action or attention is needed
-            let paymentLine = "";
-            let paymentTone = "text-zinc-300";
-            if (p.isRefunded) {
-              paymentLine = `Refundert (${p.totalPrice.toLocaleString("nb-NO")} kr)`;
-              paymentTone = "text-zinc-400";
-            } else if (flags.isCancelledUnpaid) {
-              paymentLine = "Avbrutt / 0 kr";
-              paymentTone = "text-zinc-500";
-            } else if (flags.isAuthorizedUncaptured) {
-              paymentLine = "Reservert (må trekkes)";
-              paymentTone = "text-amber-300";
-            } else if (p.isPending) {
-              paymentLine = flags.isPendingExpired ? "Utløpt (ikke betalt)" : "Venter på Vipps";
-              paymentTone = flags.isPendingExpired ? "text-red-300" : "text-amber-300";
-            } else if (flags.isFree) {
-              paymentLine = "0 kr";
-              paymentTone = "text-zinc-400";
-            } else if (flags.isFullySettled) {
-              paymentLine = p.isTerminal
-                ? `Oppgjort i terminal · ${p.totalPrice.toLocaleString("nb-NO")} kr`
-                : `Forhåndsbetalt (Webshop) · ${p.totalPrice.toLocaleString("nb-NO")} kr`;
-              paymentTone = "text-zinc-200";
-            } else if (p.isTerminal) {
-              paymentLine = `Betales i arena · ${p.remaining.toLocaleString("nb-NO")} kr`;
-              paymentTone = "text-zinc-200";
-            } else {
-              paymentLine = `Gjenstår · ${p.remaining.toLocaleString("nb-NO")} kr`;
-              paymentTone = "text-amber-300";
-            }
+          {/* Customer + Phone + Mobile Payment */}
+          <div className="text-xs sm:text-sm text-zinc-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="text-zinc-300">
+              {booking.companyName
+                ? `${booking.companyName} (${booking.firstName} ${booking.lastName})`
+                : `${booking.firstName} ${booking.lastName}`}
+            </span>
+            {!isSystem && booking.phone && (
+              <span className="tabular-nums">· {booking.phone}</span>
+            )}
+            {!isSystem && booking.email && (
+              <span className="hidden sm:inline">· {booking.email}</span>
+            )}
+            <span className={`lg:hidden font-medium tabular-nums ${paymentTone}`}>
+              · {paymentLine}
+            </span>
+            {booking.discountCode && (
+              <span className="font-mono text-[11px] text-zinc-500">
+                · {booking.discountCode}
+              </span>
+            )}
+          </div>
 
-            const expTitle = experiencesMap[booking.experienceId] || booking.experienceId;
-            const weekday = getNorwegianWeekday(booking.date);
-            const shortDate = formatDateShort(booking.date);
-            const timeRange = getBookingTimeRange(booking.time, booking.duration);
-            const isSelected = inspectedBookingId === booking.id;
-
-            return (
-              <div
-                key={booking.id}
-                role="button"
-                tabIndex={0}
-                data-selected={isSelected ? "true" : undefined}
-                data-expired={isExpired && !isSelected ? "true" : undefined}
-                onClick={() => setInspectedBookingId(booking.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setInspectedBookingId(booking.id);
-                  }
-                }}
-                className="group apple-surface-card w-full text-left rounded-2xl px-4 sm:px-5 py-4 cursor-pointer flex items-center justify-between gap-4"
+          {/* Quick Arena Name Copy Strip */}
+          {validNames.length > 0 ? (
+            <div
+              className="flex flex-wrap items-center gap-1.5 pt-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => handleCopyPlayerNames(booking.id, validNames)}
+                title="Kopier alle navn i JSON-format"
+                className="apple-press inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200"
               >
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  {/* 1. Primary Title + Players + Status */}
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
-                      {expTitle}
-                    </span>
-                    <span className="text-xs text-zinc-400">
-                      · {booking.players} {booking.players === 1 ? "spiller" : "spillere"}
-                    </span>
-                    {booking.bookingType === "corporate" && booking.companyName && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300">
-                        Bedrift
-                      </span>
-                    )}
-                    {booking.status === "pending" && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
-                        Venter
-                      </span>
-                    )}
-                    {booking.status === "cancelled" && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">
-                        Avbestilt
-                      </span>
-                    )}
-                  </div>
+                {copiedBookingId === booking.id ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-400" />
+                    <span className="text-emerald-300">Kopiert</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3 text-zinc-400" />
+                    <span>Kopier alle</span>
+                  </>
+                )}
+              </button>
+              {hasPartialNames && (
+                <span className="text-[11px] font-medium text-amber-300">
+                  ({validNames.length}/{booking.players})
+                </span>
+              )}
+              {validNames.map((rawName, idx) => {
+                const cleanName = rawName.trim();
+                const key = `${booking.id}-${idx}`;
+                const isCopied = copiedNameKey === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleCopySingleName(key, cleanName)}
+                    title={`Klikk for å kopiere «${cleanName}»`}
+                    className={`apple-press inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md transition-colors ${
+                      isCopied
+                        ? "bg-emerald-500/20 text-emerald-200 font-medium"
+                        : "bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200"
+                    }`}
+                  >
+                    <span>{cleanName}</span>
+                    {isCopied && <Check className="w-2.5 h-2.5 text-emerald-400" />}
+                  </button>
+                );
+              })}
+            </div>
+          ) : missingNames ? (
+            <div className="text-[11px] font-medium text-amber-300 pt-0.5">
+              Mangler navn (0/{booking.players})
+              {booking.reminderCount > 0 ? ` · ${booking.reminderCount}x purret` : ""}
+            </div>
+          ) : null}
 
-                  {/* 2. Date & Time Line */}
-                  <div className="text-xs sm:text-sm text-zinc-200 tabular-nums">
-                    {weekday} {shortDate} · {timeRange}{" "}
-                    <span className="text-zinc-400">({booking.duration || 90}m)</span>
-                  </div>
-
-                  {/* 3. Customer + Payment Inline on Mobile */}
-                  <div className="text-xs sm:text-sm text-zinc-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="text-zinc-300">
-                      {booking.companyName
-                        ? `${booking.companyName} (${booking.firstName} ${booking.lastName})`
-                        : `${booking.firstName} ${booking.lastName}`}
-                    </span>
-                    {!isSystem && booking.phone && (
-                      <span className="tabular-nums">· {booking.phone}</span>
-                    )}
-                    {!isSystem && booking.email && (
-                      <span className="hidden sm:inline">· {booking.email}</span>
-                    )}
-                    <span className={`lg:hidden font-medium tabular-nums ${paymentTone}`}>
-                      · {paymentLine}
-                    </span>
-                    {booking.discountCode && (
-                      <span className="font-mono text-[11px] text-zinc-500">
-                        · {booking.discountCode}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Quick Arena Name Copy Strip */}
-                  {validNames.length > 0 ? (
-                    <div
-                      className="flex flex-wrap items-center gap-1.5 pt-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleCopyPlayerNames(booking.id, validNames)}
-                        title="Kopier alle navn i JSON-format"
-                        className="apple-press inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200"
-                      >
-                        {copiedBookingId === booking.id ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-400" />
-                            <span className="text-emerald-300">Kopiert</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3 text-zinc-400" />
-                            <span>Kopier alle</span>
-                          </>
-                        )}
-                      </button>
-                      {hasPartialNames && (
-                        <span className="text-[11px] font-medium text-amber-300">
-                          ({validNames.length}/{booking.players})
-                        </span>
-                      )}
-                      {validNames.map((rawName, idx) => {
-                        const cleanName = rawName.trim();
-                        const key = `${booking.id}-${idx}`;
-                        const isCopied = copiedNameKey === key;
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => handleCopySingleName(key, cleanName)}
-                            title={`Klikk for å kopiere «${cleanName}»`}
-                            className={`apple-press inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md transition-colors ${
-                              isCopied
-                                ? "bg-emerald-500/20 text-emerald-200 font-medium"
-                                : "bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200"
-                            }`}
-                          >
-                            <span>{cleanName}</span>
-                            {isCopied && <Check className="w-2.5 h-2.5 text-emerald-400" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : missingNames ? (
-                    <div className="text-[11px] font-medium text-amber-300 pt-0.5">
-                      Mangler navn (0/{booking.players})
-                      {booking.reminderCount > 0 ? ` · ${booking.reminderCount}x purret` : ""}
-                    </div>
-                  ) : null}
-
-                  {booking.internalNotes && (
-                    <p className="text-xs text-zinc-400 whitespace-pre-wrap break-words leading-relaxed pt-1">
-                      Notat: <span className="text-zinc-300">{booking.internalNotes}</span>
-                    </p>
-                  )}
-                </div>
-
-                {/* Right Column: Desktop Payment Summary + Clean Chevron */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className={`hidden lg:block text-sm font-medium tabular-nums text-right ${paymentTone}`}>
-                    {paymentLine}
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
-                </div>
-              </div>
-            );
-          })}
+          {booking.internalNotes && (
+            <p className="text-xs text-zinc-400 whitespace-pre-wrap break-words leading-relaxed pt-1">
+              Notat: <span className="text-zinc-300">{booking.internalNotes}</span>
+            </p>
+          )}
         </div>
-      )}
-    </section>
-  );
+
+        {/* 3. Right Column: Desktop Payment Summary + Clean Chevron */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className={`hidden lg:block text-sm font-medium tabular-nums text-right ${paymentTone}`}>
+            {paymentLine}
+          </div>
+          <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
+        </div>
+      </div>
+    );
+  };
+
+  const renderBookingRows = (tableBookings: any[], sectionTitle?: string) => {
+    const referenceYear = new Date(currentTime).getFullYear();
+    const isSingleDaySection = sectionTitle === "I dag" || sectionTitle === "I morgen";
+    const singleDayWeek =
+      isSingleDaySection && tableBookings.length > 0
+        ? getIsoWeekInfo(tableBookings[0].date, referenceYear)
+        : null;
+
+    const weekGroups: Array<{ key: string; label: string; items: any[] }> = [];
+    if (!isSingleDaySection) {
+      for (const booking of tableBookings) {
+        const info = getIsoWeekInfo(booking.date, referenceYear);
+        const key = info?.key || "other";
+        const label = info?.label || "Uten dato";
+        const last = weekGroups[weekGroups.length - 1];
+        if (last && last.key === key) {
+          last.items.push(booking);
+        } else {
+          weekGroups.push({ key, label, items: [booking] });
+        }
+      }
+    }
+
+    return (
+      <section className="mb-8 last:mb-0" key={sectionTitle || "list"}>
+        {sectionTitle && (
+          <div className="flex items-center justify-between mb-3 px-1">
+            <h2 className="apple-display text-lg font-semibold text-white">{sectionTitle}</h2>
+            <span className="text-xs text-zinc-400 tabular-nums">
+              {singleDayWeek ? `${singleDayWeek.label} · ` : ""}
+              {tableBookings.length} {tableBookings.length === 1 ? "booking" : "bookinger"}
+            </span>
+          </div>
+        )}
+
+        {sectionTitle === "I dag" && renderTodaySummary(tableBookings)}
+
+        {tableBookings.length === 0 ? (
+          <div className="apple-surface rounded-2xl px-5 py-10 text-center text-sm text-zinc-400">
+            Ingen bookinger funnet.
+          </div>
+        ) : isSingleDaySection ? (
+          <div className="space-y-3">{tableBookings.map(renderBookingCard)}</div>
+        ) : (
+          <div className="space-y-5">
+            {weekGroups.map((group) => (
+              <div key={group.key} className="space-y-2.5">
+                <div className="px-1 flex items-center justify-between">
+                  <span className="text-sm font-medium text-zinc-200 tabular-nums">{group.label}</span>
+                  <span className="text-[11px] text-zinc-500 tabular-nums">
+                    {group.items.length} {group.items.length === 1 ? "booking" : "bookinger"}
+                  </span>
+                </div>
+                <div className="space-y-3">{group.items.map(renderBookingCard)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  };
 
   const navGroups: Array<{
     title: string;
