@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Loader2, Star, Globe, Check, Send, Sparkles, AlertCircle } from "lucide-react";
+import { X, Loader2, Star, Check, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { getReviewRequestCopy } from "@/lib/review-request-copy";
 
 interface ReviewRequestModalProps {
   booking: any | null;
@@ -34,6 +35,7 @@ export default function ReviewRequestModal({
 
   const firstName = booking.firstName || "Kunde";
   const isEn = language === "en";
+  const copy = getReviewRequestCopy(firstName, language);
 
   const emailSubject = isEn
     ? "Thank you for visiting KRS VR Arena"
@@ -267,35 +269,32 @@ export default function ReviewRequestModal({
 
               {/* Simulert e-posttekst */}
               <div className="bg-white text-zinc-900 p-5 rounded-lg space-y-3 shadow-inner">
-                <div className="font-semibold text-sm text-zinc-900">
-                  {isEn ? `Hi ${firstName}, thank you for visiting us!` : `Hei ${firstName}, takk for besøket!`}
-                </div>
-                <p className="text-xs text-zinc-700 leading-relaxed">
-                  {isEn
-                    ? `We hope you had a great experience with us at Lund in Kristiansand.`
-                    : `Vi håper dere hadde en fin opplevelse hos oss på Lund i Kristiansand.`}
-                </p>
-                <p className="text-xs text-zinc-700 leading-relaxed">
-                  {isEn
-                    ? `As a local arena in Kristiansand, feedback from our visitors means the world to our team. If you have a minute to spare, we would truly appreciate it if you could share a brief review.`
-                    : `Som en lokal arena i Kristiansand betyr tilbakemeldinger fra gjestene våre utrolig mye for teamet vårt. Dersom du har et lite minutt til overs, ville vi satt stor pris på om du delte en kort omtale.`}
-                </p>
-                <p className="text-xs text-zinc-700 leading-relaxed">
-                  {isEn
-                    ? `The most valuable reviews often describe who you were, the occasion for your visit, and how you experienced it.`
-                    : `De mest verdifulle tilbakemeldingene beskriver gjerne hvem dere var, i hvilken anledning dere besøkte oss, og hvordan opplevelsen var.`}
-                </p>
+                <div className="font-semibold text-sm text-zinc-900">{copy.heading}</div>
+                {copy.paragraphs.map((paragraph, idx) => (
+                  <p key={idx} className="text-xs text-zinc-700 leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+                <p className="text-xs text-zinc-700 leading-relaxed mb-1">{copy.listIntro}</p>
+                <ul className="list-disc pl-5 text-xs text-zinc-700 space-y-1">
+                  {copy.bullets.map((bullet, idx) => (
+                    <li key={idx}>
+                      <strong className="font-semibold text-zinc-900">{bullet.bold}</strong>
+                      {bullet.rest}
+                    </li>
+                  ))}
+                </ul>
 
                 {/* Knapper i preview */}
                 <div className="pt-2 flex flex-wrap gap-2 justify-center">
                   {(platform === "tripadvisor" || platform === "both") && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#00aa6c] text-white font-semibold text-[11px] shadow-sm">
-                      ★ {isEn ? "Review us on Tripadvisor" : "Legg igjen vurdering på Tripadvisor"}
+                      ★ {copy.tripadvisorButton}
                     </span>
                   )}
                   {(platform === "google" || platform === "both") && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1a73e8] text-white font-semibold text-[11px] shadow-sm">
-                      ★ {isEn ? "Write a review on Google" : "Skriv en anmeldelse på Google"}
+                      ★ {copy.googleButton}
                     </span>
                   )}
                 </div>

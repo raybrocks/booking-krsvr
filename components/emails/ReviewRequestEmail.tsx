@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Heading, Text, Section, Link, Button, Hr } from '@react-email/components';
 import { EmailLayout } from './EmailLayout';
+import { getReviewRequestCopy } from '@/lib/review-request-copy';
 
 export interface ReviewRequestEmailProps {
   firstName: string;
@@ -28,10 +29,7 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
 }) => {
   const isEn = language === 'en';
   const isReceipt = variant === 'receipt';
-
-  const headingText = isEn
-    ? `Hi ${firstName || 'there'}, thank you for visiting us!`
-    : `Hei ${firstName || 'deg'}, takk for besøket!`;
+  const copy = getReviewRequestCopy(firstName, language);
 
   const currentHeadingStyle = isReceipt ? receiptHeadingStyle : headingStyle;
   const currentParagraphStyle = isReceipt ? receiptParagraphStyle : paragraphStyle;
@@ -39,66 +37,30 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
 
   return (
     <>
-      <Heading style={currentHeadingStyle}>{headingText}</Heading>
+      <Heading style={currentHeadingStyle}>{copy.heading}</Heading>
 
-      <Text style={currentParagraphStyle}>
-        {isEn
-          ? 'We hope you had a great experience with us at Lund in Kristiansand.'
-          : 'Vi håper dere hadde en fin opplevelse hos oss på Lund i Kristiansand.'}
-      </Text>
+      {copy.paragraphs.map((text, index) => (
+        <Text key={index} style={currentParagraphStyle}>
+          {text}
+        </Text>
+      ))}
 
-      <Text style={currentParagraphStyle}>
-        {isEn
-          ? 'Every month we draw a winner of 4 free tickets among everyone who leaves a review.'
-          : 'Hver måned trekker vi en vinner av 4 gratisbilletter blant dem som legger igjen en omtale.'}
-      </Text>
-
-      <Text style={currentParagraphStyle}>
-        {isEn
-          ? 'If you fill out both Tripadvisor and Google Maps, you double your chances of winning. If several people in your group fill it out, your chances increase even further.'
-          : 'Fyller du ut både Tripadvisor og Google Maps, har du dermed dobbel vinnersjanse. Er dere flere i gruppen som fyller ut, får dere også enda større sjanse.'}
-      </Text>
-
-      <Text style={{ ...currentParagraphStyle, marginBottom: '8px' }}>
-        {isEn
-          ? 'To make a review helpful for the next visitor, you should at a minimum mention:'
-          : 'For at en anmeldelse skal være nyttig for nestemann bør man minimum nevne:'}
-      </Text>
+      <Text style={{ ...currentParagraphStyle, marginBottom: '8px' }}>{copy.listIntro}</Text>
 
       <ul style={currentListStyle}>
-        <li style={listItemStyle}>
-          {isEn ? (
-            <>
-              <strong>Who</strong> you travelled/visited with (friends, colleagues, family)
-            </>
-          ) : (
-            <>
-              <strong>Hvem</strong> du reiste sammen med (vennegjeng, kollegaer, familie)
-            </>
-          )}
-        </li>
-        <li style={listItemStyle}>
-          {isEn ? (
-            <>
-              <strong>Occasion</strong> (rainy day, bachelor/bachelorette party, team building, etc.)
-            </>
-          ) : (
-            <>
-              <strong>Anledning</strong> (regnværsdag, utdrikningslag, teambuilding etc.)
-            </>
-          )}
-        </li>
-        <li style={{ ...listItemStyle, marginBottom: 0 }}>
-          {isEn ? (
-            <>
-              <strong>What</strong> you tried
-            </>
-          ) : (
-            <>
-              <strong>Hva</strong> dere prøvde
-            </>
-          )}
-        </li>
+        {copy.bullets.map((bullet, index) => (
+          <li
+            key={index}
+            style={
+              index === copy.bullets.length - 1
+                ? { ...listItemStyle, marginBottom: 0 }
+                : listItemStyle
+            }
+          >
+            <strong>{bullet.bold}</strong>
+            {bullet.rest}
+          </li>
+        ))}
       </ul>
 
       {/* Button Section */}
@@ -109,7 +71,7 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
               href={TRIPADVISOR_URL}
               style={isReceipt ? receiptTripadvisorButtonStyle : tripadvisorButtonStyle}
             >
-              ★ {isEn ? 'Review us on Tripadvisor' : 'Legg igjen vurdering på Tripadvisor'}
+              ★ {copy.tripadvisorButton}
             </Button>
             {!isReceipt && (
               <Text style={microTextStyle}>
@@ -125,7 +87,7 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
               href={GOOGLE_REVIEW_URL}
               style={isReceipt ? receiptGoogleButtonStyle : googleButtonStyle}
             >
-              ★ {isEn ? 'Write a review on Google' : 'Skriv en anmeldelse på Google'}
+              ★ {copy.googleButton}
             </Button>
             {!isReceipt && (
               <Text style={microTextStyle}>
