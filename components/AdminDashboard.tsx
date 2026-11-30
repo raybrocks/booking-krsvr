@@ -26,6 +26,7 @@ import {
   Users,
   Search,
   ArrowUpDown,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
@@ -43,6 +44,14 @@ import AdminGiftCardsTab from "./AdminGiftCardsTab";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
 import BookingInspectorSheet from "./BookingInspectorSheet";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
+import {
+  buildClosedScheduleItems,
+  ClosedScheduleItem,
+  getBookingTimeRange,
+  getDateBadgeParts,
+  getIsoWeekInfo,
+  getNorwegianWeekday,
+} from "@/lib/closed-schedule";
 
 type AdminTab =
   | "upcoming"
@@ -84,22 +93,6 @@ const playDing = () => {
   }
 };
 
-const getBookingTimeRange = (startTime: string, durationMinutes?: number) => {
-  if (!startTime || !startTime.includes(":")) return startTime || "";
-  const [hoursStr, minutesStr] = startTime.split(":");
-  const hours = parseInt(hoursStr, 10);
-  const minutes = parseInt(minutesStr, 10);
-  if (isNaN(hours) || isNaN(minutes)) return startTime;
-
-  const duration = durationMinutes || 90;
-  const totalMinutes = hours * 60 + minutes + duration;
-  const endHours = Math.floor(totalMinutes / 60) % 24;
-  const endMinutes = totalMinutes % 60;
-
-  const endTime = `${String(endHours).padStart(2, "0")}:${String(endMinutes).padStart(2, "0")}`;
-  return `${startTime}–${endTime}`;
-};
-
 const formatDateShort = (dateStr: string) => {
   if (!dateStr) return "";
   if (dateStr.includes("-")) {
@@ -114,62 +107,9 @@ const formatDateShort = (dateStr: string) => {
   return dateStr;
 };
 
-const getNorwegianWeekday = (dateStr: string) => {
-  if (!dateStr || !dateStr.includes("-")) return "";
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) return "";
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
-  const raw = new Intl.DateTimeFormat("nb-NO", { weekday: "long", timeZone: "UTC" }).format(dt);
-  return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
-};
-
-const NORWEGIAN_MONTHS_SHORT = [
-  "JAN",
-  "FEB",
-  "MAR",
-  "APR",
-  "MAI",
-  "JUN",
-  "JUL",
-  "AUG",
-  "SEP",
-  "OKT",
-  "NOV",
-  "DES",
-];
-
-const getDateBadgeParts = (dateStr: string) => {
-  if (!dateStr || !dateStr.includes("-")) {
-    return { monthUpper: "", monthLower: "", dayNumber: dateStr || "" };
-  }
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) {
-    return { monthUpper: "", monthLower: "", dayNumber: dateStr };
-  }
-  const monthIdx = Math.max(0, Math.min(11, parts[1] - 1));
-  const monthUpper = NORWEGIAN_MONTHS_SHORT[monthIdx] || "";
-  return {
-    monthUpper,
-    monthLower: `${monthUpper.toLowerCase()}.`,
-    dayNumber: String(parts[2]),
-  };
-};
-
-const getIsoWeekInfo = (dateStr: string, referenceYear: number) => {
-  if (!dateStr || !dateStr.includes("-")) return null;
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) return null;
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-  const dayNum = dt.getUTCDay() || 7;
-  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
-  const weekYear = dt.getUTCFullYear();
-  const yearStart = new Date(Date.UTC(weekYear, 0, 1));
-  const week = Math.ceil(((dt.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return {
-    key: `${weekYear}-W${week}`,
-    label: weekYear !== referenceYear ? `Uke ${week} · ${weekYear}` : `Uke ${week}`,
-  };
-};
+type ScheduleListEntry =
+  | { kind: "booking"; id: string; date: string; sortTime: string; booking: any }
+  | { kind: "closed"; id: string; date: string; sortTime: string; closed: ClosedScheduleItem };
 
 export default function AdminDashboard() {
   const shouldReduceMotion = useReducedMotion();
@@ -195,6 +135,8 @@ export default function AdminDashboard() {
   const [experiencesMap, setExperiencesMap] = useState<Record<string, string>>({});
   const [experiencesList, setExperiencesList] = useState<any[]>([]);
   const [pricingTiers, setPricingTiers] = useState<Record<string, number> | undefined>(undefined);
+  const [specialHours, setSpecialHours] = useState<Record<string, string[]>>({});
+  const fetchDataRef = useRef<(() => Promise<void>) | null>(null);
 
   // Modals & Inspector
   const [inspectedBookingId, setInspectedBookingId] = useState<string | null>(null);
@@ -449,6 +391,11 @@ export default function AdminDashboard() {
           } else if (sett?.general?.pricing) {
             setPricingTiers(sett.general.pricing);
           }
+          setSpecialHours(
+            sett?.general?.specialHours && typeof sett.general.specialHours === "object"
+              ? sett.general.specialHours
+              : {}
+          );
         }
 
         fetchInquiriesCount();
@@ -458,6 +405,7 @@ export default function AdminDashboard() {
       }
     };
 
+    fetchDataRef.current = fetchData;
     fetchData();
     const intervalData = setInterval(fetchData, 10000);
     const intervalTime = setInterval(() => setCurrentTime(Date.now()), 5000);
@@ -468,6 +416,12 @@ export default function AdminDashboard() {
       clearInterval(intervalTime);
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "upcoming" || activeTab === "archive") {
+      fetchDataRef.current?.();
+    }
+  }, [activeTab]);
 
   const handleVippsAction = async (
     bookingId: string,
@@ -753,6 +707,36 @@ export default function AdminDashboard() {
 
     return result;
   }, [bookings, sortConfig, statusFilter, dateFilter, searchQuery, activeTab, currentTime, experiencesMap]);
+
+  const filteredClosedItems = React.useMemo(() => {
+    if (activeTab !== "upcoming") return [] as ClosedScheduleItem[];
+
+    const now = new Date(currentTime);
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+      now.getDate()
+    ).padStart(2, "0")}`;
+
+    let closedItems = buildClosedScheduleItems({
+      bookings,
+      specialHours,
+      todayStr,
+    });
+
+    if (dateFilter) {
+      closedItems = closedItems.filter(
+        (item) => item.startDate <= dateFilter && dateFilter <= item.endDate
+      );
+    }
+
+    if (searchQuery.trim()) {
+      const queryWords = searchQuery.toLowerCase().trim().split(/\s+/);
+      closedItems = closedItems.filter((item) =>
+        queryWords.every((word) => item.searchableText.includes(word))
+      );
+    }
+
+    return closedItems;
+  }, [bookings, specialHours, activeTab, currentTime, dateFilter, searchQuery]);
 
   if (loading) {
     return (
@@ -1063,25 +1047,105 @@ export default function AdminDashboard() {
     );
   };
 
-  const renderBookingRows = (tableBookings: any[], sectionTitle?: string) => {
+  const renderClosedCard = (closed: ClosedScheduleItem) => (
+    <div
+      key={closed.id}
+      role="button"
+      tabIndex={0}
+      data-closed="true"
+      onClick={() => setActiveTab("settings")}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveTab("settings");
+        }
+      }}
+      title="Åpne Innstillinger → Åpningstider for å endre stengte dager eller tider"
+      className="group apple-surface-card w-full text-left rounded-2xl px-3.5 sm:px-5 py-4 cursor-pointer flex items-center gap-3.5 sm:gap-5"
+    >
+      {/* 1. Left Weekday + Date Badge & Time Column */}
+      <div className="w-[74px] sm:w-[88px] shrink-0 flex flex-col items-center justify-center text-center">
+        {closed.weekdayBadge && (
+          <span className="text-[10px] font-semibold tracking-[0.06em] uppercase text-red-200/80 leading-none">
+            {closed.weekdayBadge}
+          </span>
+        )}
+        {closed.monthBadge && (
+          <span className="text-[10px] font-medium tracking-wider uppercase text-zinc-400 leading-none mt-1">
+            {closed.monthBadge}
+          </span>
+        )}
+        <span className="text-[22px] sm:text-[26px] font-semibold text-white tabular-nums leading-none mt-1 whitespace-nowrap">
+          {closed.dayBadge}
+        </span>
+        <span className="text-[11px] sm:text-xs font-medium text-red-200/90 tabular-nums whitespace-nowrap mt-1">
+          {closed.timeBadge}
+        </span>
+      </div>
+
+      {/* 2. Content Column */}
+      <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-red-100 group-hover:text-white transition-colors">
+            <Lock className="w-3.5 h-3.5 text-red-300 shrink-0" />
+            <span>{closed.title}</span>
+          </span>
+          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/20 text-red-200 tabular-nums">
+            {closed.metaLine}
+          </span>
+        </div>
+
+        <div className="text-xs sm:text-sm text-zinc-300">{closed.detailLine}</div>
+      </div>
+
+      {/* 3. Right Column: Shortcut + Chevron */}
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="hidden lg:inline text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
+          Åpningstider
+        </span>
+        <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
+      </div>
+    </div>
+  );
+
+  const formatEntryCountLabel = (entries: ScheduleListEntry[]) => {
+    const bookingCount = entries.filter((e) => e.kind === "booking").length;
+    const closedCount = entries.length - bookingCount;
+    if (closedCount === 0) {
+      return `${bookingCount} ${bookingCount === 1 ? "booking" : "bookinger"}`;
+    }
+    const closedLabel = closedCount === 1 ? "1 stengt" : `${closedCount} stengte`;
+    if (bookingCount === 0) {
+      return closedLabel;
+    }
+    return `${bookingCount} ${bookingCount === 1 ? "booking" : "bookinger"} · ${closedLabel}`;
+  };
+
+  const renderEntryCard = (entry: ScheduleListEntry) =>
+    entry.kind === "booking" ? renderBookingCard(entry.booking) : renderClosedCard(entry.closed);
+
+  const renderScheduleRows = (entries: ScheduleListEntry[], sectionTitle?: string) => {
     const referenceYear = new Date(currentTime).getFullYear();
     const isSingleDaySection = sectionTitle === "I dag" || sectionTitle === "I morgen";
     const singleDayWeek =
-      isSingleDaySection && tableBookings.length > 0
-        ? getIsoWeekInfo(tableBookings[0].date, referenceYear)
+      isSingleDaySection && entries.length > 0
+        ? getIsoWeekInfo(entries[0].date, referenceYear)
         : null;
+    const realBookings = entries
+      .filter((e): e is Extract<ScheduleListEntry, { kind: "booking" }> => e.kind === "booking")
+      .map((e) => e.booking);
 
-    const weekGroups: Array<{ key: string; label: string; items: any[] }> = [];
+    const weekGroups: Array<{ key: string; label: string; items: ScheduleListEntry[] }> = [];
     if (!isSingleDaySection) {
-      for (const booking of tableBookings) {
-        const info = getIsoWeekInfo(booking.date, referenceYear);
+      for (const entry of entries) {
+        const info = getIsoWeekInfo(entry.date, referenceYear);
         const key = info?.key || "other";
         const label = info?.label || "Uten dato";
         const last = weekGroups[weekGroups.length - 1];
         if (last && last.key === key) {
-          last.items.push(booking);
+          last.items.push(entry);
         } else {
-          weekGroups.push({ key, label, items: [booking] });
+          weekGroups.push({ key, label, items: [entry] });
         }
       }
     }
@@ -1093,19 +1157,19 @@ export default function AdminDashboard() {
             <h2 className="apple-display text-lg font-semibold text-white">{sectionTitle}</h2>
             <span className="text-xs text-zinc-400 tabular-nums">
               {singleDayWeek ? `${singleDayWeek.label} · ` : ""}
-              {tableBookings.length} {tableBookings.length === 1 ? "booking" : "bookinger"}
+              {formatEntryCountLabel(entries)}
             </span>
           </div>
         )}
 
-        {sectionTitle === "I dag" && renderTodaySummary(tableBookings)}
+        {sectionTitle === "I dag" && renderTodaySummary(realBookings)}
 
-        {tableBookings.length === 0 ? (
+        {entries.length === 0 ? (
           <div className="apple-surface rounded-2xl px-5 py-10 text-center text-sm text-zinc-400">
             Ingen bookinger funnet.
           </div>
         ) : isSingleDaySection ? (
-          <div className="space-y-3">{tableBookings.map(renderBookingCard)}</div>
+          <div className="space-y-3">{entries.map(renderEntryCard)}</div>
         ) : (
           <div className="space-y-5">
             {weekGroups.map((group) => (
@@ -1113,10 +1177,10 @@ export default function AdminDashboard() {
                 <div className="px-1 flex items-center justify-between">
                   <span className="text-sm font-medium text-zinc-200 tabular-nums">{group.label}</span>
                   <span className="text-[11px] text-zinc-500 tabular-nums">
-                    {group.items.length} {group.items.length === 1 ? "booking" : "bookinger"}
+                    {formatEntryCountLabel(group.items)}
                   </span>
                 </div>
-                <div className="space-y-3">{group.items.map(renderBookingCard)}</div>
+                <div className="space-y-3">{group.items.map(renderEntryCard)}</div>
               </div>
             ))}
           </div>
@@ -1408,8 +1472,16 @@ export default function AdminDashboard() {
               </div>
 
               {(() => {
+                const bookingEntries: ScheduleListEntry[] = filteredAndSortedBookings.map((booking) => ({
+                  kind: "booking",
+                  id: booking.id,
+                  date: booking.date,
+                  sortTime: booking.time || "00:00",
+                  booking,
+                }));
+
                 if (activeTab === "archive") {
-                  return renderBookingRows(filteredAndSortedBookings);
+                  return renderScheduleRows(bookingEntries);
                 }
 
                 const now = new Date(currentTime);
@@ -1424,27 +1496,45 @@ export default function AdminDashboard() {
                   tomorrow.getMonth() + 1
                 ).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
 
-                const todayBookings = filteredAndSortedBookings.filter((b) => b.date === todayStr);
-                const tomorrowBookings = filteredAndSortedBookings.filter((b) => b.date === tomorrowStr);
-                const upcomingBookings = filteredAndSortedBookings.filter((b) => b.date > tomorrowStr);
+                const closedEntries: ScheduleListEntry[] = filteredClosedItems.map((closed) => ({
+                  kind: "closed",
+                  id: closed.id,
+                  date: closed.startDate,
+                  sortTime: closed.sortTime,
+                  closed,
+                }));
+
+                const mergedEntries: ScheduleListEntry[] = [...bookingEntries, ...closedEntries].sort(
+                  (a, b) => {
+                    const aMs = new Date(`${a.date}T${a.sortTime}`).getTime();
+                    const bMs = new Date(`${b.date}T${b.sortTime}`).getTime();
+                    return sortConfig.key === "dateTime" && sortConfig.direction === "desc"
+                      ? bMs - aMs
+                      : aMs - bMs;
+                  }
+                );
+
+                const todayEntries = mergedEntries.filter((e) => e.date === todayStr);
+                const tomorrowEntries = mergedEntries.filter((e) => e.date === tomorrowStr);
+                const upcomingEntries = mergedEntries.filter((e) => e.date > tomorrowStr);
 
                 return (
                   <div className="space-y-6">
-                    {todayBookings.length === 0 && tomorrowBookings.length === 0 ? (
+                    {todayEntries.length === 0 && tomorrowEntries.length === 0 ? (
                       <div className="apple-surface rounded-2xl px-4 py-3 text-sm text-zinc-400">
                         Ingen bookinger i dag eller i morgen.
                       </div>
                     ) : (
                       <>
-                        {todayBookings.length > 0 ? (
-                          renderBookingRows(todayBookings, "I dag")
+                        {todayEntries.length > 0 ? (
+                          renderScheduleRows(todayEntries, "I dag")
                         ) : (
                           <div className="apple-surface rounded-2xl px-4 py-2.5 text-xs text-zinc-400">
                             <span className="font-medium text-zinc-200">I dag:</span> Ingen bookinger.
                           </div>
                         )}
-                        {tomorrowBookings.length > 0 ? (
-                          renderBookingRows(tomorrowBookings, "I morgen")
+                        {tomorrowEntries.length > 0 ? (
+                          renderScheduleRows(tomorrowEntries, "I morgen")
                         ) : (
                           <div className="apple-surface rounded-2xl px-4 py-2.5 text-xs text-zinc-400">
                             <span className="font-medium text-zinc-200">I morgen:</span> Ingen bookinger.
@@ -1452,7 +1542,7 @@ export default function AdminDashboard() {
                         )}
                       </>
                     )}
-                    {renderBookingRows(upcomingBookings, "Kommende")}
+                    {renderScheduleRows(upcomingEntries, "Kommende")}
                   </div>
                 );
               })()}
