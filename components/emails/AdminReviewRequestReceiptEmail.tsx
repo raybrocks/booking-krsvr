@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Heading, Text, Section, Button, Hr } from '@react-email/components';
 import { EmailLayout } from './EmailLayout';
+import { ReviewRequestBodyContent } from './ReviewRequestEmail';
 
 export interface AdminReviewRequestReceiptEmailProps {
   recipientName: string;
@@ -11,9 +12,6 @@ export interface AdminReviewRequestReceiptEmailProps {
   sentAt?: string;
   adminEmail?: string;
 }
-
-const TRIPADVISOR_URL = 'https://no.tripadvisor.com/UserReviewEdit-g190492-d34257006-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html';
-const GOOGLE_REVIEW_URL = 'https://g.page/r/CfC9vWzS0yO-EBM/review';
 
 export const AdminReviewRequestReceiptEmail: React.FC<AdminReviewRequestReceiptEmailProps> = ({
   recipientName,
@@ -72,46 +70,12 @@ export const AdminReviewRequestReceiptEmail: React.FC<AdminReviewRequestReceiptE
       <Text style={copyLabelStyle}>Kopi av e-posten kunden mottok:</Text>
 
       <Section style={previewBoxStyle}>
-        <Heading style={previewHeadingStyle}>
-          {isEn
-            ? `Hi ${recipientName.split(' ')[0] || 'there'}, thank you for visiting us!`
-            : `Hei ${recipientName.split(' ')[0] || 'deg'}, takk for besøket!`}
-        </Heading>
-
-        <Text style={previewParagraphStyle}>
-          {isEn
-            ? `We hope you had a great experience with us at Lund in Kristiansand.`
-            : `Vi håper dere hadde en fin opplevelse hos oss på Lund i Kristiansand.`}
-        </Text>
-
-        <Text style={previewParagraphStyle}>
-          {isEn
-            ? `As a local arena in Kristiansand, feedback from our visitors means the world to our team. If you have a minute to spare, we would truly appreciate it if you could share a brief review.`
-            : `Som en lokal arena i Kristiansand betyr tilbakemeldinger fra gjestene våre utrolig mye for teamet vårt. Dersom du har et lite minutt til overs, ville vi satt stor pris på om du delte en kort omtale.`}
-        </Text>
-
-        <Text style={previewParagraphStyle}>
-          {isEn
-            ? `The most valuable reviews often describe who you were, the occasion for your visit, and how you experienced it.`
-            : `De mest verdifulle tilbakemeldingene beskriver gjerne hvem dere var, i hvilken anledning dere besøkte oss, og hvordan opplevelsen var.`}
-        </Text>
-
-        <Section style={{ textAlign: 'center', margin: '20px 0 10px 0' }}>
-          {(platform === 'tripadvisor' || platform === 'both') && (
-            <div style={{ marginBottom: '10px' }}>
-              <Button href={TRIPADVISOR_URL} style={tripadvisorButtonStyle}>
-                ★ {isEn ? 'Review us on Tripadvisor' : 'Legg igjen vurdering på Tripadvisor'}
-              </Button>
-            </div>
-          )}
-          {(platform === 'google' || platform === 'both') && (
-            <div>
-              <Button href={GOOGLE_REVIEW_URL} style={googleButtonStyle}>
-                ★ {isEn ? 'Write a review on Google' : 'Skriv en anmeldelse på Google'}
-              </Button>
-            </div>
-          )}
-        </Section>
+        <ReviewRequestBodyContent
+          firstName={recipientName.split(' ')[0] || ''}
+          platform={platform}
+          language={language}
+          variant="receipt"
+        />
       </Section>
 
       <Section style={{ textAlign: 'center', marginTop: '24px' }}>
@@ -167,43 +131,6 @@ const previewBoxStyle: React.CSSProperties = {
   borderRadius: '8px',
   padding: '20px',
   margin: '0 0 16px 0',
-};
-
-const previewHeadingStyle: React.CSSProperties = {
-  fontSize: '18px',
-  fontWeight: '600',
-  color: '#111827',
-  margin: '0 0 12px 0',
-  lineHeight: '1.3',
-};
-
-const previewParagraphStyle: React.CSSProperties = {
-  fontSize: '13px',
-  color: '#4b5563',
-  lineHeight: '1.5',
-  margin: '0 0 12px 0',
-};
-
-const tripadvisorButtonStyle: React.CSSProperties = {
-  backgroundColor: '#00aa6c',
-  color: '#ffffff',
-  fontSize: '13px',
-  fontWeight: '600',
-  textDecoration: 'none',
-  padding: '10px 20px',
-  borderRadius: '6px',
-  display: 'inline-block',
-};
-
-const googleButtonStyle: React.CSSProperties = {
-  backgroundColor: '#1a73e8',
-  color: '#ffffff',
-  fontSize: '13px',
-  fontWeight: '600',
-  textDecoration: 'none',
-  padding: '10px 20px',
-  borderRadius: '6px',
-  display: 'inline-block',
 };
 
 const dividerStyle: React.CSSProperties = {
