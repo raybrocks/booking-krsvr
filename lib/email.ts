@@ -832,6 +832,7 @@ export async function sendReviewRequestEmail(
   options: {
     platform: 'tripadvisor' | 'google' | 'both';
     language: 'no' | 'en';
+    personalNote?: string;
   }
 ) {
   if (!process.env.RESEND_API_KEY) {
@@ -841,7 +842,7 @@ export async function sendReviewRequestEmail(
 
   const adminEmail = await getAdminEmail();
   const { firstName, lastName, date } = bookingDetails;
-  const { platform, language } = options;
+  const { platform, language, personalNote } = options;
 
   const isEn = language === 'en';
   const emailSubject = isEn
@@ -855,6 +856,7 @@ export async function sendReviewRequestEmail(
         date,
         platform,
         language,
+        personalNote,
         adminEmail,
       })
     );
@@ -885,6 +887,7 @@ export async function sendReviewRequestEmail(
           date,
           platform,
           language,
+          personalNote,
           sentAt,
           adminEmail,
         })

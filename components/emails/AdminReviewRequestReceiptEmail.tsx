@@ -9,6 +9,7 @@ export interface AdminReviewRequestReceiptEmailProps {
   date?: string;
   platform: 'tripadvisor' | 'google' | 'both';
   language?: 'no' | 'en';
+  personalNote?: string;
   sentAt?: string;
   adminEmail?: string;
 }
@@ -19,6 +20,7 @@ export const AdminReviewRequestReceiptEmail: React.FC<AdminReviewRequestReceiptE
   date,
   platform = 'both',
   language = 'no',
+  personalNote,
   sentAt,
   adminEmail = 'post@krsvr.no',
 }) => {
@@ -74,6 +76,7 @@ export const AdminReviewRequestReceiptEmail: React.FC<AdminReviewRequestReceiptE
           firstName={recipientName.split(' ')[0] || ''}
           platform={platform}
           language={language}
+          personalNote={personalNote}
           variant="receipt"
         />
       </Section>

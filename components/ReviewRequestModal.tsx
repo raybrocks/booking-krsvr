@@ -20,6 +20,7 @@ export default function ReviewRequestModal({
 }: ReviewRequestModalProps) {
   const [platform, setPlatform] = useState<"tripadvisor" | "google" | "both">("both");
   const [language, setLanguage] = useState<"no" | "en">("no");
+  const [personalNote, setPersonalNote] = useState("");
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function ReviewRequestModal({
       // Reset defaults when modal opens, pre-selecting English if booking was placed on /en/booking
       setPlatform("both");
       setLanguage(booking?.locale === "en" ? "en" : "no");
+      setPersonalNote("");
       setSending(false);
     }
   }, [isOpen, booking]);
@@ -34,10 +36,10 @@ export default function ReviewRequestModal({
   if (!isOpen || !booking) return null;
 
   const firstName = booking.firstName || "Kunde";
-  const isEn = language === "en";
   const copy = getReviewRequestCopy(firstName, language);
+  const trimmedNote = personalNote.trim();
 
-  const emailSubject = isEn
+  const emailSubject = language === "en"
     ? "Thank you for visiting KRS VR Arena"
     : "Takk for besøket hos oss i KRS VR Arena";
 
@@ -57,6 +59,7 @@ export default function ReviewRequestModal({
         body: JSON.stringify({
           platform,
           language,
+          personalNote: trimmedNote,
         }),
       });
 
@@ -242,7 +245,40 @@ export default function ReviewRequestModal({
             </div>
           </div>
 
-          {/* Steg 3: Sanntids forhåndsvisning */}
+          {/* Steg 3: Personlig hilsen (valgfritt) */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label
+                htmlFor="review-personal-note"
+                className="block text-xs font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                3. Personlig linje / hilsen (valgfritt):
+              </label>
+              {personalNote && (
+                <button
+                  type="button"
+                  onClick={() => setPersonalNote("")}
+                  className="text-[11px] text-zinc-400 hover:text-white transition-colors"
+                >
+                  Tøm
+                </button>
+              )}
+            </div>
+            <textarea
+              id="review-personal-note"
+              rows={2}
+              value={personalNote}
+              onChange={(e) => setPersonalNote(e.target.value)}
+              placeholder={
+                language === "en"
+                  ? "Optional personal line placed right before «We hope you had a great experience...»"
+                  : "Valgfri personlig linje som settes rett over «Vi håper dere hadde en fin opplevelse...»"
+              }
+              className="w-full bg-black/50 border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF] resize-y"
+            />
+          </div>
+
+          {/* Steg 4: Sanntids forhåndsvisning */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
               Forhåndsvisning av e-posten som sendes via Resend:
@@ -270,6 +306,11 @@ export default function ReviewRequestModal({
               {/* Simulert e-posttekst */}
               <div className="bg-white text-zinc-900 p-5 rounded-lg space-y-3 shadow-inner">
                 <div className="font-semibold text-sm text-zinc-900">{copy.heading}</div>
+                {trimmedNote && (
+                  <p className="text-xs text-zinc-800 leading-relaxed whitespace-pre-line">
+                    {trimmedNote}
+                  </p>
+                )}
                 {copy.paragraphs.map((paragraph, idx) => (
                   <p key={idx} className="text-xs text-zinc-700 leading-relaxed">
                     {paragraph}

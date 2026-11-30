@@ -8,6 +8,7 @@ export interface ReviewRequestEmailProps {
   date?: string;
   platform: 'tripadvisor' | 'google' | 'both';
   language?: 'no' | 'en';
+  personalNote?: string;
   adminEmail?: string;
 }
 
@@ -18,6 +19,7 @@ export interface ReviewRequestBodyContentProps {
   firstName: string;
   platform?: 'tripadvisor' | 'google' | 'both';
   language?: 'no' | 'en';
+  personalNote?: string;
   variant?: 'customer' | 'receipt';
 }
 
@@ -25,11 +27,13 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
   firstName,
   platform = 'both',
   language = 'no',
+  personalNote,
   variant = 'customer',
 }) => {
   const isEn = language === 'en';
   const isReceipt = variant === 'receipt';
   const copy = getReviewRequestCopy(firstName, language);
+  const trimmedNote = (personalNote || '').trim();
 
   const currentHeadingStyle = isReceipt ? receiptHeadingStyle : headingStyle;
   const currentParagraphStyle = isReceipt ? receiptParagraphStyle : paragraphStyle;
@@ -38,6 +42,12 @@ export const ReviewRequestBodyContent: React.FC<ReviewRequestBodyContentProps> =
   return (
     <>
       <Heading style={currentHeadingStyle}>{copy.heading}</Heading>
+
+      {trimmedNote && (
+        <Text style={{ ...currentParagraphStyle, whiteSpace: 'pre-line' }}>
+          {trimmedNote}
+        </Text>
+      )}
 
       {copy.paragraphs.map((text, index) => (
         <Text key={index} style={currentParagraphStyle}>
@@ -105,6 +115,7 @@ export const ReviewRequestEmail: React.FC<ReviewRequestEmailProps> = ({
   firstName,
   platform = 'both',
   language = 'no',
+  personalNote,
   adminEmail = 'post@krsvr.no',
 }) => {
   const isEn = language === 'en';
@@ -119,6 +130,7 @@ export const ReviewRequestEmail: React.FC<ReviewRequestEmailProps> = ({
         firstName={firstName}
         platform={platform}
         language={language}
+        personalNote={personalNote}
         variant="customer"
       />
 

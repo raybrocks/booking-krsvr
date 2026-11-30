@@ -20,6 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     let platform: 'tripadvisor' | 'google' | 'both' = 'both';
     let language: 'no' | 'en' = 'no';
+    let personalNote = '';
 
     try {
       const body = await req.json();
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       }
       if (body?.language && ['no', 'en'].includes(body.language)) {
         language = body.language;
+      }
+      if (typeof body?.personalNote === 'string') {
+        personalNote = body.personalNote.trim();
       }
     } catch {
       // Body is optional, defaults to 'both' and 'no'
@@ -43,6 +47,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       {
         platform,
         language,
+        personalNote,
       }
     );
 
