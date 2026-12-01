@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { differenceInHours } from 'date-fns';
 import { sendBookingCancellationEmail, sendAdminBookingUpdateNotification, sendAdminBookingCancellationNotification } from '@/lib/email';
 import { sendBookingChangePushNotification } from '@/lib/push';
+import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -74,8 +75,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
     // 2. Handling Rescheduling (Date, Time, Experience)
     if (data.date || data.time || data.experienceId) {
-      const targetDate = data.date || booking.date;
-      const targetTime = data.time || booking.time;
+      const targetDate = typeof data.date === 'string' ? data.date.trim() : booking.date;
+      const targetTime = typeof data.time === 'string' ? data.time.trim() : booking.time;
       const targetExperienceId = data.experienceId || booking.experienceId;
 
       // If actually moving date/time/experience, enforce 48 hours rule
@@ -87,7 +88,42 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           return NextResponse.json({ error: 'Det er for sent å endre tidspunkt/opplevelse automatisk (under 48 timer). Ta kontakt med oss.' }, { status: 400 });
         }
 
-        // Check if new slot is available
+        // Only validate calendar opening hours & overlaps when actually changing date or start time.
+        // Changing experience while keeping an already-booked slot remains allowed even if a season change removed that slot.
+        if (targetDate !== booking.date || targetTime !== booking.time) {
+          const generalSetting = await prisma.setting.findUnique({
+            where: { key: 'general' },
+          });
+          if (generalSetting?.value) {
+            const openTimes = getAvailableTimesForDate(targetDate, generalSetting.value as any);
+            if (!openTimes.includes(targetTime)) {
+              return NextResponse.json(
+                { error: 'Valgt dato eller klokkeslett er ikke tilgjengelig i gjeldende åpningstider.' },
+                { status: 400 }
+              );
+            }
+          }
+
+          const dayBookings = await prisma.booking.findMany({
+            where: { date: targetDate },
+            select: {
+              id: true,
+              time: true,
+              duration: true,
+              status: true,
+              createdAt: true,
+            },
+          });
+          const blockedSlots = getBlockedSlotsForDate([targetTime], dayBookings, {
+            excludeBookingId: id,
+            ignoreExpiredPending: false,
+          });
+          if (blockedSlots.includes(targetTime)) {
+            return NextResponse.json({ error: 'Tidspunktet er sperret eller allerede booket.' }, { status: 409 });
+          }
+        }
+
+        // Check if exact experience/date/time slot is available
         const existing = await prisma.booking.findUnique({
           where: {
             experienceId_date_time: {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { format, isSameDay, getDay } from "date-fns";
+import { format, isSameDay } from "date-fns";
+import { getAvailableTimesForDate } from "@/lib/opening-hours";
 import { nb as dfNb } from "date-fns/locale";
 import { nb as rdpNb, enUS as rdpEnUS } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
@@ -188,12 +189,7 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       
                       if (bookedDates.includes(dateString)) return false;
                       
-                      if (settings?.specialHours && settings.specialHours[dateString]) {
-                        return settings.specialHours[dateString].length === 0;
-                      }
-                      
-                      const day = getDay(date);
-                      return !settings?.openingHours[day.toString()] || settings.openingHours[day.toString()].length === 0;
+                      return getAvailableTimesForDate(dateString, settings).length === 0;
                     }}
                     className="rounded-2xl border border-zinc-800 p-4 bg-zinc-950 w-full mx-auto"
                   />

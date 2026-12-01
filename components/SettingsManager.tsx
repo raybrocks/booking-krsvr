@@ -9,6 +9,15 @@ import DiscountCodesManager from "./DiscountCodesManager";
 import EmailPreviewClient from "./EmailPreviewClient";
 import AdminPushNotificationManager from "./AdminPushNotificationManager";
 import VatSettingsControl from "./VatSettingsControl";
+import {
+  SeasonKey,
+  SeasonalPeriod,
+  formatDateRangeNo,
+  getSeasonForDate,
+  getWeeklyTimesForDate,
+  normalizeGeneralSettings,
+  validateSeasonalPeriod,
+} from "@/lib/opening-hours";
 
 export default function SettingsManager() {
   const [activeSettingsTab, setActiveSettingsTab] = useState<"hours" | "general" | "push" | "discounts" | "emails">("hours");
@@ -51,6 +60,16 @@ export default function SettingsManager() {
   const [vacationWarning, setVacationWarning] = useState<any[] | null>(null);
   const [applyingVacation, setApplyingVacation] = useState(false);
 
+  // Seasonal schedules & periods states
+  const [activeSeasonTab, setActiveSeasonTab] = useState<SeasonKey>("low");
+  const [newPeriodStart, setNewPeriodStart] = useState("");
+  const [newPeriodEnd, setNewPeriodEnd] = useState("");
+  const [newPeriodSeason, setNewPeriodSeason] = useState<SeasonKey>("high");
+  const [newPeriodLabel, setNewPeriodLabel] = useState("");
+  const [periodError, setPeriodError] = useState<string | null>(null);
+  const [editingPeriod, setEditingPeriod] = useState<SeasonalPeriod | null>(null);
+  const [editPeriodError, setEditPeriodError] = useState<string | null>(null);
+
   const daysOfWeek = [
     { name: "Mandag", index: "1" },
     { name: "Tirsdag", index: "2" },
@@ -90,23 +109,23 @@ export default function SettingsManager() {
         if (generalRes.ok) {
           const data = await generalRes.json();
           if (data.general) {
-            setSettings({
-              ...data.general,
-              specialHours: data.general.specialHours || {}
-            });
+            setSettings(normalizeGeneralSettings(data.general));
           } else {
             // Default settings if missing
-            setSettings({
-              openingHours: {
-                "0": [], "1": ["16:00", "17:30", "19:00", "20:30"],
-                "2": ["16:00", "17:30", "19:00", "20:30"], "3": ["16:00", "17:30", "19:00", "20:30"],
-                "4": ["16:00", "17:30", "19:00", "20:30"], "5": ["14:00", "15:30", "17:00", "18:30", "20:00", "21:30"],
-                "6": ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"]
-              },
-              specialHours: {},
-              reservationFee: 500,
-              adminEmail: "post@krsvr.no"
-            });
+            setSettings(
+              normalizeGeneralSettings({
+                openingHours: {
+                  "0": [], "1": ["16:00", "17:30", "19:00", "20:30"],
+                  "2": ["16:00", "17:30", "19:00", "20:30"], "3": ["16:00", "17:30", "19:00", "20:30"],
+                  "4": ["16:00", "17:30", "19:00", "20:30"], "5": ["14:00", "15:30", "17:00", "18:30", "20:00", "21:30"],
+                  "6": ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"]
+                },
+                specialHours: {},
+                seasonalPeriods: [],
+                reservationFee: 500,
+                adminEmail: "post@krsvr.no"
+              })
+            );
           }
         }
         if (adminRes.ok) {
@@ -155,21 +174,9 @@ export default function SettingsManager() {
   const handleSave = async (explicitSettings?: any, suppressToast: boolean = false) => {
     setSaving(true);
     try {
-      const settingsToSave = explicitSettings ? { ...explicitSettings } : { ...settings };
-      
-      // Sort times before saving so they appear chronologically on the website
-      if (settingsToSave.openingHours) {
-        settingsToSave.openingHours = { ...settingsToSave.openingHours };
-        Object.keys(settingsToSave.openingHours).forEach(day => {
-          settingsToSave.openingHours[day] = [...settingsToSave.openingHours[day]].sort();
-        });
-      }
-      if (settingsToSave.specialHours) {
-        settingsToSave.specialHours = { ...settingsToSave.specialHours };
-        Object.keys(settingsToSave.specialHours).forEach(date => {
-          settingsToSave.specialHours[date] = [...settingsToSave.specialHours[date]].sort();
-        });
-      }
+      const settingsToSave = normalizeGeneralSettings(
+        explicitSettings ? { ...explicitSettings } : { ...settings }
+      );
 
       const res = await fetch('/api/settings', {
         method: 'PUT',
@@ -178,7 +185,8 @@ export default function SettingsManager() {
       });
       
       if (!res.ok) {
-        throw new Error("Failed to save settings");
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || "Failed to save settings");
       }
 
       if (!explicitSettings && voucherEmail.trim() !== savedVoucherEmail.trim()) {
@@ -193,9 +201,9 @@ export default function SettingsManager() {
         toast.success("Innstillinger lagret!");
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving settings:", error);
-      toast.error("Kunne ikke lagre innstillinger");
+      toast.error(error?.message || "Kunne ikke lagre innstillinger");
       return false;
     } finally {
       setSaving(false);
@@ -203,44 +211,198 @@ export default function SettingsManager() {
   };
 
   const addTimeSlot = async (dayIndex: string) => {
-    const newSettings = { ...settings };
-    if (!newSettings.openingHours[dayIndex]) newSettings.openingHours[dayIndex] = [];
-    newSettings.openingHours[dayIndex].push("12:00");
-    newSettings.openingHours[dayIndex].sort();
+    const normalized = normalizeGeneralSettings(settings);
+    const updatedSeasonSchedule = {
+      ...normalized.seasonalSchedules[activeSeasonTab],
+      [dayIndex]: [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || []), "12:00"].sort(),
+    };
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalSchedules: {
+        ...normalized.seasonalSchedules,
+        [activeSeasonTab]: updatedSeasonSchedule,
+      },
+    });
     setSettings(newSettings);
     await handleSave(newSettings, true);
-    toast.success("Lagt til klokkeslett i ukeplan");
+    toast.success(`Lagt til klokkeslett i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
   };
 
   const removeTimeSlot = async (dayIndex: string, timeIndex: number) => {
-    const newSettings = { ...settings };
-    newSettings.openingHours[dayIndex].splice(timeIndex, 1);
+    const normalized = normalizeGeneralSettings(settings);
+    const currentDayTimes = [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || [])];
+    currentDayTimes.splice(timeIndex, 1);
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalSchedules: {
+        ...normalized.seasonalSchedules,
+        [activeSeasonTab]: {
+          ...normalized.seasonalSchedules[activeSeasonTab],
+          [dayIndex]: currentDayTimes,
+        },
+      },
+    });
     setSettings(newSettings);
     await handleSave(newSettings, true);
-    toast.success("Fjernet klokkeslett fra ukeplan");
+    toast.success(`Fjernet klokkeslett fra ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
   };
 
   const updateTimeSlot = (dayIndex: string, timeIndex: number, value: string) => {
-    const newSettings = { ...settings };
-    newSettings.openingHours[dayIndex][timeIndex] = value;
-    setSettings(newSettings);
+    const normalized = normalizeGeneralSettings(settings);
+    const currentDayTimes = [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || [])];
+    currentDayTimes[timeIndex] = value;
+    const updatedSeasonalSchedules = {
+      ...normalized.seasonalSchedules,
+      [activeSeasonTab]: {
+        ...normalized.seasonalSchedules[activeSeasonTab],
+        [dayIndex]: currentDayTimes,
+      },
+    };
+    setSettings({
+      ...normalized,
+      seasonalSchedules: updatedSeasonalSchedules,
+      openingHours:
+        activeSeasonTab === "low"
+          ? updatedSeasonalSchedules.low
+          : normalized.openingHours,
+    });
   };
 
   const handleBlurTimeSlot = async () => {
-    await handleSave(settings, true);
-    toast.success("Oppdatert klokkeslett i ukeplan");
+    const normalized = normalizeGeneralSettings(settings);
+    await handleSave(normalized, true);
+    toast.success(`Oppdatert klokkeslett i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+  };
+
+  const handleCopySeasonSchedule = async (source: SeasonKey, target: SeasonKey) => {
+    const sourceLabel = source === "high" ? "Høysesong" : "Lavsesong";
+    const targetLabel = target === "high" ? "Høysesong" : "Lavsesong";
+    if (!window.confirm(`Vil du kopiere alle tider fra ${sourceLabel} til ${targetLabel}? Dette erstatter tidene i ${targetLabel}.`)) {
+      return;
+    }
+    const normalized = normalizeGeneralSettings(settings);
+    const copied = JSON.parse(JSON.stringify(normalized.seasonalSchedules[source]));
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalSchedules: {
+        ...normalized.seasonalSchedules,
+        [target]: copied,
+      },
+    });
+    setSettings(newSettings);
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      toast.success(`Kopierte ukeplan fra ${sourceLabel} til ${targetLabel}`);
+    }
+  };
+
+  // Seasonal Periods Handlers
+  const handleAddSeasonalPeriod = async () => {
+    setPeriodError(null);
+    const normalized = normalizeGeneralSettings(settings);
+    const existingPeriods = normalized.seasonalPeriods || [];
+    const candidate = {
+      startDate: newPeriodStart,
+      endDate: newPeriodEnd,
+      season: newPeriodSeason,
+      label: newPeriodLabel.trim() || undefined,
+    };
+
+    const validation = validateSeasonalPeriod(candidate, existingPeriods);
+    if (!validation.valid) {
+      setPeriodError(validation.error);
+      toast.error(validation.error);
+      return;
+    }
+
+    const createdPeriod: SeasonalPeriod = {
+      id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `period-${Date.now()}`,
+      ...candidate,
+    };
+
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalPeriods: [...existingPeriods, createdPeriod],
+    });
+
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      setNewPeriodStart("");
+      setNewPeriodEnd("");
+      setNewPeriodLabel("");
+      setPeriodError(null);
+      toast.success("Sesongperiode lagt til!");
+    }
+  };
+
+  const handleSaveEditedPeriod = async () => {
+    if (!editingPeriod) return;
+    setEditPeriodError(null);
+    const normalized = normalizeGeneralSettings(settings);
+    const existingPeriods = normalized.seasonalPeriods || [];
+
+    const candidate = {
+      startDate: editingPeriod.startDate,
+      endDate: editingPeriod.endDate,
+      season: editingPeriod.season,
+      label: editingPeriod.label?.trim() || undefined,
+    };
+
+    const validation = validateSeasonalPeriod(candidate, existingPeriods, editingPeriod.id);
+    if (!validation.valid) {
+      setEditPeriodError(validation.error);
+      toast.error(validation.error);
+      return;
+    }
+
+    const updatedPeriods = existingPeriods.map((p: SeasonalPeriod) =>
+      p.id === editingPeriod.id ? { ...p, ...candidate } : p
+    );
+
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalPeriods: updatedPeriods,
+    });
+
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      setEditingPeriod(null);
+      setEditPeriodError(null);
+      toast.success("Sesongperiode oppdatert!");
+    }
+  };
+
+  const handleDeleteSeasonalPeriod = async (periodId: string) => {
+    const normalized = normalizeGeneralSettings(settings);
+    const target = normalized.seasonalPeriods.find((p: SeasonalPeriod) => p.id === periodId);
+    if (!target) return;
+    if (!window.confirm(`Er du sikker på at du vil slette perioden ${formatDateRangeNo(target.startDate, target.endDate)}?`)) {
+      return;
+    }
+    const newSettings = normalizeGeneralSettings({
+      ...normalized,
+      seasonalPeriods: normalized.seasonalPeriods.filter((p: SeasonalPeriod) => p.id !== periodId),
+    });
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      if (editingPeriod?.id === periodId) {
+        setEditingPeriod(null);
+        setEditPeriodError(null);
+      }
+      toast.success("Sesongperiode slettet.");
+    }
   };
 
   // Special Hours Handlers
   const addOverrideDate = async () => {
     if (!newOverrideDate) return;
-    const newSettings = { ...settings };
+    const newSettings = normalizeGeneralSettings({ ...settings });
     if (!newSettings.specialHours) newSettings.specialHours = {};
-    
-    // Initialize with default hours for that day of week to make it easier to edit
-    const dayOfWeek = new Date(newOverrideDate + "T12:00:00").getDay().toString();
-    newSettings.specialHours[newOverrideDate] = [...(newSettings.openingHours[dayOfWeek] || [])];
-    
+
+    // Initialize with active seasonal hours for that specific date
+    const activeTimesForDate = getWeeklyTimesForDate(newOverrideDate, newSettings);
+    newSettings.specialHours[newOverrideDate] = [...activeTimesForDate];
+
     const addedDate = newOverrideDate;
     setSettings(newSettings);
     setNewOverrideDate("");
@@ -372,13 +534,20 @@ export default function SettingsManager() {
   };
 
   const resetSpecialHoursToDefault = async (date: string) => {
-    const dayOfWeek = new Date(date + "T12:00:00").getDay().toString();
-    const defaultHours = [...(settings.openingHours[dayOfWeek] || [])];
-    const newSettings = { ...settings };
-    newSettings.specialHours[date] = defaultHours;
+    const defaultHours = getWeeklyTimesForDate(date, settings);
+    const activeSeason = getSeasonForDate(date, settings);
+    const newSettings = normalizeGeneralSettings({
+      ...settings,
+      specialHours: {
+        ...(settings.specialHours || {}),
+        [date]: defaultHours,
+      },
+    });
     setSettings(newSettings);
     await handleSave(newSettings, true);
-    toast.success("Tilbakestilt til ordinære åpningstider.");
+    toast.success(
+      `Tilbakestilt til gjeldende ukeplan (${activeSeason === "high" ? "Høysesong" : "Lavsesong"}).`
+    );
   };
 
   const openDuplicateModal = (sourceDate: string) => {
@@ -804,25 +973,80 @@ export default function SettingsManager() {
 
             {activeSettingsTab === "hours" && (
               <>
-                <h3 className="text-lg font-medium mb-4 border-b border-zinc-800 pb-2">Faste åpningstider (ukentlig)</h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-6">
+                  <div>
+                    <h3 className="text-lg font-medium">Faste åpningstider (ukeplaner)</h3>
+                    <p className="text-xs text-zinc-400 mt-1">
+                      Rediger starttider for Lavsesong (standard hele året) og Høysesong (brukes i valgte perioder).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex rounded-xl bg-zinc-950 border border-zinc-800 p-1">
+                      <button
+                        type="button"
+                        onClick={() => setActiveSeasonTab("low")}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          activeSeasonTab === "low"
+                            ? "bg-zinc-800 text-white"
+                            : "text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        Lavsesong (Standard)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSeasonTab("high")}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          activeSeasonTab === "high"
+                            ? "bg-[#9C39FF]/20 text-[#d8b4fe] border border-[#9C39FF]/40"
+                            : "text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        Høysesong
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopySeasonSchedule(
+                          activeSeasonTab === "low" ? "high" : "low",
+                          activeSeasonTab
+                        )
+                      }
+                      className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-2 rounded-lg transition-colors"
+                      title={
+                        activeSeasonTab === "low"
+                          ? "Kopier tider fra Høysesong til Lavsesong"
+                          : "Kopier tider fra Lavsesong til Høysesong"
+                      }
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      {activeSeasonTab === "low" ? "Kopier fra Høysesong" : "Kopier fra Lavsesong"}
+                    </button>
+                  </div>
+                </div>
+
         <div className="space-y-6">
           {daysOfWeek.map(({ name: day, index: dayIndex }) => {
-            const times = settings.openingHours[dayIndex] || [];
-            
+            const activeSchedule =
+              settings.seasonalSchedules?.[activeSeasonTab] || settings.openingHours || {};
+            const times = activeSchedule[dayIndex] || [];
+
             return (
               <div key={day} className="flex flex-col md:flex-row md:items-start gap-4">
                 <div className="w-32 font-medium text-zinc-300 pt-2">{day}</div>
                 <div className="flex-1 flex flex-wrap gap-3">
                   {times.map((time: string, tIndex: number) => (
                     <div key={tIndex} className="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-lg p-1">
-                      <input 
-                        type="time" 
+                      <input
+                        type="time"
                         value={time}
                         onChange={(e) => updateTimeSlot(dayIndex, tIndex, e.target.value)}
                         onBlur={handleBlurTimeSlot}
                         className="bg-transparent text-sm text-white px-2 py-1 focus:outline-none"
                       />
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => removeTimeSlot(dayIndex, tIndex)}
                         className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-colors"
                         title="Fjern tidspunkt"
@@ -831,7 +1055,8 @@ export default function SettingsManager() {
                       </button>
                     </div>
                   ))}
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => addTimeSlot(dayIndex)}
                     className="flex items-center gap-1 text-sm bg-zinc-800/50 hover:bg-zinc-800 text-zinc-300 px-3 py-2 rounded-lg transition-colors border border-dashed border-zinc-700"
                   >
@@ -841,6 +1066,249 @@ export default function SettingsManager() {
               </div>
             );
           })}
+        </div>
+
+        {/* Sesongperioder */}
+        <div className="mt-10 p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-5">
+          <div>
+            <h3 className="text-lg font-medium text-white flex items-center gap-2">
+              <CalendarIcon className="w-4 h-4 text-[#9C39FF]" />
+              Sesongperioder
+            </h3>
+            <p className="text-xs text-zinc-400 mt-1">
+              Datoer som ikke faller innenfor en periode bruker automatisk Lavsesong. Begge datoene (fra og til) inngår i perioden, og datounntak lenger ned har alltid prioritet over ukeplanen.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">Fra dato (inkludert)</label>
+              <input
+                type="date"
+                value={newPeriodStart}
+                onChange={(e) => {
+                  setNewPeriodStart(e.target.value);
+                  setPeriodError(null);
+                }}
+                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">Til dato (inkludert)</label>
+              <input
+                type="date"
+                value={newPeriodEnd}
+                onChange={(e) => {
+                  setNewPeriodEnd(e.target.value);
+                  setPeriodError(null);
+                }}
+                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">Ukeplan</label>
+              <select
+                value={newPeriodSeason}
+                onChange={(e) => setNewPeriodSeason(e.target.value as SeasonKey)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+              >
+                <option value="high">Høysesong</option>
+                <option value="low">Lavsesong</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">Navn / notat (valgfritt)</label>
+              <input
+                type="text"
+                value={newPeriodLabel}
+                onChange={(e) => setNewPeriodLabel(e.target.value)}
+                placeholder="F.eks. Høstferie"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleAddSeasonalPeriod}
+              disabled={!newPeriodStart || !newPeriodEnd || saving}
+              className="flex items-center justify-center gap-2 bg-[#9C39FF] hover:bg-[#8b32e6] text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 h-[40px]"
+            >
+              <Plus className="w-4 h-4" /> Legg til periode
+            </button>
+          </div>
+
+          {periodError && (
+            <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl text-sm text-red-300 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <span>{periodError}</span>
+            </div>
+          )}
+
+          {(!settings.seasonalPeriods || settings.seasonalPeriods.length === 0) ? (
+            <div className="text-xs text-zinc-500 italic p-4 bg-zinc-950/40 rounded-xl border border-zinc-800/80 text-center">
+              Ingen sesongperioder lagt inn enda. Alle datoer bruker Lavsesong som standard.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {(settings.seasonalPeriods as SeasonalPeriod[]).map((period) => {
+                const todayStr = format(new Date(), "yyyy-MM-dd");
+                const isActiveNow = period.startDate <= todayStr && todayStr <= period.endDate;
+                const isExpired = period.endDate < todayStr;
+                const isEditingThis = editingPeriod?.id === period.id;
+
+                if (isEditingThis && editingPeriod) {
+                  return (
+                    <div
+                      key={period.id}
+                      className="p-4 bg-zinc-950 border border-[#9C39FF]/40 rounded-xl space-y-3"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                          <label className="block text-[11px] text-zinc-400 mb-1">Fra dato</label>
+                          <input
+                            type="date"
+                            value={editingPeriod.startDate}
+                            onChange={(e) => {
+                              setEditingPeriod({ ...editingPeriod, startDate: e.target.value });
+                              setEditPeriodError(null);
+                            }}
+                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-zinc-400 mb-1">Til dato</label>
+                          <input
+                            type="date"
+                            value={editingPeriod.endDate}
+                            onChange={(e) => {
+                              setEditingPeriod({ ...editingPeriod, endDate: e.target.value });
+                              setEditPeriodError(null);
+                            }}
+                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-zinc-400 mb-1">Ukeplan</label>
+                          <select
+                            value={editingPeriod.season}
+                            onChange={(e) =>
+                              setEditingPeriod({
+                                ...editingPeriod,
+                                season: e.target.value as SeasonKey,
+                              })
+                            }
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                          >
+                            <option value="high">Høysesong</option>
+                            <option value="low">Lavsesong</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-zinc-400 mb-1">Navn / notat</label>
+                          <input
+                            type="text"
+                            value={editingPeriod.label || ""}
+                            onChange={(e) =>
+                              setEditingPeriod({ ...editingPeriod, label: e.target.value })
+                            }
+                            placeholder="Valgfritt navn"
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                          />
+                        </div>
+                      </div>
+                      {editPeriodError && (
+                        <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-xs text-red-300 flex items-start gap-2">
+                          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                          <span>{editPeriodError}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPeriod(null);
+                            setEditPeriodError(null);
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800"
+                        >
+                          Avbryt
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSaveEditedPeriod}
+                          disabled={saving}
+                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#9C39FF] hover:bg-[#8b32e6] text-white disabled:opacity-50"
+                        >
+                          <Save className="w-3.5 h-3.5" /> Lagre endring
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={period.id}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${
+                      isActiveNow
+                        ? "bg-zinc-950/90 border-[#9C39FF]/40"
+                        : isExpired
+                        ? "bg-zinc-950/40 border-zinc-800/60 opacity-75"
+                        : "bg-zinc-950/70 border-zinc-800"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium ${
+                          period.season === "high"
+                            ? "bg-[#9C39FF]/20 text-[#d8b4fe] border border-[#9C39FF]/30"
+                            : "bg-zinc-800 text-zinc-300 border border-zinc-700"
+                        }`}
+                      >
+                        {period.season === "high" ? "Høysesong" : "Lavsesong"}
+                      </span>
+                      <span className="text-sm font-mono text-zinc-200">
+                        {formatDateRangeNo(period.startDate, period.endDate)}
+                      </span>
+                      {period.label && (
+                        <span className="text-sm text-zinc-400">· {period.label}</span>
+                      )}
+                      {isActiveNow && (
+                        <span className="text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                          Aktiv nå
+                        </span>
+                      )}
+                      {isExpired && (
+                        <span className="text-[11px] text-zinc-500 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded-full">
+                          Utløpt
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPeriod({ ...period });
+                          setEditPeriodError(null);
+                        }}
+                        className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors"
+                        title="Rediger periode"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSeasonalPeriod(period.id)}
+                        className="p-2 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                        title="Fjern periode"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
         <h3 className="text-lg font-medium mb-4 border-b border-zinc-800 pb-2 mt-10">Spesielle datoer og unntak</h3>
         <p className="text-sm text-zinc-400 mb-4">Overstyr åpningstider for enkeltdatoer (f.eks. helligdager eller ferier). For å stenge en hel dag, legg til datoen og fjern alle tidspunkter.</p>

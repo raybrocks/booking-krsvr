@@ -1,8 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cleanupGeneralSettings } from '@/lib/settings';
+import {
+  normalizeGeneralSettings,
+  normalizeSeasonalPeriods,
+  validateAllSeasonalPeriods,
+} from '@/lib/opening-hours';
 
 export const dynamic = "force-dynamic";
+
+function prepareSettingValue(key: string, value: unknown): { ok: true; value: any } | { ok: false; error: string } {
+  if (key !== 'general' || !value || typeof value !== 'object') {
+    return { ok: true, value };
+  }
+
+  const rawPeriods = normalizeSeasonalPeriods((value as any).seasonalPeriods);
+  const validation = validateAllSeasonalPeriods(rawPeriods);
+  if (!validation.valid) {
+    return { ok: false, error: validation.error };
+  }
+
+  return {
+    ok: true,
+    value: normalizeGeneralSettings(value as Record<string, any>),
+  };
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -26,18 +48,26 @@ export async function PUT(req: NextRequest) {
     
     // Check if it's the { key, value } format used by SettingsManager
     if (data.key !== undefined && data.value !== undefined) {
+      const prepared = prepareSettingValue(data.key, data.value);
+      if (!prepared.ok) {
+        return NextResponse.json({ error: prepared.error }, { status: 400 });
+      }
       await prisma.setting.upsert({
         where: { key: data.key },
-        update: { value: data.value as any },
-        create: { key: data.key, value: data.value as any },
+        update: { value: prepared.value as any },
+        create: { key: data.key, value: prepared.value as any },
       });
     } else {
       // Process top-level keys as individual settings
       for (const [key, value] of Object.entries(data)) {
+        const prepared = prepareSettingValue(key, value);
+        if (!prepared.ok) {
+          return NextResponse.json({ error: prepared.error }, { status: 400 });
+        }
         await prisma.setting.upsert({
           where: { key },
-          update: { value: value as any },
-          create: { key, value: value as any },
+          update: { value: prepared.value as any },
+          create: { key, value: prepared.value as any },
         });
       }
     }

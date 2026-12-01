@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { normalizeGeneralSettings } from './opening-hours';
 
 /**
  * Returnerer dagens dato i formatet 'YYYY-MM-DD' i norsk tidssone (Europe/Oslo).
@@ -16,29 +17,30 @@ export function getTodayOslo(): string {
 /**
  * Sjekker om generalSettings har unntaksdatoer i specialHours som er eldre enn i dag.
  * Dersom utgåtte datoer finnes, filtreres de ut og databasen oppdateres asynkront i bakgrunnen.
- * Dagens dato og alle fremtidige datoer forblir uendret.
+ * Dagens dato, alle fremtidige datoer, sesongplaner og sesongperioder forblir bevart.
  */
 export function cleanupGeneralSettings(generalValue: any): any {
   if (!generalValue || typeof generalValue !== 'object') {
     return generalValue;
   }
 
-  const specialHours = generalValue.specialHours;
+  const normalized = normalizeGeneralSettings(generalValue);
+  const specialHours = normalized.specialHours;
   if (!specialHours || typeof specialHours !== 'object') {
-    return generalValue;
+    return normalized;
   }
 
   const today = getTodayOslo();
   const dateKeys = Object.keys(specialHours);
-  
+
   // Finn datoer som er strengt eldre enn i dag
   const expiredDates = dateKeys.filter(dateKey => dateKey < today);
   if (expiredDates.length === 0) {
-    return generalValue;
+    return normalized;
   }
 
   // Lag et nytt specialHours-objekt kun med dagens dato og fremtidige datoer
-  const cleanedSpecialHours: Record<string, any> = {};
+  const cleanedSpecialHours: Record<string, string[]> = {};
   for (const dateKey of dateKeys) {
     if (dateKey >= today) {
       cleanedSpecialHours[dateKey] = specialHours[dateKey];
@@ -46,7 +48,7 @@ export function cleanupGeneralSettings(generalValue: any): any {
   }
 
   const updatedGeneral = {
-    ...generalValue,
+    ...normalized,
     specialHours: cleanedSpecialHours,
   };
 

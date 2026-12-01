@@ -1,7 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
-import { format, getDay, isSameDay } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { toast } from "sonner";
 import { localizeExperience } from "@/lib/i18n";
+import {
+  SeasonalPeriod,
+  SeasonalSchedules,
+  getAvailableTimesForDate,
+  getBlockedSlotsForDate,
+  normalizeGeneralSettings,
+} from "@/lib/opening-hours";
 
 export type Experience = {
   id: string;
@@ -37,6 +44,8 @@ export type Experience = {
 export type Settings = {
   openingHours: Record<string, string[]>;
   specialHours?: Record<string, string[]>;
+  seasonalSchedules?: SeasonalSchedules;
+  seasonalPeriods?: SeasonalPeriod[];
   reservationFee: number;
   termsContent?: string;
   bookingsClosed?: boolean;
@@ -99,7 +108,6 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   });
   
   // Booked Times
-  const [bookedTimes, setBookedTimes] = useState<string[]>([]);
   const [rawBookingsForDate, setRawBookingsForDate] = useState<any[]>([]);
   const [loadingTimes, setLoadingTimes] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>([]);
@@ -148,7 +156,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
         if (settingsRes.ok) {
            const settingsData = await settingsRes.json();
            if (settingsData.general) {
-             setSettings(settingsData.general as Settings);
+             setSettings(normalizeGeneralSettings(settingsData.general) as Settings);
            }
            if (settingsData.pricing && settingsData.pricing.pricing) {
              setGlobalPricing(settingsData.pricing.pricing);
@@ -174,7 +182,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   useEffect(() => {
     async function fetchBookedTimes() {
       if (!selectedDate) {
-        setBookedTimes([]);
+        setRawBookingsForDate([]);
         return;
       }
       setLoadingTimes(true);
@@ -203,10 +211,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
           return true;
         });
         
-        const times = activeBookings.map((b: any) => typeof b.time === 'string' ? b.time.trim() : b.time);
         setRawBookingsForDate(activeBookings);
-        setBookedTimes(times);
-        setSelectedTime(prev => times.includes(prev?.trim()) ? "" : prev);
       } catch (error) {
         console.error("Failed to fetch booked times", error);
       } finally {
@@ -223,11 +228,19 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   const availableTimes = useMemo(() => {
     if (!selectedDate || !settings) return [];
     const dateString = format(selectedDate, "yyyy-MM-dd");
-    if (settings.specialHours && settings.specialHours[dateString]) {
-      return settings.specialHours[dateString];
-    }
-    return settings.openingHours[getDay(selectedDate).toString()] || [];
+    return getAvailableTimesForDate(dateString, settings);
   }, [selectedDate, settings]);
+
+  const bookedTimes = useMemo(() => {
+    if (!selectedDate) return [];
+    return getBlockedSlotsForDate(availableTimes, rawBookingsForDate, {
+      ignoreExpiredPending: true,
+    });
+  }, [selectedDate, availableTimes, rawBookingsForDate]);
+
+  useEffect(() => {
+    setSelectedTime(prev => (prev && bookedTimes.includes(prev.trim()) ? "" : prev));
+  }, [bookedTimes]);
 
   const isVippsTest = selectedExperience?.type && selectedExperience.type.toLowerCase() === "vipps test";
   const basePricePerPerson = globalPricing[players > 8 ? "8" : players.toString()] || 0;

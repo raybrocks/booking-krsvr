@@ -3,11 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Loader2, Calendar as CalendarIcon, Clock, AlertTriangle, ArrowRight, XCircle, Info, Users, Plus, Minus, CheckCircle2, Save } from 'lucide-react';
-import { format, differenceInHours, getDay } from 'date-fns';
+import { format, differenceInHours } from 'date-fns';
 import { nb, enUS } from "date-fns/locale";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { localizeExperience } from "@/lib/i18n";
+import {
+  getAvailableTimesForDate,
+  getBlockedSlotsForDate,
+  normalizeGeneralSettings,
+} from "@/lib/opening-hours";
 
 export default function ManageBookingClient({
   bookingId,
@@ -80,8 +85,7 @@ export default function ManageBookingClient({
         setNamesList(existingNames);
 
         // Initialize date if it's in the future
-        const bDate = new Date(bData.date);
-        bDate.setHours(0,0,0,0);
+        const bDate = new Date(`${bData.date}T00:00:00`);
         if (bDate >= new Date(new Date().setHours(0,0,0,0))) {
           setSelectedDate(bDate);
           setSelectedTime(bData.time);
@@ -90,7 +94,7 @@ export default function ManageBookingClient({
         if (expRes.ok) setExperiences(await expRes.json());
         if (settingsRes.ok) {
           const sData = await settingsRes.json();
-          if (sData.general) setSettings(sData.general);
+          if (sData.general) setSettings(normalizeGeneralSettings(sData.general));
         }
         if (datesRes.ok) setBookedDates(await datesRes.json());
         
@@ -110,14 +114,8 @@ export default function ManageBookingClient({
       
       const dateString = format(selectedDate, "yyyy-MM-dd");
       
-      // Calculate times based on opening hours
-      let times: string[] = [];
-      if (settings.specialHours && settings.specialHours[dateString]) {
-        times = settings.specialHours[dateString];
-      } else if (settings.openingHours) {
-        const day = getDay(selectedDate);
-        times = settings.openingHours[day.toString()] || [];
-      }
+      // Calculate times based on seasonal schedule + date overrides
+      let times = getAvailableTimesForDate(dateString, settings);
       
       // Filter out past times for today
       const today = new Date();
@@ -137,35 +135,12 @@ export default function ManageBookingClient({
         const res = await fetch(`/api/booking?date=${dateString}`);
         if (res.ok) {
           const bTimes = await res.json();
-          const timeToMinutes = (t: string) => {
-            if (!t || !t.includes(':')) return 0;
-            const [h, m] = t.split(':').map(Number);
-            return (h || 0) * 60 + (m || 0);
-          };
-
-          const blocked = new Set<string>();
-          const activeOthers = bTimes.filter((b: any) => 
-            b.status !== 'cancelled' && 
-            b.status !== 'terminated' && 
-            b.id !== bookingId
+          setBookedTimesForDate(
+            getBlockedSlotsForDate(times, bTimes, {
+              excludeBookingId: bookingId,
+              ignoreExpiredPending: false,
+            })
           );
-
-          activeOthers.forEach((b: any) => {
-            if (b.time) blocked.add(b.time.trim());
-            const bStart = timeToMinutes(b.time);
-            const bDuration = Number(b.duration) || 90;
-            const bEnd = bStart + bDuration;
-
-            times.forEach(slot => {
-              const slotStart = timeToMinutes(slot);
-              const slotEnd = slotStart + 90;
-              if (slotStart < bEnd && bStart < slotEnd) {
-                blocked.add(slot.trim());
-              }
-            });
-          });
-
-          setBookedTimesForDate(Array.from(blocked));
         }
       } catch (e) {
         console.error("Failed to fetch booked times", e);
@@ -315,7 +290,17 @@ export default function ManageBookingClient({
     }
   };
 
-  const allDisplayTimes = Array.from(new Set([...availableTimes, ...bookedTimesForDate])).sort();
+  const selectedDateString = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
+  const preserveOriginalTime =
+    Boolean(selectedDateString && selectedDateString === booking.date && booking.time) &&
+    !availableTimes.includes(booking.time);
+  const allDisplayTimes = Array.from(
+    new Set([
+      ...availableTimes,
+      ...bookedTimesForDate,
+      ...(preserveOriginalTime ? [booking.time] : []),
+    ])
+  ).sort();
   const localizedCurrentExp = booking.experience ? localizeExperience(booking.experience, locale) : null;
 
   return (
@@ -511,11 +496,7 @@ export default function ManageBookingClient({
                     const isPast = date < new Date(new Date().setHours(0,0,0,0));
                     if (isPast) return true;
                     if (bookedDates.includes(dateString)) return false;
-                    if (settings?.specialHours && settings.specialHours[dateString]) {
-                      return settings.specialHours[dateString].length === 0;
-                    }
-                    const day = getDay(date);
-                    return !settings?.openingHours[day.toString()] || settings.openingHours[day.toString()].length === 0;
+                    return getAvailableTimesForDate(dateString, settings).length === 0;
                   }}
                   className="rounded-xl border border-zinc-800 bg-zinc-950"
                 />
@@ -528,6 +509,7 @@ export default function ManageBookingClient({
                       {allDisplayTimes.map((time) => {
                         const isBooked = bookedTimesForDate.includes(time);
                         const isSelected = selectedTime === time;
+                        const isLegacyCurrentTime = preserveOriginalTime && time === booking.time;
                         return (
                           <button
                             key={time}
@@ -542,11 +524,15 @@ export default function ManageBookingClient({
                             }`}
                           >
                             {time}{" "}
-                            {isBooked && (
+                            {isBooked ? (
                               <span className="text-[10px] block opacity-70">
                                 {isEn ? "(Booked)" : "(Opptatt)"}
                               </span>
-                            )}
+                            ) : isLegacyCurrentTime ? (
+                              <span className="text-[10px] block opacity-80">
+                                {isEn ? "(Current time)" : "(Nåværende tid)"}
+                              </span>
+                            ) : null}
                           </button>
                         );
                       })}

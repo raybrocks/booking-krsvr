@@ -3,6 +3,11 @@
 import React, { useState, useEffect } from "react";
 import { Loader2, Plus, Minus, RotateCcw, Tag } from "lucide-react";
 import { toast } from "sonner";
+import {
+  getAvailableTimesForDate,
+  getBlockedSlotsForDate,
+  normalizeGeneralSettings,
+} from "@/lib/opening-hours";
 
 const DEFAULT_PRICING_TIERS: Record<string, number> = {
   "1": 460,
@@ -126,7 +131,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           const exps = await expRes.json();
           const sett = await settingsRes.json();
           setExperiences(exps);
-          setSettings(sett.general || sett);
+          setSettings(normalizeGeneralSettings(sett.general || sett));
 
           const fetchedPricing =
             sett?.pricing?.pricing ||
@@ -209,55 +214,18 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
         return;
       }
       
-      const [year, month, day] = date.split('-').map(Number);
-      const selDate = new Date(year, month - 1, day);
-      let times: string[] = [];
-      if (settings.specialHours && settings.specialHours[date]) {
-        times = settings.specialHours[date];
-      } else {
-        const dt = selDate.getDay(); // 0 is Sunday, etc.
-        times = settings.openingHours[dt.toString()] || [];
-      }
+      const times = getAvailableTimesForDate(date, settings);
       setAvailableTimes(times);
 
       try {
         const response = await fetch(`/api/booking?date=${date}`);
         if (response.ok) {
           const existingBookings = await response.json();
-          const activeBookings = existingBookings.filter((b: any) => {
-            if (b.status === 'cancelled') return false;
-            // Filter out pending bookings older than 15 min
-            if (b.status === 'pending') {
-               const now = new Date().getTime();
-               const created = new Date(b.createdAt).getTime();
-               if ((now - created) > 15 * 60 * 1000) return false;
-            }
-            return true;
-          });
-
-          const timeToMinutes = (t: string) => {
-            if (!t || !t.includes(':')) return 0;
-            const [h, m] = t.split(':').map(Number);
-            return (h || 0) * 60 + (m || 0);
-          };
-
-          const blocked = new Set<string>();
-          activeBookings.forEach((b: any) => {
-            if (b.time) blocked.add(b.time.trim());
-            const bStart = timeToMinutes(b.time);
-            const bDuration = Number(b.duration) || 90;
-            const bEnd = bStart + bDuration;
-
-            times.forEach(slot => {
-              const slotStart = timeToMinutes(slot);
-              const slotEnd = slotStart + 90;
-              if (slotStart < bEnd && bStart < slotEnd) {
-                blocked.add(slot.trim());
-              }
-            });
-          });
-
-          setBookedTimes(Array.from(blocked));
+          setBookedTimes(
+            getBlockedSlotsForDate(times, existingBookings, {
+              ignoreExpiredPending: true,
+            })
+          );
         }
       } catch (error) {
         console.error("Failed to fetch blocked times:", error);

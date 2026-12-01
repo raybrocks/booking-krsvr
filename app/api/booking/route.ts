@@ -1,16 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
+import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
 
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
+    const targetDate = typeof data.date === 'string' ? data.date.trim() : '';
+    const targetTime = typeof data.time === 'string' ? data.time.trim() : '';
+
+    // Validate against active seasonal schedule & date overrides (specialHours)
+    const generalSetting = await prisma.setting.findUnique({
+      where: { key: 'general' },
+    });
+    if (generalSetting?.value) {
+      const openTimes = getAvailableTimesForDate(targetDate, generalSetting.value as any);
+      if (!openTimes.includes(targetTime)) {
+        return NextResponse.json(
+          { error: 'Valgt dato eller klokkeslett er ikke tilgjengelig for booking.' },
+          { status: 409 }
+        );
+      }
+    }
 
     // Reject booking if the timeslot is manually blocked by admin/system (regardless of experienceId)
     const activeSystemBlock = await prisma.booking.findFirst({
       where: {
-        date: data.date,
-        time: data.time,
+        date: targetDate,
+        time: targetTime,
         status: { notIn: ['cancelled', 'terminated', 'CANCELLED', 'TERMINATED'] },
         OR: [
           { bookingType: 'system' },
@@ -29,11 +46,37 @@ export async function POST(req: NextRequest) {
       where: {
         experienceId_date_time: {
           experienceId: data.experienceId,
-          date: data.date,
-          time: data.time
+          date: targetDate,
+          time: targetTime
         }
       }
     });
+
+    // Reject if another active booking or system block overlaps the requested start time on this date
+    const bookingsOnDate = await prisma.booking.findMany({
+      where: {
+        date: targetDate,
+        status: { notIn: ['cancelled', 'terminated', 'CANCELLED', 'TERMINATED'] },
+      },
+      select: {
+        id: true,
+        time: true,
+        duration: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+
+    const otherBookingsOnDate = existing
+      ? bookingsOnDate.filter((b) => b.id !== existing.id)
+      : bookingsOnDate;
+
+    const overlappingSlots = getBlockedSlotsForDate([targetTime], otherBookingsOnDate, {
+      ignoreExpiredPending: true,
+    });
+    if (overlappingSlots.includes(targetTime)) {
+      return NextResponse.json({ error: 'Time slot is blocked or already booked.' }, { status: 409 });
+    }
 
     if (existing) {
       // Allow re-booking if previous slot holder was cancelled or terminated
@@ -138,8 +181,8 @@ export async function POST(req: NextRequest) {
     const booking = await prisma.booking.create({
       data: {
         experienceId: data.experienceId,
-        date: data.date,
-        time: data.time,
+        date: targetDate,
+        time: targetTime,
         players: data.players,
         playerNames: data.playerNames || [],
         firstName: data.firstName,
