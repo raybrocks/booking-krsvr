@@ -16,8 +16,54 @@ import {
   getSeasonForDate,
   getWeeklyTimesForDate,
   normalizeGeneralSettings,
+  parseTimeToMinutes,
   validateSeasonalPeriod,
 } from "@/lib/opening-hours";
+
+function getNextSuggestedTimeSlot(existingTimes: string[]): string {
+  const existingSet = new Set(existingTimes.map((t) => t.trim()));
+
+  // Preferred step: +90 minutes after the latest slot before late night
+  const minutesList = existingTimes
+    .map((t) => parseTimeToMinutes(t))
+    .filter((m): m is number => m !== null)
+    .sort((a, b) => a - b);
+
+  if (minutesList.length > 0) {
+    const candidateMins = minutesList[minutesList.length - 1] + 90;
+    if (candidateMins <= 23 * 60 + 30) {
+      const h = String(Math.floor(candidateMins / 60)).padStart(2, "0");
+      const m = String(candidateMins % 60).padStart(2, "0");
+      const candidate = `${h}:${m}`;
+      if (!existingSet.has(candidate)) return candidate;
+    }
+  }
+
+  const preferredOrder = [
+    "12:00",
+    "16:30",
+    "17:00",
+    "18:30",
+    "20:00",
+    "20:15",
+    "21:30",
+    "10:30",
+    "13:30",
+    "15:00",
+  ];
+  for (const candidate of preferredOrder) {
+    if (!existingSet.has(candidate)) return candidate;
+  }
+
+  for (let mins = 8 * 60; mins <= 23 * 60 + 45; mins += 15) {
+    const h = String(Math.floor(mins / 60)).padStart(2, "0");
+    const m = String(mins % 60).padStart(2, "0");
+    const candidate = `${h}:${m}`;
+    if (!existingSet.has(candidate)) return candidate;
+  }
+
+  return "12:00";
+}
 
 export default function SettingsManager() {
   const [activeSettingsTab, setActiveSettingsTab] = useState<"hours" | "general" | "push" | "discounts" | "emails">("hours");
@@ -212,9 +258,12 @@ export default function SettingsManager() {
 
   const addTimeSlot = async (dayIndex: string) => {
     const normalized = normalizeGeneralSettings(settings);
+    const currentDayTimes = normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || [];
+    const nextSlot = getNextSuggestedTimeSlot(currentDayTimes);
+
     const updatedSeasonSchedule = {
       ...normalized.seasonalSchedules[activeSeasonTab],
-      [dayIndex]: [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || []), "12:00"].sort(),
+      [dayIndex]: [...currentDayTimes, nextSlot].sort(),
     };
     const newSettings = normalizeGeneralSettings({
       ...normalized,
@@ -224,54 +273,66 @@ export default function SettingsManager() {
       },
     });
     setSettings(newSettings);
-    await handleSave(newSettings, true);
-    toast.success(`Lagt til klokkeslett i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      toast.success(`Lagt til ${nextSlot} i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    }
   };
 
   const removeTimeSlot = async (dayIndex: string, timeIndex: number) => {
-    const normalized = normalizeGeneralSettings(settings);
-    const currentDayTimes = [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || [])];
+    const baseSchedules = settings?.seasonalSchedules || {
+      low: settings?.openingHours || {},
+      high: settings?.openingHours || {},
+    };
+    const currentDayTimes = [...(baseSchedules[activeSeasonTab]?.[dayIndex] || [])];
     currentDayTimes.splice(timeIndex, 1);
     const newSettings = normalizeGeneralSettings({
-      ...normalized,
+      ...settings,
       seasonalSchedules: {
-        ...normalized.seasonalSchedules,
+        ...baseSchedules,
         [activeSeasonTab]: {
-          ...normalized.seasonalSchedules[activeSeasonTab],
+          ...baseSchedules[activeSeasonTab],
           [dayIndex]: currentDayTimes,
         },
       },
     });
     setSettings(newSettings);
-    await handleSave(newSettings, true);
-    toast.success(`Fjernet klokkeslett fra ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    const ok = await handleSave(newSettings, true);
+    if (ok) {
+      toast.success(`Fjernet klokkeslett fra ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    }
   };
 
   const updateTimeSlot = (dayIndex: string, timeIndex: number, value: string) => {
-    const normalized = normalizeGeneralSettings(settings);
-    const currentDayTimes = [...(normalized.seasonalSchedules[activeSeasonTab]?.[dayIndex] || [])];
+    const baseSchedules = settings?.seasonalSchedules || {
+      low: settings?.openingHours || {},
+      high: settings?.openingHours || {},
+    };
+    const currentDayTimes = [...(baseSchedules[activeSeasonTab]?.[dayIndex] || [])];
     currentDayTimes[timeIndex] = value;
     const updatedSeasonalSchedules = {
-      ...normalized.seasonalSchedules,
+      ...baseSchedules,
       [activeSeasonTab]: {
-        ...normalized.seasonalSchedules[activeSeasonTab],
+        ...baseSchedules[activeSeasonTab],
         [dayIndex]: currentDayTimes,
       },
     };
     setSettings({
-      ...normalized,
+      ...settings,
       seasonalSchedules: updatedSeasonalSchedules,
       openingHours:
         activeSeasonTab === "low"
           ? updatedSeasonalSchedules.low
-          : normalized.openingHours,
+          : settings?.openingHours,
     });
   };
 
   const handleBlurTimeSlot = async () => {
     const normalized = normalizeGeneralSettings(settings);
-    await handleSave(normalized, true);
-    toast.success(`Oppdatert klokkeslett i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    const ok = await handleSave(normalized, true);
+    if (ok) {
+      toast.success(`Oppdatert klokkeslett i ${activeSeasonTab === "high" ? "Høysesong" : "Lavsesong"}`);
+    }
   };
 
   const handleCopySeasonSchedule = async (source: SeasonKey, target: SeasonKey) => {
