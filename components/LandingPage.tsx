@@ -137,9 +137,21 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
           "name": "Utdrikningslag.com",
           "url": "https://utdrikningslag.com"
         }
+      },
+      {
+        "@type": "WebPage",
+        "name": "KRS VR Arena på Visit Norway",
+        "description": "Offisiell nasjonal turistoppføring for KRS VR Arena i Kristiansand på Visit Norway.",
+        "url": "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Visit Norway",
+          "url": "https://www.visitnorway.com"
+        }
       }
     ],
     "sameAs": [
+      "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
       "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
       "https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
       "https://en.visitsorlandet.com/listing/krs-vr-arena-%e2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
@@ -150,6 +162,7 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
       "https://utdrikningslag.com/presentasjon/krs-vr-arena/",
       "https://no.worldofescapes.com/companies/krs-vr-arena",
       "https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena",
+      "https://dendagen.no/leverandorer/krs-vr-arena",
       "https://www.instagram.com/krs.vr.arena",
       "https://www.tiktok.com/@krs.vr.arena",
       "https://www.facebook.com/krs.vr.arena",

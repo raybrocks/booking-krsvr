@@ -122,6 +122,13 @@ export default function DutchLandingPage() {
         ratingValue: 5.0,
         reviewCount: 40,
       },
+      sameAs: [
+        "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
+        "https://en.visitsorlandet.com/listing/krs-vr-arena-%e2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
+        "https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html",
+        "https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena",
+        "https://no.worldofescapes.com/companies/krs-vr-arena",
+      ],
     },
     {
       "@context": "https://schema.org",

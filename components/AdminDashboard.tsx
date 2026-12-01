@@ -111,6 +111,68 @@ type ScheduleListEntry =
   | { kind: "booking"; id: string; date: string; sortTime: string; booking: any }
   | { kind: "closed"; id: string; date: string; sortTime: string; closed: ClosedScheduleItem };
 
+type BacklogHorizon =
+  | "this_week"
+  | "next_week"
+  | "next_30_days"
+  | "this_month"
+  | "next_3_months"
+  | "total";
+
+const BACKLOG_FILTERS: Array<{ id: BacklogHorizon; label: string }> = [
+  { id: "this_week", label: "Denne uke" },
+  { id: "next_week", label: "Neste uke" },
+  { id: "next_30_days", label: "Neste 30 dager" },
+  { id: "this_month", label: "Inneværende måned" },
+  { id: "next_3_months", label: "3 mnd frem" },
+  { id: "total", label: "Totalt" },
+];
+
+const addDaysUtcStr = (dateStr: string, days: number) => {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+
+const addMonthsUtcStr = (dateStr: string, months: number) => {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const firstOfTarget = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(
+    Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth() + 1, 0)
+  ).getUTCDate();
+  return new Date(
+    Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth(), Math.min(d, lastDay))
+  )
+    .toISOString()
+    .slice(0, 10);
+};
+
+const getBacklogDateBounds = (todayStr: string, horizon: BacklogHorizon) => {
+  const [y, m, d] = todayStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = dt.getUTCDay() || 7; // 1 (Mon) .. 7 (Sun)
+
+  switch (horizon) {
+    case "this_week":
+      return { start: todayStr, end: addDaysUtcStr(todayStr, 7 - dayNum) };
+    case "next_week":
+      return {
+        start: addDaysUtcStr(todayStr, 8 - dayNum),
+        end: addDaysUtcStr(todayStr, 14 - dayNum),
+      };
+    case "this_month": {
+      const monthEnd = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+      return { start: todayStr, end: monthEnd };
+    }
+    case "next_30_days":
+      return { start: todayStr, end: addDaysUtcStr(todayStr, 30) };
+    case "next_3_months":
+      return { start: todayStr, end: addMonthsUtcStr(todayStr, 3) };
+    case "total":
+    default:
+      return { start: todayStr, end: null as string | null };
+  }
+};
+
 export default function AdminDashboard() {
   const shouldReduceMotion = useReducedMotion();
   const [bookings, setBookings] = useState<any[]>([]);
@@ -132,6 +194,7 @@ export default function AdminDashboard() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [backlogHorizon, setBacklogHorizon] = useState<BacklogHorizon>("next_30_days");
   const [experiencesMap, setExperiencesMap] = useState<Record<string, string>>({});
   const [experiencesList, setExperiencesList] = useState<any[]>([]);
   const [pricingTiers, setPricingTiers] = useState<Record<string, number> | undefined>(undefined);
@@ -737,6 +800,35 @@ export default function AdminDashboard() {
 
     return closedItems;
   }, [bookings, specialHours, activeTab, currentTime, dateFilter, searchQuery]);
+
+  const backlogStats = React.useMemo(() => {
+    const now = new Date(currentTime);
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+      now.getDate()
+    ).padStart(2, "0")}`;
+    const { start, end } = getBacklogDateBounds(todayStr, backlogHorizon);
+
+    let amount = 0;
+    let count = 0;
+    let players = 0;
+    let prepaidAmount = 0;
+
+    for (const b of bookings) {
+      if (b.status !== "confirmed" || !b.date || b.date < start) continue;
+      if (end && b.date > end) continue;
+      const p = getBookingPaymentBreakdown(b);
+      if (p.isSystem || p.isCancelled || p.isRefunded) continue;
+
+      if (p.remaining > 0) {
+        amount += p.remaining;
+        count += 1;
+        players += Number(b.players || 0);
+      }
+      prepaidAmount += p.vippsPaid + p.paidGiftCardUsed;
+    }
+
+    return { amount, count, players, prepaidAmount };
+  }, [bookings, backlogHorizon, currentTime]);
 
   if (loading) {
     return (
@@ -1470,6 +1562,53 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </div>
+
+              {activeTab === "upcoming" && (
+                <div className="apple-surface rounded-2xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-zinc-400">
+                      Estimert backlog basert på bookinger
+                    </div>
+                    <div className="apple-display text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1">
+                      {Math.round(backlogStats.amount).toLocaleString("nb-NO")} kr
+                    </div>
+                    <div className="text-xs text-zinc-400 tabular-nums mt-1">
+                      {backlogStats.count} {backlogStats.count === 1 ? "booking" : "bookinger"} ·{" "}
+                      {backlogStats.players} spillere · Ikke forhåndsbetalt
+                      {backlogStats.prepaidAmount > 0 && (
+                        <span className="text-zinc-500">
+                          {" "}
+                          · {Math.round(backlogStats.prepaidAmount).toLocaleString("nb-NO")} kr forhåndsbetalt
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Tidsperiode for estimert backlog"
+                    className="bg-black/45 border border-white/[0.06] rounded-xl p-1 flex flex-wrap gap-1 self-start xl:self-auto"
+                  >
+                    {BACKLOG_FILTERS.map((filter) => {
+                      const active = backlogHorizon === filter.id;
+                      return (
+                        <button
+                          key={filter.id}
+                          type="button"
+                          onClick={() => setBacklogHorizon(filter.id)}
+                          className={`apple-press px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                            active
+                              ? "bg-white/[0.12] text-white font-medium"
+                              : "text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          {filter.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {(() => {
                 const bookingEntries: ScheduleListEntry[] = filteredAndSortedBookings.map((booking) => ({

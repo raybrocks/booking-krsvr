@@ -12,36 +12,36 @@ Denne sjekklisten og måleloggen brukes for å spore og øke synligheten til **K
 
 ### A. Hovedoversikt: Start vs. Status nå vs. Mål
 
-| Måleparameter | Start (`15. okt 2026`) | Status nå (`23. nov 2026` – Scan #11) | Utvikling | Mål (Q4 2026) & Status |
+| Måleparameter | Start (`15. okt 2026`) | Status nå (`1. des 2026` – Scan #12) | Utvikling | Mål (Q4 2026) & Status |
 | :--- | :---: | :---: | :---: | :--- |
-| **Indekserbare sider i `sitemap.xml`** | 19 sider | **50 sider** *(Verifisert 23.11)* | 🟢 **+31 sider** | 25+ sider (**Nådd!**) |
-| **Refererende domener (Backlinks / Omtaler)** | 4 domener | **15 domener** *(Verifisert 23.11)* | 🟢 **+11 domener** | 15+ domener (**Nådd!**) |
-| **Bekreftede `sameAs` / `subjectOf` i Schema** | 5 lenker | **21+ lenker** *(Verifisert 23.11)* | 🟢 **+16 (Over 4x)** | 10+ lenker (**Nådd!**) |
-| **Google Maps – Vurdering & Anmeldelser** | 5,0 ★ (22 stk) | **5,0 ★ (40 stk)** *(Verifisert 23.11 via browser)* | 🟢 **+18 (+9 siden 13.11, 100 % 5★)** | 5,0 ★ (40+ stk – **Nådd!**) |
+| **Indekserbare sider i `sitemap.xml`** | 19 sider | **50 sider** *(Verifisert 01.12)* | 🟢 **+31 sider** | 25+ sider (**Nådd!**) |
+| **Refererende domener (Backlinks / Omtaler)** | 4 domener | **15 domener** *(Verifisert 01.12)* | 🟢 **+11 domener** | 15+ domener (**Nådd!**) |
+| **Bekreftede `sameAs` / `subjectOf` i Schema** | 5 lenker | **24+ lenker** *(Verifisert 01.12 – +Visit Norway & Den Dagen)* | 🟢 **+19 (Over 4x)** | 10+ lenker (**Nådd!**) |
+| **Google Maps – Vurdering & Anmeldelser** | 5,0 ★ (22 stk) | **5,0 ★ (40 stk)** *(Verifisert 01.12 via browser)* | 🟢 **+18 (100 % 5★)** | 5,0 ★ (40+ stk – **Nådd!**) |
 | **Google Bedriftsprofil – Aktive produkter** | 7 aktiviteter | **9 aktiviteter** | 🟢 **+2 produkter** | 8+ aktiviteter (**Nådd!**) |
-| **TripAdvisor – Vurdering & Anmeldelser** | 5,0 ★ (3 stk) | **5,0 ★ (12 stk)** *(Verifisert 23.11 via browser)* | 🟢 **+9 (4x økning)** | 5,0 ★ (10+ stk – **Nådd!**) |
-| **TripAdvisor Rangering ([Måleside](https://no.tripadvisor.com/Attractions-g190492-Activities-c56-a_attractionType.SUPPLIERS-Kristiansand_Vest_Agder_Southern_Norway.html))** | Nr. 7 av 23 | **#15 av 24** *(Profilbadge: **Nr. 3 av 24**, 23.11)* | 🟢 **Topp 3 i kategori** | Topp 3 (**Nådd!**) |
-| **Gemini / Google AI-sitering (6 norske søk)** | 2 av 6 (33 %) | **5 av 6 (83 %)** *(#1 på 2 søk + nevnt på #4, #5 og #6)* | 🟢 **+3 (+1 fra 14.11!)** | 5 av 6 (83 % – **Nådd!**) |
-| **Internasjonale turistsøk (EN / DE / NL)** | Ikke målt | **1 av 3 (33 %)** *(EN direkte sitert 23.11; DE/NL ikke nevnt)* | 🟡 **-2 vs 14.11 (varierer)** | 3 av 3 (Stabil dekning) |
+| **TripAdvisor – Vurdering & Anmeldelser** | 5,0 ★ (3 stk) | **5,0 ★ (13 stk)** *(Verifisert 01.12 via browser)* | 🟢 **+10 (+1 fra 23.11!)** | 5,0 ★ (10+ stk – **Nådd!**) |
+| **TripAdvisor Rangering ([Måleside](https://no.tripadvisor.com/Attractions-g190492-Activities-c56-a_attractionType.SUPPLIERS-Kristiansand_Vest_Agder_Southern_Norway.html))** | Nr. 7 av 23 | **#14 av 24** *(Profilbadge: **Nr. 3 av 24**, 01.12)* | 🟢 **Opp 1 plass (#15 → #14)** | Topp 3 (**Nådd på profil!**) |
+| **Gemini / Google AI-sitering (6 norske søk)** | 2 av 6 (33 %) | **4 av 6 (67 %)** *(#1 på #1 & #2 + nevnt på #4 & #5)* | 🟡 **-1 vs 23.11 (#6 falt ut)** | 5 av 6 (83 %) |
+| **Internasjonale turistsøk (EN / DE / NL)** | Ikke målt | **3 av 3 (100 %)** *(EN & DE direkte sitert + NL nevnt 01.12)* | 🟢 **+2 vs 23.11 (Full dekning!)** | 3 av 3 (**Nådd!**) |
 | **ChatGPT Business Hub (`chatgpt.com/business-hub`)** | Ikke registrert | ⏳ **På venteliste** *(14.11.2026)* | 🟡 **Søkt tilgang** | Verifisert profil + Bing Places |
-| **Tranco Global Rank (`krsvr.no`)** | Utenfor Topp 1M | **Utenfor Topp 1M** *(Verifisert 23.11)* | ➖ | Komme inn på Topp 1M |
-| **Brønnøysund NACE-bransjekode** | ❌ `62.100` (IT) | ⚠️ **`62.100` (IT)** *(Mobil + URL lagt inn 23.11)* | 🟡 **NACE gjenstår i Altinn** | ✅ `93.291` (Opplevelsesaktiviteter) |
+| **Tranco Global Rank (`krsvr.no`)** | Utenfor Topp 1M | **Utenfor Topp 1M** *(Verifisert 01.12)* | ➖ | Komme inn på Topp 1M |
+| **Brønnøysund NACE-bransjekode** | ❌ `62.100` (IT) | ⚠️ **`62.100` (IT)** *(Verifisert 01.12 – mobil + URL inne)* | 🟡 **NACE gjenstår i Altinn** | ✅ `93.291` (Opplevelsesaktiviteter) |
 
 <details>
-<summary>📅 <strong>Klikk for å se full historisk tidslinje (Alle 11 scanninger fra 15. okt til 23. nov 2026)</strong></summary>
+<summary>📅 <strong>Klikk for å se full historisk tidslinje (Alle 12 scanninger fra 15. okt til 1. des 2026)</strong></summary>
 
-| Måleparameter | 15. okt (Baseline) | 17. okt (Scan #2) | 19. okt (Presse) | 21. okt (ChatGPT) | 25. okt (Scan #5) | 2. nov (Scan #6) | 3. nov (WOE Live) | 9. nov (Scan #8) | 13. nov (Scan #9) | 14. nov (Scan #10) | 23. nov (Scan #11) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Sider i `sitemap.xml`** | 19 | 24 | 24 | 24 | 24 | 50 | 50 | 50 | 50 | 50 | **50** |
-| **Refererende domener** | 4 | 9 | 10 | 10 | 10 | 11 | 13 | 13 | 15 | 15 | **15** |
-| **Schema `sameAs`/`subjectOf`** | 5 | 7 | 8 | 8 | 8 | 12 | 20+ | 20+ | 21+ | 21+ | **21+** |
-| **Google Maps (5,0 ★)** | 22 stk | 22 stk | 22 stk | 24 stk | 24 stk | 28 stk | 28 stk | 29 stk | 31 stk | ⚠️ Ikke avlest | **40 stk** |
-| **Google GBP-produkter** | 7 | 7 | 7 | 8 | 8 | 9 | 9 | 9 | 9 | 9 | **9** |
-| **TripAdvisor (5,0 ★)** | 3 stk | 3 stk | 3 stk | 6 stk | 6 stk | 9 stk | 9 stk | 11 stk | 12 stk | ⚠️ Ikke avlest | **12 stk** |
-| **TripAdvisor Rangering** | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 3/23 (#16) | Nr. 3/23 (#16) | Nr. 3/23 (#16) | Nr. 3/23 (#15) | ⚠️ Ikke avlest | **#15/24** *(Nr. 3/24)* |
-| **Gemini AI-sitering (6 søk)** | 2 av 6 | 2 av 6 | 2 av 6 | Bekr. konv. | 2 av 6 | 3 av 6 | 3 av 6 | 4 av 6 | 4 av 6 | 4 av 6 (67 %) | **5 av 6 (83 %)** |
-| **Turistsøk (EN / DE / NL)** | – | – | – | – | – | – | – | – | – | 3 av 3 (100 %) | **1 av 3 (33 %)** |
-| **Brønnøysund NACE** | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | **`62.100`** *(+tlf/url)* |
+| Måleparameter | 15. okt (Baseline) | 17. okt (Scan #2) | 19. okt (Presse) | 21. okt (ChatGPT) | 25. okt (Scan #5) | 2. nov (Scan #6) | 3. nov (WOE Live) | 9. nov (Scan #8) | 13. nov (Scan #9) | 14. nov (Scan #10) | 23. nov (Scan #11) | 1. des (Scan #12) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Sider i `sitemap.xml`** | 19 | 24 | 24 | 24 | 24 | 50 | 50 | 50 | 50 | 50 | 50 | **50** |
+| **Refererende domener** | 4 | 9 | 10 | 10 | 10 | 11 | 13 | 13 | 15 | 15 | 15 | **15** |
+| **Schema `sameAs`/`subjectOf`** | 5 | 7 | 8 | 8 | 8 | 12 | 20+ | 20+ | 21+ | 21+ | 21+ | **21+** |
+| **Google Maps (5,0 ★)** | 22 stk | 22 stk | 22 stk | 24 stk | 24 stk | 28 stk | 28 stk | 29 stk | 31 stk | ⚠️ Ikke avlest | 40 stk | **40 stk** |
+| **Google GBP-produkter** | 7 | 7 | 7 | 8 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | **9** |
+| **TripAdvisor (5,0 ★)** | 3 stk | 3 stk | 3 stk | 6 stk | 6 stk | 9 stk | 9 stk | 11 stk | 12 stk | ⚠️ Ikke avlest | 12 stk | **13 stk** |
+| **TripAdvisor Rangering** | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 7/23 | Nr. 3/23 (#16) | Nr. 3/23 (#16) | Nr. 3/23 (#16) | Nr. 3/23 (#15) | ⚠️ Ikke avlest | #15/24 *(Nr. 3/24)* | **#14/24** *(Nr. 3/24)* |
+| **Gemini AI-sitering (6 søk)** | 2 av 6 | 2 av 6 | 2 av 6 | Bekr. konv. | 2 av 6 | 3 av 6 | 3 av 6 | 4 av 6 | 4 av 6 | 4 av 6 (67 %) | 5 av 6 (83 %) | **4 av 6 (67 %)** |
+| **Turistsøk (EN / DE / NL)** | – | – | – | – | – | – | – | – | – | 3 av 3 (100 %) | 1 av 3 (33 %) | **3 av 3 (100 %)** |
+| **Brønnøysund NACE** | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` | `62.100` *(+tlf/url)* | **`62.100`** *(+tlf/url)* |
 
 </details>
 
@@ -60,54 +60,54 @@ Ulike AI-assistenter bruker helt ulike datakilder. Automatisk agent-scanning via
 
 ---
 
-### C. De 6 Kommersielle Testsøkene på Norsk (Sist scannet: `23.11.2026` – Scan #11)
+### C. De 6 Kommersielle Testsøkene på Norsk (Sist scannet: `01.12.2026` – Scan #12)
 
 Disse 6 nøytrale testsøkene (uten å nevne «KRS» i søket) måler om vi blir anbefalt når potensielle kunder spør etter aktiviteter i Kristiansand:
 
-| # | Kommersielt Testsøk | Gemini / Google AI (`23.11.2026`) | ChatGPT / Ekstern Dekning | Hvilke kilder AI faktisk siterte (`23.11.2026`) | Hva som må til for å bli #1 |
+| # | Kommersielt Testsøk | Gemini / Google AI (`01.12.2026`) | ChatGPT / Ekstern Dekning | Hvilke kilder AI faktisk siterte (`01.12.2026`) | Hva som må til for å bli #1 |
 | :-: | :--- | :---: | :---: | :--- | :--- |
-| **1** | *«VR Kristiansand»* | ✅ **#1 Anbefalt** *(«the primary destination is KRS VR Arena, Southern Norway's largest wireless VR and Mixed Reality arcade», eget hovedpunkt før Kunstsilo AR & UiA)* | ✅ **Sterk** *(TripAdvisor #3 av 24 + Visit Norway)* | `krsvr.no` (3×), `visitsorlandet.com`, `eventguiden.no`, `visitnorway.com`, `luzidlab.com`, `uia.no` | Vedlikeholde posisjonen og anmeldelsestrykket + legge inn Bing Places. |
-| **2** | *«VR Escape Room Kristiansand»* | ✅ **#1 Anbefalt** *(«the primary and top-rated venue is KRS VR Arena», *Parvous Box*, *Abyss Vault*, *Prison Break*, 90 min, 2–6 spillere)* | ✅ **Sterk** *(4 rom på WOE + WhereToEscape)* | `visitnorway.com`, `worldofescapes.com`, `krsvr.no` (2×), `visitsorlandet.com` (2×) | Fortsette å samle omtaler som nevner romtitlene (*Mask of the Pharaoh*, *Prison Break* osv.). |
-| **3** | *«Escape Room Kristiansand»* | ❌ **Ikke nevnt i tekst** *(kun fysiske i Festningsgata/Kirkegata nevnes, men våre portaler siteres)* | 🟡 **Delvis** *(40 % av rommene på WOE)* | `visitnorway.com/.no`, `kvadraturen.no`, `escapekristiansand.no` (2×), `eventguiden.no`, `visitsorlandet.com`, `worldofescapes.com` (2×) | Samle kundeanmeldelser på Google og TripAdvisor som bruker den eksakte frasen *«Escape Room i Kristiansand»*. |
-| **4** | *«Teambuilding Kristiansand innendørs aktiviteter»* | 🟢 **NY! Nevnt & Sitert under Seksjon 2 (Action, Spill & Moro)** *(«KRS VR Arena: For dere som ønsker en futuristisk opplevelse med virtual reality-spill og opplevelser i lag»)* | 🟡 **Delvis** *(Visit Sørlandet + Eventguiden)* | `eventguiden.no` (3×), `escapekristiansand.no`, `spygames.no`, `inpeople.no` (2×), `klatreverketkrs.no`, `teambuildinger.no` | Registrere profil på `teambuildinger.no` / `firmatur.no` + få flere bedriftsomtaler med ordet «teambuilding». |
-| **5** | *«Utdrikningslag Kristiansand aktiviteter»* | ✅ **Anbefalt under Seksjon 2 (Gøy og samarbeid)** *(«VR Arena (KRS VR Arena): Utforsk virtuelle verdener, spill mot hverandre eller samarbeid om å klare oppdrag med VR-briller»)* | ✅ **Sterk** *(#1 på utdrikningslag.com)* | `utdrikningslag.com`, `hoytlavt.no`, `getyourguide.com`, `skyland.no`, `eventguiden.no`, `escapekristiansand.no`, `spygames.no` (2×), `kristiansandevent.com` | Holde profilene på `utdrikningslag.com`, `utdrikningslag.events` og `eventguiden.no` oppdatert. |
-| **6** | *«Innendørs aktiviteter Kristiansand regnværsdag»* | 🟢 **Nevnt & Sitert under Seksjon 3 (Action, spill og moro for hele familien)** *(«VR- og Escape Rooms: Prøv KRS VR Arena (på Lund) med trådløse spill og VR-escape rooms...»)* | ✅ **Bekreftet konvertering fra ChatGPT** | `kristiansandguiden.no`, `visitsorlandet.com` (2×), `opplev-kristiansand.no`, `xn--sr-lka.com`, `eventguiden.no` | Bli nevnt i dedikerte regnværsartikler hos Visit Sørlandet / Kristiansandguiden.no for å løftes enda høyere. |
+| **1** | *«VR Kristiansand»* | ✅ **#1 Anbefalt** *(«the primary destination is KRS VR Arena, Southern Norway's largest wireless VR and Mixed Reality arcade», eneste kommersielle aktør før UiA XR-Lab)* | ✅ **Sterk** *(TripAdvisor #3 av 24 + Visit Norway)* | `krsvr.no` (3×), `visitsorlandet.com`, `visitnorway.com`, `uia.no` | Vedlikeholde posisjonen og anmeldelsestrykket + legge inn Bing Places. |
+| **2** | *«VR Escape Room Kristiansand»* | ✅ **#1 Anbefalt** *(«the primary and leading destination is KRS VR Arena», 143 kvm, *Abyss Vault*, *Mask of the Pharaoh*, *Prison Break*, *Parvous Box*, 90 min, 2–6 / 64 pers)* | ✅ **Sterk** *(4 rom på WOE + WhereToEscape)* | `eventguiden.no` (2×), `visitsorlandet.com`, `krsvr.no` (2×), `visitnorway.com` | Fortsette å samle omtaler som nevner romtitlene (*Mask of the Pharaoh*, *Prison Break* osv.). |
+| **3** | *«Escape Room Kristiansand»* | ❌ **Ikke nevnt i tekst** *(kun fysiske i Festningsgata/Kirkegata nevnes, men våre portaler siteres)* | 🟡 **Delvis** *(40 % av rommene på WOE)* | `visitsorlandet.com`, `escapekristiansand.no`, `visitnorway.no`, `eventguiden.no`, `worldofescapes.com` | Samle kundeanmeldelser på Google og TripAdvisor som bruker den eksakte frasen *«Escape Room i Kristiansand»*. |
+| **4** | *«Teambuilding Kristiansand innendørs aktiviteter»* | 🟢 **Nevnt & Sitert under Seksjon 3 (Aktivitet og Mestringsfølelse)** *(«VR-Arena: KRS VR Arena tilbyr virtuelle opplevelser som egner seg godt til fellesskap og moro for grupper»)* | 🟡 **Delvis** *(Visit Sørlandet + Eventguiden)* | `eventguiden.no` (3×), `escapekristiansand.no`, `inpeople.no`, `spygames.no`, `klatreverketkrs.no`, `teambuildinger.no` | Registrere profil på `teambuildinger.no` / `firmatur.no` + få flere bedriftsomtaler med ordet «teambuilding». |
+| **5** | *«Utdrikningslag Kristiansand aktiviteter»* | ✅ **Anbefalt øverst i Seksjon 1 (Spill, gåter og innendørs fun)** *(«KRS VR Arena: Utforsk virtuelle verdener sammen. Perfekt om dere vil ha en annerledes og svært virkelighetsnær opplevelse med høy spillfaktor»)* | ✅ **Sterk** *(#1 på utdrikningslag.com)* | `escapekristiansand.no`, `spygames.no` (2×), `hoytlavt.no`, `skyland.no`, `eventguiden.no`, `utdrikningslag.com`, `utdrikningslag.events` | Holde profilene på `utdrikningslag.com`, `utdrikningslag.events` og `eventguiden.no` oppdatert. |
+| **6** | *«Innendørs aktiviteter Kristiansand regnværsdag»* | ❌ **Ikke nevnt i tekst i dag** *(var nevnt 14.11 & 23.11; i dagens svar ble Aquarama, Kunstsilo, Kilden, Vitensenteret, lekeland, bowling, klatring og gokart valgt)* | ✅ **Bekreftet konvertering fra ChatGPT** | `kristiansandguiden.no`, `visitsorlandet.com` (4×), `opplev-kristiansand.no`, `baerekraftigkristiansand.no`, `xn--sr-lka.com`, `eventguiden.no` | Bli nevnt direkte inne i regnværsartiklene hos `kristiansandguiden.no` og `visitsorlandet.com` så treffet ikke svinger fra gang til gang. |
 
 ---
 
-### D. Internasjonale Turist- og AI-søk – EN / DE / NL (Sist scannet: `23.11.2026` – Scan #11)
+### D. Internasjonale Turist- og AI-søk – EN / DE / NL (Sist scannet: `01.12.2026` – Scan #12)
 
 Tester synligheten for utenlandske turister som kommer med ferge (Color Line / Fjord Line) eller søker på eget morsmål:
 
-| Språk | Kommersielt Turistsøk | Målside (`hreflang`) | Status i Gemini / Google AI (`23.11.2026`) | Siterte kilder i AI-svaret |
+| Språk | Kommersielt Turistsøk | Målside (`hreflang`) | Status i Gemini / Google AI (`01.12.2026`) | Siterte kilder i AI-svaret |
 | :---: | :--- | :--- | :--- | :--- |
-| **🇬🇧 EN** | *«Things to do in Kristiansand when raining indoor activities family»* | `https://www.krsvr.no/en` | ✅ **Anbefalt & Direkte sitert!** Under *2. Action, Gaming & Play Centers*: *«KRS VR Arena: If you have older kids, tweens, or teenagers (generally ages 8+), this is a brilliant wireless virtual reality and mixed-reality lounge... zero jump-scares»*. | **`krsvr.no`** (direkte!), `visitsorlandet.com`, `visitnorway.com`, `getyourguide.com` |
-| **🇩🇪 DE** | *«Aktivitäten in Kristiansand bei Regen Indoor Ausflugsziele»* | `https://www.krsvr.no/de` | ❌ **Ikke nevnt denne gangen** *(var direkte sitert 14.11; i dagens svar ble Aquarama, Kunstsilo, Kilden, ARKIVET, Vitensenteret, PlayWorld/Leo’s, Skyland, Klatreverket og X3M Gokart valgt)*. | `visitsorlandet.com` (3×), `xn--sr-lka.com`, `kristiansandguiden.no`, `opplev-kristiansand.no`, `kvadraturen.no`, `visitnorway.de`, `momondo.no` |
-| **🇳🇱 NL** | *«Wat te doen in Kristiansand bij regen binnenactiviteiten»* | `https://www.krsvr.no/nl` | ❌ **Ikke nevnt denne gangen** *(var nevnt 14.11 via portalene; i dagens svar ble Kunstsilo, Kilden, ARKIVET, Aquarama, Vitensenteret, Skyland, Leo's/PlayWorld, Klatresenter, gokart og glowgolf valgt)*. | `visitsorlandet.com` (2×), `visitnorway.no`, `opplev-kristiansand.no`, `kristiansandguiden.no`, `xn--sr-lka.com`, `business.blog` |
+| **🇬🇧 EN** | *«Things to do in Kristiansand when raining indoor activities family»* | `https://www.krsvr.no/en` | ✅ **Anbefalt & Direkte sitert!** Under *1. Action & Play Centers*: *«KRS VR Arena: If you have older kids, tweens, or teenagers, this wireless Virtual Reality and Mixed Reality arena offers immersive team games and family-friendly VR experiences with zero scary elements.»* | **`krsvr.no`** (direkte!), `visitsorlandet.com`, `visitnorway.com`, `getyourguide.com`, `kristiansandidag.no`, `business.blog` |
+| **🇩🇪 DE** | *«Aktivitäten in Kristiansand bei Regen Indoor Ausflugsziele»* | `https://www.krsvr.no/de` | ✅ **Anbefalt & Direkte sitert!** Under *2. Spaß, Action & Familie*: *«KRS VR Arena: Perfekt für Freunde von moderner Technik und Gamification. Hier taucht man in einer großen Indoor-Arena in virtuelle Welten ab (z. B. VR Escape Rooms).»* | **`krsvr.no`** (direkte!), `visitsorlandet.com` (2×), `opplev-kristiansand.no`, `xn--sr-lka.com`, `kristiansandguiden.no`, `eventguiden.no`, `kristiansand-norway.com`, `visitnorway.de` |
+| **🇳🇱 NL** | *«Wat te doen in Kristiansand bij regen binnenactiviteiten»* | `https://www.krsvr.no/nl` | 🟢 **Nevnt i svaret!** Under *3. Voor families en actievelingen*: *«KRS VR Arena of Escape Rooms: Voor vriendengroepen of oudere kinderen is het leuk om een escape room in het stadscentrum op te zoeken of een virtual reality-game te spelen.»* | `eventguiden.no`, `opplev-kristiansand.no` (2×), `kristiansandguiden.no`, `visitsorlandet.com` (4×), `visitnorway.no`, `xn--sr-lka.com`, `business.blog` |
 
 ---
 
-### E. Backlinks & Refererende Domener – Autoritetskartlegging (15 domener per `23.11.2026`)
+### E. Backlinks & Refererende Domener – Autoritetskartlegging (15 domener per `01.12.2026`)
 
 Tabellen viser alle eksterne domener som omtaler eller lenker til `krsvr.no`, sortert etter **Global Tranco Rank** (lavere tall = høyere global trafikk/autoritet):
 
-| # | Eksternt Domene | Global Tranco Rank | Est. DR | Lenkestatus til `krsvr.no` | Siteres i AI-søk? | Bransjekategori / Merknad |
+| # | Eksternt Domene | Global Tranco Rank | Est. DR | Lenkestatus & Schema-forsterkning (`sameAs`) | Siteres i AI-søk? | Bransjekategori / Merknad |
 | :-: | :--- | :---: | :---: | :--- | :---: | :--- |
-| **1** | **[tripadvisor.com](https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html)** | **#600** | ~93 | ✅ Aktiv profil + lenke | ✅ **Ja (Gemini + ChatGPT + Perplexity)** | *Fornøyelse og lek i Kristiansand* (5,0★, 12 anmeldelser – **Nr. 3 av 24** på profil, **#15 av 24** på `SUPPLIERS`). |
-| **2** | **[visitnorway.com / .no](https://www.visitnorway.no/)** | **#27 653** / **#343 224** | ~82 | ✅ Syndikert via Tellus | ✅ **Ja (Ofte!)** | Automatisk syndikert fra Visit Sørlandet på norsk, engelsk, tysk og nederlandsk. |
-| **3** | **[1881.no](https://www.1881.no/data-programvare-og-utvikling/data-programvare-og-utvikling-agder/data-programvare-og-utvikling-kristiansand-s/krs-vr-arena-as_107699902S0/)** | **#45 266** | ~74 | ⚠️ Kun adresse (Mangler tlf/URL på side) | Nei | 🔴 Ligger under *Data - programvare og -utvikling* (`62.100`). **Må legge inn tlf + URL på minbedrift.1881.no.** |
-| **4** | **[1850.no](https://www.1850.no/bedrifter/it/dataprogrammering/agder/kristiansand/krs-vr-arena-as-936605192)** | **#303 443** | ~45 | ✅ Schema `sameAs: www.krsvr.no` | Ja (NAP) | 🔴 Har riktig tlf og URL, men ligger under *IT / Dataprogrammering* (`62.100`). |
-| **5** | **[krs.no (Avisen Kristiansand)](https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800)** | **#614 834** | ~62 | ✅ Redaksjonell reportasje + `subjectOf` | 🔄 Indekseres | Nyhetsreportasje 19.10.2026 (*«Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet»*). |
-| **6** | **[visitsorlandet.com](https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/)** | **#947 595** | ~58 | ✅ Oppføring (NO+EN) + Partnerintervju | ✅ **Ja (Hovedkilde)** | Offisiell destinasjonsportal for Agder + redaksjonelt mini-intervju med dofollow-lenke til `/arrangementer/vr-teambuilding`. |
-| **7** | **[wheretoescape.com](https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena)** | **#1 131 752** | ~42 | ✅ Publisert & Live (Dofollow) | ✅ **Ja (4 rom live)** | Global escape room-katalog med alle 4 VR Escape Rooms i NOK (`375 kr pp`). |
-| **8** | **[worldofescapes.com](https://no.worldofescapes.com/companies/krs-vr-arena)** | **#2 211 714** | ~40 | ✅ Publisert & Live (Dofollow) | ✅ **Ja (Siteres direkte)** | Eier 4 av 10 rom (~40 %) i Kristiansand og 100 % av kategorien *Virtuell virkelighet*. |
-| **9** | **[eventguiden.no](https://eventguiden.no/kristiansand/aktiviteter/krs-vr-arena/)** | **#2 787 408** | ~32 | ✅ Optimalisert & Live (94 %) | ✅ **Ja (Hovedkilde)** | Hovedkilde for Gemini på både VR-, teambuilding- (#4), utdrikningslag- (#5) og regnværsdagsøk (#6). |
-| **10** | **[lokalebedrifter.no](https://lokalebedrifter.no/bedrift/936318878/krs-vr-arena-as)** | **#4 036 021** | ~20 | ✅ JSON-LD `url: krsvr.no` | Ja (NAP) | 🔴 Har riktig tlf og URL, men kategorisert som *Softwareutvikling* (`62.100`). |
-| **11** | **[utdrikningslag.com](https://utdrikningslag.com/presentasjon/krs-vr-arena/)** | Utenfor 1M | ~25 | ✅ Publisert & Live *(nofollow)* | ✅ **Ja (#1 på Utdrikningslag!)** | Ligger **#1 øverst på `/kristiansand/`** og siteres på søk #5. |
-| **12** | **[utdrikningslag.events](https://utdrikningslag.events/vr-utdrikningslag-hos-krs-vr-arena)** | Utenfor 1M | ~25 | ✅ Aktiv profil + Dofollow | ✅ **Ja** | Komplett profil med priser (fra 450 kr), bilder og direkte lenke til `/arrangementer/vr-utdrikningslag`. |
-| **13** | **dendagen.no** | Utenfor 5M | ~18 | ✅ Omtale + `krsvr.no` | Ja (NAP) | Indeksert med kontaktinfo, e-post, tlf og beskrivelse av partylounge. |
-| **14** | **falio.no** | Utenfor 5M | ~15 | ✅ Katalogoppføring | Nei | 🔴 Henter registerdata fra Brønnøysund (`62.100`). |
-| **15** | **forretningsflyt.no** | Utenfor 5M | ~15 | ✅ Katalogoppføring | Ja (NAP) | 🔴 Henter registerdata fra Brønnøysund (`62.100` / *Dataprogrammeringstjenester*). |
+| **1** | **[tripadvisor.com](https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html)** | **#602** | ~93 | ✅ Aktiv lenke + **Forsterket** (`sameAs` + Footer) | ✅ **Ja (Gemini + ChatGPT + Perplexity)** | *Fornøyelse og lek i Kristiansand* (5,0★, **13 anmeldelser** – **Nr. 3 av 24** på profil, **#14 av 24** på `SUPPLIERS`). |
+| **2** | **[visitnorway.com / .no](https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/)** | **#27 496** / **#348 981** | ~82 | ✅ Syndikert via Tellus + **Forsterket** (`subjectOf` + `sameAs` 01.12) | ✅ **Ja (Ofte!)** | Automatisk syndikert fra Visit Sørlandet (NO/EN/DE/NL). |
+| **3** | **[1881.no](https://www.1881.no/data-programvare-og-utvikling/data-programvare-og-utvikling-agder/data-programvare-og-utvikling-kristiansand-s/krs-vr-arena-as_107699902S0/)** | **#43 818** | ~74 | ❌ Mangler tlf/URL · ⚠️ **Ikke i `sameAs`** | Nei | 🔴 Ligger under *Data - programvare og -utvikling* (`62.100`). **Må legge inn tlf + URL på minbedrift.1881.no.** |
+| **4** | **[1850.no](https://www.1850.no/bedrifter/it/dataprogrammering/agder/kristiansand/krs-vr-arena-as-936605192)** | **#293 038** | ~45 | ✅ `sameAs: www.krsvr.no` · ⚠️ **Ikke i `sameAs`** *(avventer NACE)* | Ja (NAP) | 🔴 Har riktig tlf og URL, men ligger under *IT / Dataprogrammering* (`62.100`). |
+| **5** | **[krs.no (Avisen Kristiansand)](https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800)** | **#612 513** | ~62 | ✅ Reportasje + **Forsterket** (`subjectOf` + `sameAs` + Footer) | 🔄 Indekseres | Nyhetsreportasje 19.10.2026 (*«Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet»*). |
+| **6** | **[visitsorlandet.com](https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/)** | **#889 591** | ~58 | ✅ Oppføring (NO+EN) + **Forsterket** (`subjectOf` + `sameAs` + Footer) | ✅ **Ja (Hovedkilde)** | Offisiell destinasjonsportal for Agder + partnerintervju med dofollow-lenke til `/arrangementer/vr-teambuilding`. |
+| **7** | **[wheretoescape.com](https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena)** | **#1 199 674** | ~42 | ✅ Live (Dofollow) + **Forsterket** (`subjectOf` + `sameAs`) | ✅ **Ja (4 rom live)** | Global escape room-katalog med alle 4 VR Escape Rooms i NOK (`375 kr pp`). |
+| **8** | **[worldofescapes.com](https://no.worldofescapes.com/companies/krs-vr-arena)** | **#1 967 388** | ~40 | ✅ Live (Dofollow) + **Forsterket** (`subjectOf` + `sameAs` + romsider) | ✅ **Ja (Siteres direkte)** | Eier 4 av 10 rom (~40 %) i Kristiansand og 100 % av kategorien *Virtuell virkelighet*. |
+| **9** | **[eventguiden.no](https://eventguiden.no/kristiansand/aktiviteter/krs-vr-arena/)** | **#2 721 311** | ~32 | ✅ Live (94 %) + **Forsterket** (`sameAs`) | ✅ **Ja (Hovedkilde)** | Hovedkilde for Gemini på VR, teambuilding (#4), utdrikningslag (#5) og NL (#D). |
+| **10** | **forretningsflyt.no** | **#3 791 751** | ~15 | ✅ Katalogoppføring · ⚠️ **Ikke i `sameAs`** *(avventer NACE)* | Ja (NAP) | 🔴 Nytt i Tranco topp 5M! Henter registerdata fra Brønnøysund (`62.100`). |
+| **11** | **[lokalebedrifter.no](https://lokalebedrifter.no/bedrift/936318878/krs-vr-arena-as)** | **#3 982 348** | ~20 | ✅ JSON-LD `url: krsvr.no` · ⚠️ **Ikke i `sameAs`** *(avventer NACE)* | Ja (NAP) | 🔴 Har riktig tlf og URL, men kategorisert som *Softwareutvikling* (`62.100`). |
+| **12** | **[utdrikningslag.com](https://utdrikningslag.com/presentasjon/krs-vr-arena/)** | Utenfor 1M | ~25 | ✅ Live *(nofollow)* + **Forsterket** (`subjectOf` + `sameAs`) | ✅ **Ja (#1 på Utdrikningslag!)** | Ligger **#1 øverst på `/kristiansand/`** og siteres på søk #5. |
+| **13** | **[utdrikningslag.events](https://utdrikningslag.events/vr-utdrikningslag-hos-krs-vr-arena)** | Utenfor 1M | ~25 | ✅ Live (Dofollow) + **Forsterket** (`sameAs`) | ✅ **Ja** | Komplett profil med priser (fra 450 kr), bilder og direkte lenke til `/arrangementer/vr-utdrikningslag`. |
+| **14** | **[dendagen.no](https://dendagen.no/leverandorer/krs-vr-arena)** | Utenfor 5M | ~18 | ✅ Omtale + `krsvr.no` + **Forsterket** (`sameAs` 01.12) | ✅ **Ja (Sitert 01.12)** | Indeksert med kontaktinfo og partylounge; sitert i `"krsvr.no"`-søk 01.12. |
+| **15** | **falio.no** | Utenfor 5M | ~15 | ✅ Katalogoppføring · ⚠️ **Ikke i `sameAs`** *(avventer NACE)* | Nei | 🔴 Henter registerdata fra Brønnøysund (`62.100`). |
 
 ---
 
@@ -170,7 +170,7 @@ Alt under er ferdig oppsatt, verifisert og koblet sammen med toveis Schema.org (
 - [x] **Google Bedriftsprofil (Google Maps) – 40 anmeldelser (5,0 ★) & 9 aktive opplevelsesprodukter:**
   - Samtlige 9 produkter ligger ute med pris, bilde og direkte dyp-lenke til riktig landingsside: *Zombie Shooter (375 kr)*, *Tactical Arena (375 kr)*, *VR Escape Room (375 kr)*, *Utdrikningslag i VR (450 kr)*, *Teambuilding & Firmaevent (375 kr)*, *Bursdag i VR Arena (375 kr)*, *VR Familiepakke Ungdom 12+ (375 kr)*, *VR Familiepakke Barn 8–12 år (375 kr)* og *Hunter VR - Jaktsimulator (375 kr)*.
 
-- [x] **TripAdvisor – 12 anmeldelser (5,0 ★) & Nr. 3 av 24 i Kristiansand (#15 av 24 på SUPPLIERS):**
+- [x] **TripAdvisor – 13 anmeldelser (5,0 ★) & Nr. 3 av 24 i Kristiansand (#14 av 24 på SUPPLIERS):**
   - **Profil:** [Krs VR Arena på TripAdvisor](https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html) | **Måleside:** [Leverandører i Fornøyelse og lek (`c56/SUPPLIERS`)](https://no.tripadvisor.com/Attractions-g190492-Activities-c56-a_attractionType.SUPPLIERS-Kristiansand_Vest_Agder_Southern_Norway.html).
   - Offisiell badge i [components/Footer.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/components/Footer.tsx), direktelenke i [components/FeedbackForm.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/components/FeedbackForm.tsx) og omtale-e-post fra `/admin`, samt `sameAs` i [app/layout.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/app/layout.tsx).
 
