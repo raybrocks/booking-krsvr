@@ -76,6 +76,23 @@ export async function POST(req: Request) {
               generalSettings as any
             );
             await sendAdminNewBookingNotification(updatedBooking).catch(console.error);
+
+            try {
+              const { sendAdminPushNotification } = await import('@/lib/push');
+              const expName = updatedBooking.experience?.name || 'VR Opplevelse';
+              const playersStr = `${updatedBooking.players} ${updatedBooking.players === 1 ? 'spiller' : 'spillere'}`;
+              const custName = `${updatedBooking.firstName} ${updatedBooking.lastName}`.trim();
+              await sendAdminPushNotification({
+                type: 'booking_new',
+                title: `Ny booking: ${custName} (Betales i arena)`,
+                body: `${expName} • ${updatedBooking.date} kl. ${updatedBooking.time} • ${playersStr}`,
+                url: `/admin`,
+                tag: `booking-${updatedBooking.id}`,
+                bookingId: updatedBooking.id,
+              });
+            } catch (pushErr) {
+              console.error('Failed to send terminal admin push notification in verify:', pushErr);
+            }
           } catch (e) {
             console.error('Failed to send terminal confirmation email in verify:', e);
           }

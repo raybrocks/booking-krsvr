@@ -65,8 +65,18 @@ function getNextSuggestedTimeSlot(existingTimes: string[]): string {
   return "12:00";
 }
 
-export default function SettingsManager() {
-  const [activeSettingsTab, setActiveSettingsTab] = useState<"hours" | "general" | "push" | "discounts" | "emails">("hours");
+type SettingsSubTab = "hours" | "general" | "push" | "discounts" | "emails";
+
+export default function SettingsManager({
+  initialSubTab = "hours",
+}: {
+  initialSubTab?: SettingsSubTab;
+} = {}) {
+  const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsSubTab>(initialSubTab);
+
+  useEffect(() => {
+    setActiveSettingsTab(initialSubTab);
+  }, [initialSubTab]);
   const [settings, setSettings] = useState<any>(null);
   const [voucherEmail, setVoucherEmail] = useState<string>("krs-vr-arena-as@bilag.fiken.no");
   const [savedVoucherEmail, setSavedVoucherEmail] = useState<string>("krs-vr-arena-as@bilag.fiken.no");

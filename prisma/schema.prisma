@@ -244,6 +244,25 @@ model AdminPushSubscription {
   updatedAt DateTime @updatedAt
 }
 
+model AdminNotificationLog {
+  id          String    @id @default(cuid())
+  type        String    @default("info") // 'booking_new' | 'booking_change' | 'booking_cancelled' | 'booking_names' | 'inquiry' | 'giftcard' | 'test' | 'info'
+  title       String
+  body        String
+  url         String?
+  tag         String?
+  bookingId   String?
+  sentCount   Int       @default(0)
+  failedCount Int       @default(0)
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([isRead])
+  @@index([type])
+}
+
 model ExperienceType {
   id        String       @id @default(cuid())
   name      String       @unique

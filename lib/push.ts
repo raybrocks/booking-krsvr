@@ -19,7 +19,18 @@ export function getVapidConfig() {
   return { publicKey, privateKey, subject };
 }
 
+export type AdminNotificationType =
+  | 'booking_new'
+  | 'booking_change'
+  | 'booking_cancelled'
+  | 'booking_names'
+  | 'inquiry'
+  | 'giftcard'
+  | 'test'
+  | 'info';
+
 export interface AdminPushPayload {
+  type?: AdminNotificationType;
   title: string;
   body: string;
   url?: string;
@@ -27,8 +38,50 @@ export interface AdminPushPayload {
   bookingId?: string;
 }
 
+function inferNotificationType(payload: AdminPushPayload): AdminNotificationType {
+  if (payload.type) return payload.type;
+  const tag = payload.tag || '';
+  const title = payload.title || '';
+
+  if (tag.startsWith('test-push-') || /^test/i.test(title)) return 'test';
+  if (tag.startsWith('inquiry-') || /henvendelse/i.test(title)) return 'inquiry';
+  if (tag.startsWith('giftcard-') || /gavekort/i.test(title)) return 'giftcard';
+  if (tag.startsWith('booking-cancel-') || /kansellert/i.test(title)) return 'booking_cancelled';
+  if (tag.startsWith('booking-names-') || /navneliste/i.test(title)) return 'booking_names';
+  if (/^ny booking/i.test(title)) return 'booking_new';
+  if (tag.startsWith('booking-') || /booking|tidspunkt|opplevelse|deltaker|utvidet|redusert/i.test(title)) {
+    return 'booking_change';
+  }
+  return 'info';
+}
+
+async function logAdminNotification(
+  payload: AdminPushPayload,
+  sentCount: number,
+  failedCount: number
+) {
+  try {
+    await prisma.adminNotificationLog.create({
+      data: {
+        type: inferNotificationType(payload),
+        title: payload.title,
+        body: payload.body,
+        url: payload.url || '/admin',
+        tag: payload.tag || null,
+        bookingId: payload.bookingId || null,
+        sentCount,
+        failedCount,
+        isRead: false,
+      },
+    });
+  } catch (logErr) {
+    console.error('Failed to persist AdminNotificationLog:', logErr);
+  }
+}
+
 /**
- * Sends a Web Push notification to all active Admin devices (iOS PWA, Mac, PC).
+ * Sends a Web Push notification to all active Admin devices (iOS PWA, Mac, PC)
+ * and persists every notification to `AdminNotificationLog`.
  * Automatically cleans up expired/uninstalled subscriptions (404/410).
  */
 export async function sendAdminPushNotification(payload: AdminPushPayload): Promise<{
@@ -39,6 +92,7 @@ export async function sendAdminPushNotification(payload: AdminPushPayload): Prom
   const config = getVapidConfig();
   if (!config) {
     console.warn('Web Push VAPID keys not configured in environment variables. Push notification skipped.');
+    await logAdminNotification(payload, 0, 0);
     return { sent: 0, failed: 0, cleaned: 0 };
   }
 
@@ -46,6 +100,7 @@ export async function sendAdminPushNotification(payload: AdminPushPayload): Prom
 
   const subscriptions = await prisma.adminPushSubscription.findMany();
   if (subscriptions.length === 0) {
+    await logAdminNotification(payload, 0, 0);
     return { sent: 0, failed: 0, cleaned: 0 };
   }
 
@@ -97,6 +152,8 @@ export async function sendAdminPushNotification(payload: AdminPushPayload): Prom
       where: { id: { in: deadIds } },
     }).catch((e) => console.error('Failed to clean dead push subscriptions:', e));
   }
+
+  await logAdminNotification(payload, sent, failed);
 
   return { sent, failed, cleaned: deadIds.length };
 }

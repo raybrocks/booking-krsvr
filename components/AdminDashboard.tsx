@@ -43,6 +43,7 @@ import ReviewRequestModal from "./ReviewRequestModal";
 import AdminGiftCardsTab from "./AdminGiftCardsTab";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
 import BookingInspectorSheet from "./BookingInspectorSheet";
+import AdminNotificationsManager from "./AdminNotificationsManager";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
   buildClosedScheduleItems,
@@ -57,6 +58,7 @@ type AdminTab =
   | "upcoming"
   | "archive"
   | "inquiries"
+  | "notifications"
   | "experiences"
   | "clients"
   | "transactions"
@@ -182,9 +184,11 @@ export default function AdminDashboard() {
   const isFirstLoad = useRef(true);
   const notifiedBookingIds = useRef<Set<string>>(new Set());
 
-  // Manual booking pre-fill state & Inquiries count
+  // Manual booking pre-fill state, Inquiries & Notifications counts
   const [manualBookingInitialData, setManualBookingInitialData] = useState<ManualBookingInitialData | null>(null);
   const [newInquiriesCount, setNewInquiriesCount] = useState<number>(0);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
+  const [settingsInitialSubTab, setSettingsInitialSubTab] = useState<"hours" | "general" | "push" | "discounts" | "emails">("hours");
 
   // Sorting and Filtering State
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({
@@ -288,6 +292,20 @@ export default function AdminDashboard() {
     window.location.reload();
   };
 
+  const fetchNotificationsCount = async () => {
+    try {
+      const res = await fetch("/api/admin/notifications?summary=1&t=" + Date.now());
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.unreadCount === "number") {
+          setUnreadNotificationsCount(data.unreadCount);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to fetch notifications count:", e);
+    }
+  };
+
   const fetchInquiriesCount = async () => {
     try {
       const res = await fetch("/api/admin/inquiries?t=" + Date.now());
@@ -380,6 +398,7 @@ export default function AdminDashboard() {
         "upcoming",
         "archive",
         "inquiries",
+        "notifications",
         "experiences",
         "clients",
         "transactions",
@@ -462,6 +481,7 @@ export default function AdminDashboard() {
         }
 
         fetchInquiriesCount();
+        fetchNotificationsCount();
       } catch (error) {
         console.error("Error fetching data:", error);
         setLoading(false);
@@ -1357,7 +1377,15 @@ export default function AdminDashboard() {
         { id: "clients", label: "Kunder", icon: Building2 },
         { id: "shifts", label: "Vakter", icon: CalendarIcon },
         { id: "employees", label: "Ansatte", icon: Users },
-        { id: "settings", label: "Innstillinger", icon: Settings },
+        {
+          id: "settings",
+          label: "Innstillinger",
+          icon: Settings,
+          onSelect: () => {
+            setSettingsInitialSubTab("hours");
+            setActiveTab("settings");
+          },
+        },
       ],
     },
   ];
@@ -1366,6 +1394,7 @@ export default function AdminDashboard() {
     upcoming: "Kommende bookinger",
     archive: "Arkiv",
     inquiries: "Forespørsler & Arrangementer",
+    notifications: "Varsler",
     manual: "Manuell booking",
     experiences: "Spill & Opplevelser",
     clients: "Bedriftskunder, Logoer & Omtaler",
@@ -1460,11 +1489,22 @@ export default function AdminDashboard() {
         <div className="pt-3 border-t border-white/[0.08] space-y-1">
           <button
             type="button"
-            onClick={() => setActiveTab("settings")}
-            className="apple-press w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+            onClick={() => setActiveTab("notifications")}
+            className={`apple-press w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors ${
+              activeTab === "notifications"
+                ? "bg-white/[0.11] text-white"
+                : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+            }`}
           >
-            <Bell className="w-4 h-4 text-[#9C39FF]" />
-            <span>Push-varsler</span>
+            <span className="flex items-center gap-2.5">
+              <Bell className="w-4 h-4 text-[#9C39FF]" />
+              <span>Varsler</span>
+            </span>
+            {unreadNotificationsCount > 0 && (
+              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-[#9C39FF] text-white tabular-nums">
+                {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -1503,11 +1543,20 @@ export default function AdminDashboard() {
             )}
             <button
               type="button"
-              onClick={() => setActiveTab("settings")}
-              aria-label="Push-varsler innstillinger"
-              className="apple-press xl:hidden p-2 rounded-full bg-white/[0.07] text-zinc-200 hover:bg-white/[0.12]"
+              onClick={() => setActiveTab("notifications")}
+              aria-label="Varsler og varslingslogg"
+              className={`relative apple-press p-2 rounded-full transition-colors ${
+                activeTab === "notifications"
+                  ? "bg-[#9C39FF]/20 border border-[#9C39FF]/40 text-white"
+                  : "bg-white/[0.07] text-zinc-200 hover:bg-white/[0.12]"
+              }`}
             >
               <Bell className="w-4 h-4 text-[#9C39FF]" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#9C39FF] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
+                  {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -1716,17 +1765,46 @@ export default function AdminDashboard() {
               onInquiriesUpdated={fetchInquiriesCount}
             />
           )}
+          {activeTab === "notifications" && (
+            <AdminNotificationsManager
+              onUnreadCountChange={(count) => setUnreadNotificationsCount(count)}
+              onOpenBooking={(bookingId, url) => {
+                const exists = bookings.find((b) => b.id === bookingId);
+                if (exists) {
+                  setInspectedBookingId(bookingId);
+                  return;
+                }
+                if (url?.includes("tab=archive")) {
+                  setActiveTab("archive");
+                } else {
+                  setActiveTab("upcoming");
+                }
+              }}
+              onNavigateTab={(tab, search) => {
+                if (search) setSearchQuery(search);
+                if (tab === "settings") {
+                  setSettingsInitialSubTab("hours");
+                }
+                setActiveTab(tab);
+              }}
+              onOpenPushSettings={() => {
+                setSettingsInitialSubTab("push");
+                setActiveTab("settings");
+              }}
+            />
+          )}
           {activeTab === "experiences" && <ExperiencesManager />}
           {activeTab === "clients" && <ClientsManager />}
           {activeTab === "transactions" && <TransactionsManager />}
           {activeTab === "giftcards" && <AdminGiftCardsTab />}
-          {activeTab === "settings" && <SettingsManager />}
+          {activeTab === "settings" && <SettingsManager initialSubTab={settingsInitialSubTab} />}
           {activeTab === "manual" && (
             <ManualBookingManager
               initialData={manualBookingInitialData}
               onClearInitialData={() => setManualBookingInitialData(null)}
               onBookingCreated={() => {
                 fetchInquiriesCount();
+        fetchNotificationsCount();
               }}
             />
           )}
