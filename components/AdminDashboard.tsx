@@ -1767,7 +1767,7 @@ export default function AdminDashboard() {
           )}
           {activeTab === "notifications" && (
             <AdminNotificationsManager
-              onUnreadCountChange={(count) => setUnreadNotificationsCount(count)}
+              onUnreadCountChange={setUnreadNotificationsCount}
               onOpenBooking={(bookingId, url) => {
                 const exists = bookings.find((b) => b.id === bookingId);
                 if (exists) {

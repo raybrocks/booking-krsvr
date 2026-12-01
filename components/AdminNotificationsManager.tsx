@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Bell,
   Calendar,
@@ -151,31 +151,35 @@ export default function AdminNotificationsManager({
   const [refreshing, setRefreshing] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [filter, setFilter] = useState<NotificationFilter>("all");
+  const hasLoadedOnceRef = useRef(false);
+  const onUnreadCountChangeRef = useRef(onUnreadCountChange);
 
-  const fetchNotifications = useCallback(
-    async (silent = false) => {
-      if (silent) setRefreshing(true);
-      else setLoading(true);
+  useEffect(() => {
+    onUnreadCountChangeRef.current = onUnreadCountChange;
+  }, [onUnreadCountChange]);
 
-      try {
-        const res = await fetch(`/api/admin/notifications?limit=100&t=${Date.now()}`);
-        if (!res.ok) throw new Error("Failed to load notifications");
-        const data = await res.json();
-        const list = Array.isArray(data.notifications) ? data.notifications : [];
-        const unread = typeof data.unreadCount === "number" ? data.unreadCount : 0;
-        setNotifications(list);
-        setUnreadCount(unread);
-        onUnreadCountChange?.(unread);
-      } catch (err) {
-        console.error("Failed to fetch notifications:", err);
-        toast.error("Kunne ikke hente varslingslogg");
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [onUnreadCountChange]
-  );
+  const fetchNotifications = useCallback(async (silent = false) => {
+    if (silent || hasLoadedOnceRef.current) setRefreshing(true);
+    else setLoading(true);
+
+    try {
+      const res = await fetch(`/api/admin/notifications?limit=100&t=${Date.now()}`);
+      if (!res.ok) throw new Error("Failed to load notifications");
+      const data = await res.json();
+      const list = Array.isArray(data.notifications) ? data.notifications : [];
+      const unread = typeof data.unreadCount === "number" ? data.unreadCount : 0;
+      setNotifications(list);
+      setUnreadCount(unread);
+      onUnreadCountChangeRef.current?.(unread);
+      hasLoadedOnceRef.current = true;
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err);
+      toast.error("Kunne ikke hente varslingslogg");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchNotifications();
