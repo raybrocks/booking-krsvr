@@ -1264,17 +1264,39 @@ export default function AdminDashboard() {
           <div className="space-y-3">{entries.map(renderEntryCard)}</div>
         ) : (
           <div className="space-y-5">
-            {weekGroups.map((group) => (
-              <div key={group.key} className="space-y-2.5">
-                <div className="px-1 flex items-center justify-between">
-                  <span className="text-sm font-medium text-zinc-200 tabular-nums">{group.label}</span>
-                  <span className="text-[11px] text-zinc-500 tabular-nums">
-                    {formatEntryCountLabel(group.items)}
-                  </span>
+            {weekGroups.map((group) => {
+              let activeBookingCount = 0;
+              let estimatedRevenue = 0;
+              for (const item of group.items) {
+                if (item.kind !== "booking") continue;
+                const p = getBookingPaymentBreakdown(item.booking);
+                if (p.isSystem || p.isCancelled || p.isRefunded) continue;
+                activeBookingCount += 1;
+                estimatedRevenue += p.netRevenue;
+              }
+
+              return (
+                <div key={group.key} className="space-y-2.5">
+                  <div className="px-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5">
+                      <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                        {group.label}
+                      </span>
+                      {activeBookingCount > 0 && (
+                        <span className="text-xs text-zinc-400 tabular-nums">
+                          Estimert omsetning:{" "}
+                          {Math.round(estimatedRevenue).toLocaleString("nb-NO")} kr
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-zinc-500 tabular-nums">
+                      {formatEntryCountLabel(group.items)}
+                    </span>
+                  </div>
+                  <div className="space-y-3">{group.items.map(renderEntryCard)}</div>
                 </div>
-                <div className="space-y-3">{group.items.map(renderEntryCard)}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
