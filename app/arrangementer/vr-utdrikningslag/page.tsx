@@ -10,30 +10,12 @@ import { ArrangementFaq } from "@/components/ArrangementFaq";
 export const metadata: Metadata = {
   title: "VR-utdrikningslag i Kristiansand – Bachelor & Bachelorette Party",
   description: "Planlegger du utdrikningslag i Kristiansand? Samle gjengen til en engasjerende VR-opplevelse med action, latter og samarbeid. Bachelor & Bachelorette party in Kristiansand.",
-  keywords: [
-    "Utdrikningslag Kristiansand",
-    "Bachelor party Kristiansand",
-    "Bachelorette party Kristiansand",
-    "Stag party Kristiansand",
-    "Hen party Kristiansand",
-    "Hen party Norway",
-    "Utdrikningslag for jenter",
-    "Utdrikningslag for menn",
-    "Utdrikkingslag Kristiansand",
-    "Aktivitet utdrikningslag Kristiansand",
-    "VR utdrikningslag",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/arrangementer/vr-utdrikningslag",
-    languages: {
-      "nb-NO": "https://www.krsvr.no/arrangementer/vr-utdrikningslag",
-      en: "https://www.krsvr.no/en/events",
-      "x-default": "https://www.krsvr.no/en/events",
-    },
   },
   openGraph: {
     title: "VR-utdrikningslag i Kristiansand | Bachelor & Bachelorette Party",
-    description: "Det perfekte innslaget i utdrikningslaget. Action, samarbeid og feiring i Kristiansand.",
+    description: "Samle gjengen til VR-spill og egen partylounge i Kristiansand.",
     url: "https://www.krsvr.no/arrangementer/vr-utdrikningslag",
     type: "website",
     images: [
@@ -120,11 +102,6 @@ export default function VrUtdrikningslagPage() {
           "highPrice": 450,
           "priceCurrency": "NOK",
           "offerCount": 1
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": 5.0,
-          "reviewCount": 40
         }
       },
       {
@@ -191,7 +168,7 @@ export default function VrUtdrikningslagPage() {
         {/* INTRO TEKST OG CTA UNDER BILDET */}
         <div className="text-center max-w-3xl mx-auto mb-14 md:mb-16">
           <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed font-light mb-6">
-            Det ideelle stoppestedet mellom lunsj og kvelden videre. Hos KRS VR Arena får hovedpersonen og hele vennegjengen en felles opplevelse som <strong className="font-semibold text-white">begeistrer</strong> &mdash; fylt med action, lagkonkurranser og god stemning.
+            En samlende aktivitet mellom lunsj og kvelden videre. Hovedpersonen og vennegjengen spiller sammen i actionspill eller Escape Rooms, med egen partylounge før og etter.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -260,10 +237,10 @@ export default function VrUtdrikningslagPage() {
                 Forloverens favoritt
               </span>
               <h2 className="text-2xl md:text-3xl font-light text-white mb-4">
-                Enkelt å planlegge, garantert god stemning
+                Enkelt å planlegge for forloveren
               </h2>
               <p className="text-zinc-400 text-sm md:text-base leading-relaxed mb-6 font-light">
-                Som forlover har du nok å holde styr på. Hos oss får du en ferdig rigget opplevelse der verten tar hånd om alt fra introduksjon til spillflyt. Dere møter opp, har det kjempegøy, og kan slappe av i loungen etterpå.
+                Som forlover slipper du detaljstyring: spillverten tar imot gruppen, leder hele økten og gjør klar loungen etterpå.
               </p>
               <div className="space-y-3 text-sm text-zinc-300">
                 <div className="flex items-center gap-3">

@@ -6,6 +6,12 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 import { getLanguageInfo } from "@/lib/languages";
 import { localizeExperience } from "@/lib/i18n";
+import {
+  isVippsTestExperience,
+  isVippsTestSlug,
+  matchesPrimaryFilter,
+  resolvePrimaryFilterFromSlug,
+} from "@/lib/experiences";
 
 export const dynamic = "force-dynamic";
 
@@ -78,15 +84,14 @@ export async function generateMetadata({
     };
   }
 
-  if (initialTypeSlug && (initialTypeSlug.includes("vipps-test") || initialTypeSlug.includes("vipps test"))) {
+  if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
     return {
-      title: "Test",
+      title: "Page Not Found | KRS VR Arena",
       description: "",
       robots: { index: false, follow: false },
     };
   }
 
-  let isVippsTest = false;
   let ogImage: { url: string; width?: number; height?: number; alt?: string } = {
     url: "https://www.krsvr.no/images/vr-teambuilding-firmaevent-kristiansand.jpg",
     width: 1600,
@@ -97,10 +102,11 @@ export async function generateMetadata({
 
   if (initialTypeSlug) {
     try {
-      const exps = await prisma.experience.findMany({
+      const allExps = await prisma.experience.findMany({
         where: { isActive: true },
         include: { experienceType: true },
       });
+      const exps = allExps.filter((e) => !isVippsTestExperience(e));
 
       if (initialExpSlug) {
         const matchedRaw = exps.find((e) => {
@@ -140,13 +146,6 @@ export async function generateMetadata({
             height: 630,
             alt: `${matchedExp.name} at KRS VR Arena in Kristiansand`,
           };
-        }
-
-        if (
-          matchedRaw.type?.toLowerCase().includes("vipps-test") ||
-          matchedRaw.type?.toLowerCase().includes("vipps test")
-        ) {
-          isVippsTest = true;
         }
       } else {
         const matchedType = exps.find(
@@ -223,7 +222,6 @@ export async function generateMetadata({
       description,
       images: [ogImage.url],
     },
-    ...(isVippsTest && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -237,17 +235,23 @@ export default async function EnglishExperiencesPage({
   const initialExpSlug = resolvedParams.slug?.[1] || null;
   const dbTypeSlug = normalizeTypeSlug(initialTypeSlug);
 
+  if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
+    notFound();
+  }
+
   let experiences: any[] = [];
   try {
-    experiences = await prisma.experience.findMany({
+    const rawExperiences = await prisma.experience.findMany({
       where: { isActive: true },
       include: { experienceType: true },
     });
-    experiences.sort((a, b) => {
-      const orderA = typeof a.order === "number" ? a.order : 999;
-      const orderB = typeof b.order === "number" ? b.order : 999;
-      return orderA - orderB;
-    });
+    experiences = rawExperiences
+      .filter((e) => !isVippsTestExperience(e))
+      .sort((a, b) => {
+        const orderA = typeof a.order === "number" ? a.order : 999;
+        const orderB = typeof b.order === "number" ? b.order : 999;
+        return orderA - orderB;
+      });
   } catch (error) {
     console.error("Error fetching experiences for English page:", error);
   }
@@ -364,20 +368,33 @@ export default async function EnglishExperiencesPage({
         highPrice: 460,
         offerCount: 1,
       },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: 5.0,
-        reviewCount: 40,
-      },
     };
   } else if (experiences.length > 0) {
+    const primaryFilter = resolvePrimaryFilterFromSlug(initialTypeSlug);
+    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter));
+    const listName =
+      primaryFilter === "Escape Room"
+        ? "VR Escape Rooms at KRS VR Arena Kristiansand"
+        : primaryFilter === "Action Strategi"
+        ? "Action & Strategy VR Games at KRS VR Arena Kristiansand"
+        : primaryFilter === "Familie"
+        ? "Family-Friendly VR Experiences at KRS VR Arena Kristiansand"
+        : "VR Experiences at KRS VR Arena Kristiansand";
+    const listDescription =
+      primaryFilter === "Escape Room"
+        ? "Cooperative wireless free-roam VR Escape Rooms in Kristiansand, Norway for 2–6 players."
+        : primaryFilter === "Action Strategi"
+        ? "Wireless free-roam VR shooters, hunting simulator, and tactical team battles in Kristiansand, Norway."
+        : primaryFilter === "Familie"
+        ? "Safe and engaging wireless VR packages for families with kids (ages 8–12) and youth (12+) in Kristiansand."
+        : "Wireless free-roam VR Escape Rooms, Action Strategy (Tactical Arena), Zombie Shooter, and Family VR Packages in Kristiansand, Norway.";
+
     jsonLd = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "VR Experiences at KRS VR Arena Kristiansand",
-      description:
-        "Wireless free-roam VR Escape Rooms, Action Strategy (Tactical Arena), Zombie Shooter, and Family VR Packages in Kristiansand, Norway.",
-      itemListElement: experiences.map((rawExp, index) => {
+      name: listName,
+      description: listDescription,
+      itemListElement: listExperiences.map((rawExp, index) => {
         const expSlug = slugify(rawExp.name || "");
         const woeQuestUrl = WORLD_OF_ESCAPES_QUESTS[expSlug];
         const exp = localizeExperience(rawExp, "en");

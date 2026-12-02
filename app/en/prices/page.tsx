@@ -8,13 +8,6 @@ export const metadata: Metadata = {
   title: "Prices & Packages for VR Experiences in Kristiansand",
   description:
     "View our prices in NOK and approximate EUR for VR Escape Rooms, Action Strategy, and Family VR packages at KRS VR Arena in Kristiansand. Includes a 90-minute visit, dedicated gamemaster, group photos, and 30 minutes in our party lounge.",
-  keywords: [
-    "VR prices Kristiansand",
-    "VR Escape Room price Norway",
-    "KRS VR Arena prices",
-    "Family VR package Kristiansand",
-    "Team building price Kristiansand",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/en/prices",
     languages: {

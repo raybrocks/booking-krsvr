@@ -10,23 +10,8 @@ import { ArrangementFaq } from "@/components/ArrangementFaq";
 export const metadata: Metadata = {
   title: "VR On-site i Kristiansand & Agder – Vi kommer til dine lokaler",
   description: "Ønsker dere VR-opplevelsen levert direkte til bedriften, konferansen, skolen eller festivalen? KRS VR Arena rigger opp mobil VR-arena on-site i hele Agder.",
-  keywords: [
-    "VR On-site Kristiansand",
-    "Mobil VR arena",
-    "VR til bedriften",
-    "Konferanseaktivitet Kristiansand",
-    "VR event Agder",
-    "VR messe Kristiansand",
-    "Mobil teambuilding",
-    "VR utleie med instruktør",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/arrangementer/vr-on-site",
-    languages: {
-      "nb-NO": "https://www.krsvr.no/arrangementer/vr-on-site",
-      en: "https://www.krsvr.no/en/events",
-      "x-default": "https://www.krsvr.no/en/events",
-    },
   },
   openGraph: {
     title: "VR On-site | Vi kommer til deg | KRS VR Arena",
@@ -156,7 +141,7 @@ export default function VrOnSitePage() {
         {/* INTRO TEKST OG CTA UNDER BILDET */}
         <div className="text-center max-w-3xl mx-auto mb-14 md:mb-16">
           <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed font-light mb-6">
-            Skal dere arrangere konferanse, kickoff i egne lokaler, fagdager eller festival? Vi tar med toppmoderne trådløst VR-utstyr og erfarne verter og rigger opp en fullverdig spillarena hos dere.
+            Skal dere arrangere konferanse, kickoff i egne lokaler, fagdag eller festival? Vi tar med trådløst VR-utstyr og instruktører og rigger opp en mobil spillarena hos dere.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -191,7 +176,7 @@ export default function VrOnSitePage() {
               </div>
               <h3 className="text-lg font-medium text-white mb-2">Trådløse VR-headset</h3>
               <p className="text-zinc-400 text-sm leading-relaxed">
-                Toppmoderne briller med full bevegelsesfrihet uten kabler eller eksterne basestasjoner som tar plass.
+                Trådløse VR-headset med full bevegelsesfrihet uten kabler eller eksterne basestasjoner.
               </p>
             </div>
 

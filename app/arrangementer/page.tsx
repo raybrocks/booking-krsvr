@@ -9,17 +9,6 @@ import ArrangementTrustBar from "@/components/ArrangementTrustBar";
 export const metadata: Metadata = {
   title: "Arrangementer i Kristiansand – Bursdag, Utdrikningslag & Teambuilding",
   description: "Skreddersydde arrangementer med VR i Kristiansand. Opplev VR-bursdag, VR-utdrikningslag, teambuilding for bedrifter og VR on-site hos KRS VR Arena.",
-  keywords: [
-    "Arrangementer Kristiansand",
-    "VR Bursdag Kristiansand",
-    "Utdrikningslag Kristiansand",
-    "Bachelor party Kristiansand",
-    "Teambuilding Kristiansand",
-    "Firmaevent Kristiansand",
-    "Firmafest Kristiansand",
-    "VR On-site Kristiansand",
-    "Gruppeaktivitet Kristiansand",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/arrangementer",
     languages: {

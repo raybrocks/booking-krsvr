@@ -64,19 +64,6 @@ const faqs = [
 export const metadata: Metadata = {
   title: "FAQ - Ofte stilte spørsmål | KRS VR Arena",
   description: "Få svar på de vanligste spørsmålene om våre VR-opplevelser, inkludert Escape Room i Kristiansand, utdrikningslag, innendørsaktiviteter på regnværsdager, aldersgrenser og booking.",
-  keywords: [
-    "FAQ VR Kristiansand", 
-    "Ofte stilte spørsmål KRS VR Arena", 
-    "Escape Room Kristiansand",
-    "VR Escape Room Kristiansand",
-    "Utdrikningslag Kristiansand",
-    "Bachelor party Kristiansand",
-    "Innendørs aktivitet Kristiansand",
-    "Aktiviteter regnværsdag Kristiansand",
-    "Ting å gjøre i Kristiansand",
-    "VR ferieaktivitet",
-    "Familiepakke VR"
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/faq",
     languages: {

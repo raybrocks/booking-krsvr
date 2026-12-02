@@ -185,7 +185,7 @@ export default function TransactionsManager() {
     try {
       const [receiptsRes, experiencesRes, dailyRes, gcMonthlyRes] = await Promise.all([
         fetch('/api/admin/receipts'),
-        fetch('/api/experiences'),
+        fetch('/api/experiences?include_test=true'),
         fetch('/api/admin/receipts/daily-summary'),
         fetch('/api/admin/gift-cards/monthly-summary'),
       ]);

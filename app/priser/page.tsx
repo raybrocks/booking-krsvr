@@ -6,7 +6,6 @@ import { CheckCircle2, Clock, Info, Gift } from "lucide-react";
 export const metadata: Metadata = {
   title: "Priser og prisoversikt for VR opplevelser",
   description: "Se våre priser for VR Escape Room og VR Arcade. Prisen inkluderer en 90 minutters totalopplevelse, dedikert gamemaster, bilder og lån av partylounge.",
-  keywords: ["Priser VR", "Hva koster VR Kristiansand", "VR priser pr person", "KRS VR Arena pris"],
   alternates: {
     canonical: "https://www.krsvr.no/priser",
     languages: {

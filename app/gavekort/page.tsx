@@ -5,7 +5,7 @@ import GiftCardPurchaseView from '@/components/GiftCardPurchaseView';
 export const metadata: Metadata = {
   title: 'Kjøp Gavekort på VR-opplevelser | KRS VR Arena Kristiansand',
   description:
-    'Gi en opplevelse som huskes. Kjøp digitalt gavekort på VR Escape Room, VR Arcade og teambuilding i Kristiansand. Umiddelbar levering til din e-post og enkel betaling med Vipps.',
+    'Kjøp digitalt gavekort på VR Escape Room, Tactical Arena og teambuilding i Kristiansand. Leveres umiddelbart på e-post med betaling via Vipps.',
   alternates: {
     canonical: 'https://krsvr.no/gavekort',
   },

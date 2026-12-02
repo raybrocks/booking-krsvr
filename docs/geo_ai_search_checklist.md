@@ -172,7 +172,7 @@ Alt under er ferdig oppsatt, verifisert og koblet sammen med toveis Schema.org (
 
 - [x] **TripAdvisor – 13 anmeldelser (5,0 ★) & Nr. 3 av 24 i Kristiansand (#14 av 24 på SUPPLIERS):**
   - **Profil:** [Krs VR Arena på TripAdvisor](https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html) | **Måleside:** [Leverandører i Fornøyelse og lek (`c56/SUPPLIERS`)](https://no.tripadvisor.com/Attractions-g190492-Activities-c56-a_attractionType.SUPPLIERS-Kristiansand_Vest_Agder_Southern_Norway.html).
-  - Offisiell badge i [components/Footer.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/components/Footer.tsx), direktelenke i [components/FeedbackForm.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/components/FeedbackForm.tsx) og omtale-e-post fra `/admin`, samt `sameAs` i [app/layout.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/app/layout.tsx).
+  - Offisiell badge i [components/Footer.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/components/Footer.tsx), direktelenke i omtale-e-post fra `/admin`, samt `sameAs` i [app/layout.tsx](file:///Users/ray/antigravity/Krs-VR-Arena-2026-06-11-3bfb1/app/layout.tsx).
 
 <details>
 <summary>💬 <strong>Se logg over publiserte TripAdvisor-anmeldelser og målgruppedekning</strong></summary>
@@ -213,7 +213,7 @@ Språkmodeller som Gemini og ChatGPT gjør semantiske søk i selve anmeldelseste
 
 - **Direktelenke til Google Maps-anmeldelse (Prioritet 1):** `https://g.page/r/CfC9vWzS0yO-EBM/review`
 - **Direktelenke til TripAdvisor-anmeldelse (Prioritet 2 – Viktigst for ChatGPT & Turister):** `https://no.tripadvisor.com/UserReviewEdit-g190492-d34257006-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html`
-- **Utsendelse:** Sendes med ett klikk fra `/admin` (under *Upcoming* -> *Be om omtale* på norsk eller engelsk) eller via QR-kode i loungen (`https://krsvr.no/feedback`).
+- **Utsendelse:** Sendes med ett klikk fra `/admin` (under *Upcoming* -> *Be om omtale* på norsk eller engelsk).
 
 <details>
 <summary>📝 <strong>Klikk for å se eksempler på ideelle omtaler per kundesegment</strong></summary>

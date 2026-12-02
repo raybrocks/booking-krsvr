@@ -10,27 +10,12 @@ import { ArrangementFaq } from "@/components/ArrangementFaq";
 export const metadata: Metadata = {
   title: "VR-bursdag i Kristiansand – Barnebursdag, Ungdom & Voksne",
   description: "Feir bursdag med en aktiv og sosial VR-opplevelse hos KRS VR Arena i Kristiansand. Tilpassede opplegg for barnebursdag (8–12 år), ungdom og voksne.",
-  keywords: [
-    "Bursdag Kristiansand",
-    "Barnebursdag Kristiansand",
-    "Ungdomsbursdag Kristiansand",
-    "Bursdagsfeiring Kristiansand",
-    "VR Bursdag",
-    "VR bursdag Kristiansand",
-    "Aktivitet bursdag Kristiansand",
-    "Bursdag for voksne Kristiansand",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/arrangementer/vr-bursdag",
-    languages: {
-      "nb-NO": "https://www.krsvr.no/arrangementer/vr-bursdag",
-      en: "https://www.krsvr.no/en/events",
-      "x-default": "https://www.krsvr.no/en/events",
-    },
   },
   openGraph: {
     title: "VR-bursdag i Kristiansand | KRS VR Arena",
-    description: "Samle venner og familie til en feiring dere faktisk husker. Full bevegelse, samarbeid og egen partylounge.",
+    description: "Feir bursdag med trådløs VR, instruktør og egen partylounge hos KRS VR Arena i Kristiansand.",
     url: "https://www.krsvr.no/arrangementer/vr-bursdag",
     type: "website",
     images: [
@@ -86,11 +71,6 @@ export default function VrBursdagPage() {
           "highPrice": 460,
           "priceCurrency": "NOK",
           "offerCount": 3
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": 4.9,
-          "reviewCount": 128
         }
       },
       {
@@ -238,7 +218,7 @@ export default function VrBursdagPage() {
                 </div>
                 <h3 className="text-xl font-medium text-white mb-2">Ungdomsbursdag</h3>
                 <p className="text-zinc-400 text-sm leading-relaxed mb-4 flex-grow">
-                  Actionfylte skytespill, lagkonkurranser og nervepirrende Escape Rooms. En aktivitet tenåringene genuint digger.
+                  Actionfylte skytespill, lagkonkurranser og VR Escape Rooms tilpasset ungdom.
                 </p>
                 <ul className="text-xs text-zinc-300 space-y-2 mb-6">
                   <li className="flex items-center gap-2">

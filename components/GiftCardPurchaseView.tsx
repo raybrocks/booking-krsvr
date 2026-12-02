@@ -100,10 +100,10 @@ export default function GiftCardPurchaseView() {
             Digitalt Gavekort
           </span>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white mb-4">
-            Gi en opplevelse som huskes
+            Gavekort på VR-opplevelser i Kristiansand
           </h1>
           <p className="text-base sm:text-lg text-zinc-400">
-            Kjøp gavekort på valgfri VR-opplevelse hos KRS VR Arena på Lund. Perfekt til bursdager, jubileum eller en morsom kveld med vennegjengen.
+            Kjøp digitalt gavekort til bruk på valgfri VR-opplevelse hos KRS VR Arena på Lund – egnet til bursdager, jubileum eller en kveld med vennegjengen.
           </p>
         </div>
 

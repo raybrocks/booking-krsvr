@@ -22,7 +22,6 @@ const NO_TO_EN_MAP: Record<string, string> = {
   "/kontakt": "/en/contact",
   "/vilkar": "/en/terms",
   "/personvern": "/en/privacy",
-  "/feedback": "/en/feedback",
 };
 
 const EN_TO_NO_MAP: Record<string, string> = {
@@ -40,7 +39,6 @@ const EN_TO_NO_MAP: Record<string, string> = {
   "/en/contact": "/kontakt",
   "/en/terms": "/vilkar",
   "/en/privacy": "/personvern",
-  "/en/feedback": "/feedback",
 };
 
 export function detectLocaleFromPath(pathname: string | null): Locale {

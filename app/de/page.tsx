@@ -25,16 +25,6 @@ export const metadata: Metadata = {
   },
   description:
     "Kabellose Free-Roam VR Escape Rooms, Action-Spiele und Familienpakete (ab 8 Jahren) in Kristiansand, Norwegen. Nur 5 Min. vom Fährhafen (Color Line / Fjord Line). Viele Spiele auf Deutsch & Englisch. 0 NOK Vorauszahlung online.",
-  keywords: [
-    "Kristiansand Aktivitäten",
-    "Kristiansand bei Regen",
-    "Ausflugsziele Kristiansand Familie",
-    "Indoor Aktivitäten Kristiansand",
-    "VR Escape Room Kristiansand",
-    "Südnorwegen Urlaub mit Kindern",
-    "Was tun in Kristiansand",
-    "KRS VR Arena Deutsch",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/de",
     languages: {
@@ -120,11 +110,6 @@ export default function GermanLandingPage() {
         highPrice: 460,
         priceCurrency: "NOK",
       },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: 5.0,
-        reviewCount: 40,
-      },
       sameAs: [
         "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
         "https://en.visitsorlandet.com/listing/krs-vr-arena-%e2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
@@ -206,8 +191,26 @@ export default function GermanLandingPage() {
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs sm:text-sm text-zinc-300 mb-6">
           <span>🇩🇪 Besucher-Information auf Deutsch</span>
           <span className="text-zinc-600">·</span>
-          <span className="text-[#19EB5B] font-medium inline-flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-[#19EB5B] text-[#19EB5B]" /> 5,0 auf Google & TripAdvisor
+          <span className="text-[#19EB5B] font-medium inline-flex flex-wrap items-center justify-center gap-1">
+            <Star className="w-3.5 h-3.5 fill-[#19EB5B] text-[#19EB5B]" />
+            <span>Bewertungen auf</span>
+            <a
+              href="https://maps.app.goo.gl/JdnDJvuqd3rX9cDb8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[#19EB5B]/50 underline-offset-4 hover:text-white transition-colors"
+            >
+              Google Maps
+            </a>
+            <span>&amp;</span>
+            <a
+              href="https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[#19EB5B]/50 underline-offset-4 hover:text-white transition-colors"
+            >
+              Tripadvisor
+            </a>
           </span>
         </div>
 

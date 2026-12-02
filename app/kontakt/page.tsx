@@ -90,7 +90,7 @@ function KontaktForm() {
       }
     }
 
-    if (pakkeParam === "dagsevent" || pakkeParam === "turnering") {
+    if (pakkeParam === "turnering") {
       setPackageType("Større gruppe / Turnering: 10–64 personer / inntil 3 timer");
     }
   }, [searchParams]);

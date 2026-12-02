@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { isVippsTestExperience } from '@/lib/experiences';
 
 export const dynamic = "force-dynamic";
 
@@ -7,14 +8,19 @@ export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams;
     const activeOnly = searchParams.get('active_only') === 'true';
+    const includeTest = searchParams.get('include_test') === 'true';
 
     const experiences = await prisma.experience.findMany({
       where: activeOnly ? { isActive: true } : undefined,
       orderBy: { order: 'asc' },
       include: { experienceType: true }
     });
-    
-    return NextResponse.json(experiences);
+
+    const filtered = includeTest
+      ? experiences
+      : experiences.filter((e) => !isVippsTestExperience(e));
+
+    return NextResponse.json(filtered);
   } catch (error) {
     console.error("GET /api/experiences ERROR:", error);
     return NextResponse.json({ error: 'Failed to fetch experiences', details: String(error) }, { status: 500 });

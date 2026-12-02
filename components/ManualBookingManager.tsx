@@ -123,7 +123,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
       try {
         const timestamp = new Date().getTime();
         const [expRes, settingsRes] = await Promise.all([
-          fetch(`/api/experiences?active_only=true&t=${timestamp}`),
+          fetch(`/api/experiences?active_only=true&include_test=true&t=${timestamp}`),
           fetch(`/api/settings?t=${timestamp}`)
         ]);
 

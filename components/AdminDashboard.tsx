@@ -423,7 +423,7 @@ export default function AdminDashboard() {
       try {
         const [bookingsRes, experiencesRes, settingsRes] = await Promise.all([
           fetch("/api/admin/bookings"),
-          fetch("/api/experiences"),
+          fetch("/api/experiences?include_test=true"),
           fetch("/api/settings"),
         ]);
 

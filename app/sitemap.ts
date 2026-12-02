@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
+import { isVippsTestExperience } from "@/lib/experiences";
 
 export const revalidate = 3600; // revalidate every hour
 export const dynamic = "force-dynamic";
@@ -60,10 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     
     // Filter out vipps-test from sitemap
-    experiences = experiences.filter(e => {
-        const typeStr = (e.type || "").toLowerCase();
-        return !typeStr.includes("vipps-test") && !typeStr.includes("vipps test");
-    });
+    experiences = experiences.filter((e) => !isVippsTestExperience(e));
     
     // Add types (categories)
     // Create a map of slug -> typeName to avoid duplicates and handle both new and legacy types

@@ -5,6 +5,12 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 import { getLanguageInfo } from "@/lib/languages";
+import {
+  isVippsTestExperience,
+  isVippsTestSlug,
+  matchesPrimaryFilter,
+  resolvePrimaryFilterFromSlug,
+} from "@/lib/experiences";
 
 export const dynamic = "force-dynamic";
 
@@ -67,14 +73,6 @@ export async function generateMetadata({
     return {
       title: "Escape Room i Kristiansand – Trådløs Gåteløsing & Samarbeid | KRS VR Arena",
       description: "Leter du etter et Escape Room i Kristiansand? Hos KRS VR Arena på Lund løser dere koder, mysterier og gåter i trådløse, storslåtte virtuelle rom. Samarbeid for 2–6 spillere per rom.",
-      keywords: [
-        "Escape Room Kristiansand",
-        "VR Escape Room Kristiansand",
-        "Escape Room",
-        "Gåterom Kristiansand",
-        "Teambuilding Kristiansand",
-        "Innendørs aktivitet Kristiansand",
-      ],
       alternates: {
         canonical: escapeUrl,
         languages: {
@@ -114,14 +112,6 @@ export async function generateMetadata({
     return {
       title: "Action & Strategi i VR i Kristiansand | Tactical Arena | KRS VR Arena",
       description: "Opplev trådløse skytespill og taktisk lagspill i VR og Mixed Reality hos KRS VR Arena i Kristiansand. Taktisk lagkonkurranse og action for vennegjenger, utdrikningslag og teambuilding.",
-      keywords: [
-        "Tactical Arena Kristiansand",
-        "Action Strategi Kristiansand",
-        "Zombie Shooter Kristiansand",
-        "Mixed Reality Kristiansand",
-        "VR Kristiansand",
-        "Utdrikningslag Kristiansand",
-      ],
       alternates: {
         canonical: actionUrl,
         languages: {
@@ -148,15 +138,14 @@ export async function generateMetadata({
   }
 
   // Immediately block SEO for vipps-test regardless of DB content
-  if (initialTypeSlug && (initialTypeSlug.includes("vipps-test") || initialTypeSlug.includes("vipps test"))) {
+  if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
     return {
-      title: "Test",
+      title: "Siden ble ikke funnet | KRS VR Arena",
       description: "",
       robots: { index: false, follow: false },
     };
   }
 
-  let isVippsTest = false;
   let ogImage: { url: string; width?: number; height?: number; alt?: string } = {
     url: "https://www.krsvr.no/images/vr-teambuilding-firmaevent-kristiansand.jpg",
     width: 1600,
@@ -166,10 +155,11 @@ export async function generateMetadata({
 
   if (initialTypeSlug) {
     try {
-      const exps = await prisma.experience.findMany({
+      const allExps = await prisma.experience.findMany({
         where: { isActive: true },
         include: { experienceType: true }
       });
+      const exps = allExps.filter((e) => !isVippsTestExperience(e));
 
       if (initialExpSlug) {
         const matchedExp = exps.find(e => (e.experienceType?.slug || slugify(e.type || "")) === initialTypeSlug && slugify(e.name || "") === initialExpSlug);
@@ -197,10 +187,6 @@ export async function generateMetadata({
             height: 630,
             alt: `${matchedExp.name} hos KRS VR Arena i Kristiansand`,
           };
-        }
-
-        if (matchedExp.type?.toLowerCase().includes("vipps-test") || matchedExp.type?.toLowerCase().includes("vipps test")) {
-          isVippsTest = true;
         }
       } else {
         const matchedType = exps.find(e => (e.experienceType?.slug || slugify(e.type || "")) === initialTypeSlug);
@@ -231,14 +217,6 @@ export async function generateMetadata({
             alt: `${typeName} hos KRS VR Arena i Kristiansand`,
           };
         }
-
-        if (typeName.toLowerCase().includes("vipps-test") || typeName.toLowerCase().includes("vipps test")) {
-          isVippsTest = true;
-        }
-      }
-      
-      if (initialTypeSlug.includes("vipps-test") || initialTypeSlug.includes("vipps test")) {
-          isVippsTest = true;
       }
     } catch (error) {
       console.error("Error fetching metadata:", error);
@@ -278,7 +256,6 @@ export async function generateMetadata({
       description,
       images: [ogImage.url],
     },
-    ...(isVippsTest && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -291,17 +268,23 @@ export default async function ExperiencesPage({
   const initialTypeSlug = resolvedParams.slug?.[0] || null;
   const initialExpSlug = resolvedParams.slug?.[1] || null;
 
+  if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
+    notFound();
+  }
+
   let experiences: any[] = [];
   try {
-    experiences = await prisma.experience.findMany({
+    const rawExperiences = await prisma.experience.findMany({
       where: { isActive: true },
       include: { experienceType: true }
     });
-    experiences.sort((a, b) => {
-      const orderA = typeof a.order === 'number' ? a.order : 999;
-      const orderB = typeof b.order === 'number' ? b.order : 999;
-      return orderA - orderB;
-    });
+    experiences = rawExperiences
+      .filter((e) => !isVippsTestExperience(e))
+      .sort((a, b) => {
+        const orderA = typeof a.order === 'number' ? a.order : 999;
+        const orderB = typeof b.order === 'number' ? b.order : 999;
+        return orderA - orderB;
+      });
   } catch (error) {
     console.error("Error fetching experiences for JSON-LD:", error);
   }
@@ -403,33 +386,34 @@ export default async function ExperiencesPage({
         "lowPrice": 375,
         "highPrice": 460,
         "offerCount": 1
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": 4.9,
-        "reviewCount": 124
-      },
-      "review": [
-        {
-          "@type": "Review",
-          "reviewRating": {
-            "@type": "Rating",
-            "ratingValue": 5
-          },
-          "author": {
-            "@type": "Person",
-            "name": "Fornøyd Kunde"
-          }
-        }
-      ]
+      }
     };
   } else if (experiences.length > 0) {
+    const primaryFilter = resolvePrimaryFilterFromSlug(initialTypeSlug);
+    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter));
+    const listName =
+      primaryFilter === "Escape Room"
+        ? "VR Escape Rooms hos KRS VR Arena"
+        : primaryFilter === "Action Strategi"
+        ? "Action & Strategi i VR hos KRS VR Arena"
+        : primaryFilter === "Familie"
+        ? "Familievennlige VR-opplevelser hos KRS VR Arena"
+        : "VR Opplevelser hos KRS VR Arena";
+    const listDescription =
+      primaryFilter === "Escape Room"
+        ? "Samarbeidsbaserte og trådløse VR Escape Rooms i Kristiansand for 2–6 spillere."
+        : primaryFilter === "Action Strategi"
+        ? "Trådløse skytespill, jakt og taktiske lagspill i VR og Mixed Reality i Kristiansand."
+        : primaryFilter === "Familie"
+        ? "Trygge og engasjerende VR-opplevelser for familier med barn og ungdom i Kristiansand."
+        : "Se vårt store utvalg av VR-opplevelser, inkludert Escape Rooms, skytespill og eventyr i Kristiansand.";
+
     jsonLd = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "name": "VR Opplevelser hos KRS VR Arena",
-      "description": "Se vårt store utvalg av VR-opplevelser, inkludert Escape Rooms, skytespill og eventyr i Kristiansand.",
-      "itemListElement": experiences.map((exp, index) => {
+      "name": listName,
+      "description": listDescription,
+      "itemListElement": listExperiences.map((exp, index) => {
         const expSlug = slugify(exp.name || "");
         const woeQuestUrl = WORLD_OF_ESCAPES_QUESTS[expSlug];
         const allLangs: string[] = Array.isArray(exp.languages) ? exp.languages : [];
@@ -462,27 +446,9 @@ export default async function ExperiencesPage({
               "lowPrice": 375,
               "highPrice": 460,
               "offerCount": 1
-            },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": 4.9,
-            "reviewCount": 124
-          },
-          "review": [
-            {
-              "@type": "Review",
-              "reviewRating": {
-                "@type": "Rating",
-                "ratingValue": 5
-              },
-              "author": {
-                "@type": "Person",
-                "name": "Fornøyd Kunde"
-              }
             }
-          ]
-        }
-      };
+          }
+        };
     })
   };
   }

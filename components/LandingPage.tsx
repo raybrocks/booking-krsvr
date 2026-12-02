@@ -53,14 +53,6 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
       "longitude": "8.025888"
     },
     "availableLanguage": ["nb", "en", "de"],
-    "keywords": isEn
-      ? "VR Kristiansand, Things to do in Kristiansand, Indoor activities Kristiansand, Rainy day activities Southern Norway, VR Escape Room Kristiansand, Escape Room Kristiansand, Bachelor party Kristiansand, Bachelorette party Kristiansand, Family activities Kristiansand, Tactical Arena, Zombie Shooter, Team building Kristiansand"
-      : "VR Kristiansand, Mixed Reality Kristiansand, Escape Room Kristiansand, VR Escape Room Kristiansand, Gåterom Kristiansand, Tactical Arena Kristiansand, Action Strategi Kristiansand, Zombie Shooter Kristiansand, Teambuilding Kristiansand, Utdrikningslag Kristiansand, Bachelor party Kristiansand, Bachelorette party Kristiansand, Innendørs aktiviteter Kristiansand, Aktiviteter regnværsdag Kristiansand, Bursdag Kristiansand",
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5.0",
-      "reviewCount": "40"
-    },
     "offers": {
       "@type": "AggregateOffer",
       "offerCount": 10,
@@ -79,7 +71,6 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
         "headline": "Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet (Deler lokale med dansestudio: Nå fyller de storsalen med virtuell moro)",
         "description": "På Lund har byens nyeste virtuelle lekeplass åpnet dørene for både store og små.",
         "abstract": "Reportasje i KRS – Avisen Kristiansand om KRS VR Arena på Lund i Kristiansand, drevet av daglig leder Jan Lewi Skeie og game master Marius Fjermedal. Konseptet er det første av sitt slag på Sørlandet og spesialiserer seg på sosiale VR-opplevelser, virtuelle Escape Rooms og actionspill der man beveger seg fritt på over 140 kvadratmeter med kapasitet fra 2 til 64 spillere. Artikkelen følger blant annet 17 ansatte fra Verkstedet Spiseri på teambuilding fordelt på tre rullerende lag med visning på storskjerm, og omtaler tilbudet for bedrifter (som Ingeniørvesenet), familier, studenter, turister, utdrikningslag og barnebursdager.",
-        "keywords": "VR-briller, Lund, Kristiansand, KRS VR Arena, Teambuilding, Virtuelle Escape Rooms, Utdrikningslag, Barnebursdag, Næringsliv",
         "url": "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
         "datePublished": "2026-10-19T21:49:30+02:00",
         "author": {
@@ -323,7 +314,7 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
               </>
             ) : (
               <>
-                Latter, kommunikasjon og samarbeid som <strong className="font-semibold text-white">begeistrer</strong> på tvers av alder og teknisk erfaring – fra gåteløsing i VR Escape Rooms til fysisk Action Strategi i vår 300 kvm arkade.
+                Samarbeid, kommunikasjon og konkurranse på tvers av alder og erfaring – fra gåteløsing i VR Escape Rooms til trådløs Action Strategi i vår 300 kvm arkade.
               </>
             )}
           </p>
@@ -481,9 +472,26 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
           className="mt-8 sm:mt-10"
         >
           <div className="inline-flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-1 sm:gap-2 px-5 py-2.5 sm:px-4 sm:py-2 rounded-2xl sm:rounded-full bg-zinc-900/80 border border-white/10 text-xs sm:text-sm text-zinc-300">
-            <span className="inline-flex items-center gap-1.5 text-[#19EB5B] font-medium">
+            <span className="inline-flex flex-wrap items-center justify-center gap-1.5 text-[#19EB5B] font-medium">
               <Star className="w-3.5 h-3.5 fill-[#19EB5B] text-[#19EB5B]" />
-              {isEn ? "5.0 on Google Maps & TripAdvisor" : "5,0 på Google Maps & TripAdvisor"}
+              <span>{isEn ? "Read reviews on" : "Les anmeldelser på"}</span>
+              <a
+                href="https://maps.app.goo.gl/JdnDJvuqd3rX9cDb8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[#19EB5B]/50 underline-offset-4 hover:text-white transition-colors"
+              >
+                Google Maps
+              </a>
+              <span>&amp;</span>
+              <a
+                href="https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[#19EB5B]/50 underline-offset-4 hover:text-white transition-colors"
+              >
+                Tripadvisor
+              </a>
             </span>
             <span className="hidden sm:inline text-zinc-600">&middot;</span>
             <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-zinc-300">
@@ -505,7 +513,9 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
               {isEn ? "How It Works" : "Slik fungerer det"}
             </h2>
             <p className="text-xl text-zinc-400 font-light">
-              {isEn ? "Simple, safe, and engaging for everyone." : "Enkelt og veldig engasjerende."}
+              {isEn
+                ? "How a visit works — from online booking to the party lounge afterwards."
+                : "Slik foregår et besøk hos oss – fra booking til siste runde i loungen."}
             </p>
           </div>
           
@@ -654,12 +664,12 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
           <div className="mb-20">
              <div className="max-w-4xl mx-auto text-center mb-12">
                <h2 className="text-4xl md:text-5xl font-light text-white mb-5 tracking-tight">
-                 {isEn ? "Team Building That Connects Colleagues" : "Teambuilding som begeistrer"}
+                 {isEn ? "Corporate Team Building" : "Teambuilding for bedrifter"}
                </h2>
                <p className="text-xl text-zinc-400 font-light max-w-2xl mx-auto">
                  {isEn
-                   ? "Shared experiences your team will talk about long after the event. From smaller departments to social company tournaments for up to 64 participants."
-                   : "Opplevelser de ansatte faktisk snakker om etterpå. Fra mindre avdelinger til sosiale bedriftsturneringer for opptil 64 deltakere."}
+                   ? "Team building for smaller departments and company tournaments for up to 64 participants."
+                   : "Teambuilding for mindre avdelinger og bedriftsturneringer for opptil 64 deltakere."}
                </p>
              </div>
              <TestimonialsCarousel />
@@ -667,7 +677,7 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
 
           <div className="max-w-5xl mx-auto bg-zinc-900/80 border border-zinc-800 rounded-3xl p-6 sm:p-10 md:p-14 text-center shadow-xl">
             <h3 className="text-2xl sm:text-3xl md:text-4xl font-light text-white mb-5 sm:mb-6">
-              {isEn ? "Looking for an activity that strengthens team bonds?" : "Ser dere etter en aktivitet som virkelig bygger relasjoner?"}
+              {isEn ? "Looking for a shared activity for your team?" : "Ser dere etter en felles aktivitet for avdelingen?"}
             </h3>
             <p className="text-base sm:text-xl text-zinc-300 font-light max-w-3xl mx-auto mb-8 sm:mb-10 leading-relaxed">
               {isEn

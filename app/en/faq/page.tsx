@@ -69,14 +69,6 @@ export const metadata: Metadata = {
   title: "FAQ – Frequently Asked Questions | KRS VR Arena Kristiansand",
   description:
     "Find answers to common questions about visiting KRS VR Arena in Kristiansand: tourist payment (0 NOK upfront), English & German game languages, family packages, age limits, parking, and group events.",
-  keywords: [
-    "FAQ VR Kristiansand",
-    "KRS VR Arena questions",
-    "VR age limit Kristiansand",
-    "Indoor activity Kristiansand rain",
-    "Things to do in Kristiansand with kids",
-    "Family VR package Norway",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/en/faq",
     languages: {

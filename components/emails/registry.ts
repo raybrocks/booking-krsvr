@@ -9,7 +9,6 @@ import { AdminBookingUpdateEmail } from './AdminBookingUpdateEmail';
 import { AdminBookingCancellationEmail } from './AdminBookingCancellationEmail';
 import { AdminNameListReminderEmail } from './AdminNameListReminderEmail';
 import { ContactInquiryNotificationEmail } from './ContactInquiryNotificationEmail';
-import { FeedbackNotificationEmail } from './FeedbackNotificationEmail';
 import { WeeklySummaryEmail } from './WeeklySummaryEmail';
 import { NewsletterBroadcastEmail } from './NewsletterBroadcastEmail';
 import { ReviewRequestEmail } from './ReviewRequestEmail';
@@ -344,22 +343,6 @@ export const EMAIL_TEMPLATES: EmailTemplateDefinition[] = [
       time: '17:00 - 20:00',
       food: 'Pizza og mineralvann til hele gruppen',
       message: 'Hei. Vi ønsker et opplegg for bedriften vår med konkurranse og turnering i VR. Har dere plass til ca. 18 personer på ønsket dato?',
-      adminEmail: 'post@krsvr.no',
-    },
-  },
-  {
-    id: 'feedback-notification',
-    title: 'Varsel: Ny kundetilbakemelding (/feedback)',
-    category: 'internal',
-    categoryLabel: 'Interne varslinger',
-    subject: 'Ny tilbakemelding: Kjempefornøyd',
-    trigger: 'Sendes til admin når en kunde gir tilbakemelding på krsvr.no/feedback.',
-    filePath: 'components/emails/FeedbackNotificationEmail.tsx',
-    Component: FeedbackNotificationEmail,
-    mockProps: {
-      rating: 'happy',
-      comments: 'Veldig god opplevelse. Instruktøren var dyktig og tok godt imot oss.',
-      phone: '+47 987 65 432',
       adminEmail: 'post@krsvr.no',
     },
   },

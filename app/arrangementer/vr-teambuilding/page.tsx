@@ -13,26 +13,9 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "VR-teambuilding & Firmaevent i Kristiansand – Kickoff, Julebord & Fest",
-  description: "Teambuilding i Kristiansand som begeistrer på tvers av alder og teknisk erfaring. Perfekt for kickoff, firmafest og avdelingsdager for 2–64 personer hos KRS VR Arena.",
-  keywords: [
-    "Teambuilding Kristiansand",
-    "Firmaevent Kristiansand",
-    "Firmafest Kristiansand",
-    "Kick off Kristiansand",
-    "Julebord Kristiansand",
-    "VR teambuilding",
-    "VR firmaevent",
-    "Bedriftsaktivitet Kristiansand",
-    "Aktivitet for ansatte Kristiansand",
-    "Avdelingsfest Kristiansand",
-  ],
+  description: "Teambuilding i Kristiansand med samarbeidsoppdrag, turneringsformat og partylounge for bedrifter (2–64 personer) hos KRS VR Arena.",
   alternates: {
     canonical: "https://www.krsvr.no/arrangementer/vr-teambuilding",
-    languages: {
-      "nb-NO": "https://www.krsvr.no/arrangementer/vr-teambuilding",
-      en: "https://www.krsvr.no/en/events",
-      "x-default": "https://www.krsvr.no/en/events",
-    },
   },
   openGraph: {
     title: "VR-teambuilding & Firmaevent i Kristiansand | KRS VR Arena",
@@ -115,11 +98,6 @@ export default async function VrTeambuildingPage() {
           "highPrice": 375,
           "priceCurrency": "NOK",
           "offerCount": 2
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": 4.9,
-          "reviewCount": 142
         },
         "subjectOf": [
           {
@@ -221,11 +199,8 @@ export default async function VrTeambuildingPage() {
 
         {/* INTRO TEKST OG CTA UNDER BILDET */}
         <div className="text-center max-w-3xl mx-auto mb-10 md:mb-12">
-          <p className="text-zinc-200 text-base sm:text-lg md:text-xl leading-relaxed font-light mb-3">
-            Gi kollegene en felles opplevelse med latter, kommunikasjon og samarbeid som <strong className="font-semibold text-white">begeistrer</strong> på tvers av alder og teknisk erfaring.
-          </p>
-          <p className="text-zinc-400 text-sm sm:text-base leading-relaxed font-light mb-6">
-            Ingen forkunnskaper eller gaming-erfaring kreves &mdash; våre dedikerte spillverter veileder gruppen trygt gjennom hele opplegget, og erfaringen vår er at kolleger i alle aldre engasjerer seg like sterkt fra første minutt.
+          <p className="text-zinc-300 text-base sm:text-lg leading-relaxed font-light mb-6">
+            Samle avdelingen til samarbeid, kommunikasjon og felles konkurranse på Lund i Kristiansand. Spillvertene våre leder hele opplegget fra start til slutt, og det kreves ingen tidligere VR- eller spillerfaring.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -265,7 +240,7 @@ export default async function VrTeambuildingPage() {
             </div>
             <h3 className="text-lg font-medium text-white mb-2">Kickoff</h3>
             <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-              Start et nytt prosjekt eller kvartal med energi, felles latter og en opplevelse alle snakker om.
+              Start et nytt prosjekt eller kvartal med en felles lagaktivitet som raskt setter praten i gang.
             </p>
           </div>
 
@@ -306,13 +281,13 @@ export default async function VrTeambuildingPage() {
               <div className="flex items-start gap-3.5 py-4 first:pt-0">
                 <Shield className="w-5 h-5 text-[#9C39FF] flex-shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-white font-medium">Vi velger opplevelsene for dere:</strong> Våre erfarne spillverter skreddersyr og plukker spill som balanserer samarbeid og bevegelse, slik at arrangementet får en naturlig dynamikk og alle opplever mestring, spenning og engasjement &mdash; uansett erfaringsnivå.
+                  <strong className="text-white font-medium">Vi velger opplevelsene for dere:</strong> Spillvertene våre velger og tilpasser spillene fortløpende, slik at både nybegynnere og erfarne får oppgaver de mestrer.
                 </div>
               </div>
               <div className="flex items-start gap-3.5 py-4">
                 <Coffee className="w-5 h-5 text-[#9C39FF] flex-shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-white font-medium">Sosialt samspill &ndash; også mellom rundene:</strong> For større grupper roterer lagene, og pausene er like sosiale som spilletiden. Kollegene følger med på hverandres kamper på storskjerm, sjekker egen statistikk på poengtavlen, tar en forfriskning og legger taktikk sammen før neste runde. Det er her latteren og praten virkelig sitter løst.
+                  <strong className="text-white font-medium">Sosialt samspill &ndash; også mellom rundene:</strong> For større grupper roterer lagene i korte økter. I pausene følger kollegene kampene på storskjerm, sjekker poengtavlen og legger taktikk før neste runde.
                 </div>
               </div>
               <div className="flex items-start gap-3.5 py-4">
@@ -377,7 +352,7 @@ export default async function VrTeambuildingPage() {
                 </div>
                 <h3 className="text-lg font-medium text-white mb-2">10 aktive samtidig i 10-min runder</h3>
                 <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-                  Korte, intense økter på ca. 10 minutter med rask rullering mellom 3–4 lag. Ingen blir stående og kjede seg.
+                  Korte økter på ca. 10 minutter med jevn rullering mellom 3–4 lag.
                 </p>
               </div>
 
@@ -475,24 +450,16 @@ export default async function VrTeambuildingPage() {
         <div className="bg-zinc-900/20 border border-white/5 rounded-3xl p-8 md:p-12 mb-20">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-2xl md:text-3xl font-light text-white text-center mb-8">
-              Smidig for bedriften fra start til slutt
+              Praktisk for bedriften
             </h2>
             <div className="grid sm:grid-cols-2 gap-6 text-sm text-zinc-300">
               <div className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-[#19EB5B] flex-shrink-0 mt-0.5" />
-                <span><strong>EHF-faktura og firmakort:</strong> Vi sender EHF-faktura direkte til bedriften med deres referanser, eller dere betaler med firmakort ved oppmøte.</span>
+                <span><strong>EHF-faktura eller firmakort:</strong> Samlet faktura med PO-/ressursnummer, eller betaling med kort ved oppmøte.</span>
               </div>
               <div className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-[#19EB5B] flex-shrink-0 mt-0.5" />
-                <span><strong>Dedikerte spillverter:</strong> Erfarne instruktører leder arrangementet fra A til Å, sikrer trygghet og god flyt.</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#19EB5B] flex-shrink-0 mt-0.5" />
-                <span><strong>Partylounge og servering:</strong> Gratis kaffe og vann. Mulighet for forhåndsbestilt bar og lokal pizzalevering (ikke anledning til medbrakt mat/drikke).</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#19EB5B] flex-shrink-0 mt-0.5" />
-                <span><strong>Fleksibelt deltakerantall:</strong> Dere kan justere navneliste og endelig antall frem mot arrangementet.</span>
+                <span><strong>Fleksibelt deltakerantall:</strong> Juster navneliste og endelig antall frem mot arrangementet.</span>
               </div>
             </div>
           </div>

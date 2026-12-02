@@ -4,22 +4,6 @@ import LandingPage from '@/components/LandingPage';
 export const metadata: Metadata = {
   title: { absolute: 'KRS VR Arena | Wireless Free-Roam VR & Escape Rooms in Kristiansand' },
   description: 'Experience wireless free-roam VR Escape Rooms, Action Strategy (Tactical Arena), and family-friendly VR adventures in our 300 sqm arena in Kristiansand, Norway. 5 minutes from the ferry port. 0 NOK upfront online.',
-  keywords: [
-    'VR Kristiansand',
-    'Things to do in Kristiansand',
-    'Indoor activities Kristiansand',
-    'Rainy day activities Kristiansand',
-    'Family activities Kristiansand',
-    'VR Escape Room Kristiansand',
-    'Escape Room Kristiansand',
-    'Mixed Reality Kristiansand',
-    'Tactical Arena Kristiansand',
-    'Zombie Shooter Kristiansand',
-    'Team building Kristiansand',
-    'Bachelor party Kristiansand',
-    'Bachelorette party Kristiansand',
-    'Southern Norway family attractions'
-  ],
   alternates: {
     canonical: 'https://www.krsvr.no/en',
     languages: {

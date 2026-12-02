@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Handshake, Crosshair, Skull, Mountain, Ghost, Gamepad2, Users } from "lucide-react";
 import { slugify } from "@/lib/utils";
 import { localizeExperience } from "@/lib/i18n";
+import { isVippsTestExperience } from "@/lib/experiences";
 
 export default function HomeCarousel({ locale = "no" }: { locale?: "no" | "en" }) {
   const isEn = locale === "en";
@@ -20,10 +21,7 @@ export default function HomeCarousel({ locale = "no" }: { locale?: "no" | "en" }
           let expList = await response.json();
           
           // Filter out "Vipps test" category/experiences
-          expList = expList.filter((exp: any) => 
-            exp.type !== "Vipps test" && 
-            exp.name !== "Vipps test"
-          );
+          expList = expList.filter((exp: any) => !isVippsTestExperience(exp));
           
           expList.sort((a: any, b: any) => {
             const orderA = typeof a.order === 'number' ? a.order : 999;

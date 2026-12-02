@@ -47,7 +47,7 @@ export default function ExperiencesManager() {
 
   const fetchExperiences = async () => {
     try {
-      const res = await fetch("/api/experiences");
+      const res = await fetch("/api/experiences?include_test=true");
       if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       setExperiences(data);

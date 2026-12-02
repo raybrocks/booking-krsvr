@@ -41,6 +41,11 @@ import { Button } from "@/components/ui/button";
 import { slugify } from "@/lib/utils";
 import { getLanguageInfo } from "@/lib/languages";
 import { localizeExperience } from "@/lib/i18n";
+import {
+  isVippsTestExperience,
+  matchesPrimaryFilter,
+  resolvePrimaryFilterFromSlug,
+} from "@/lib/experiences";
 
 const getTypeSlug = (exp: any) => exp.experienceType?.slug || slugify(exp.type || "");
 
@@ -265,18 +270,15 @@ export function ExperiencesView({
   const isEn = locale === "en";
   const [experiences, setExperiences] = useState<any[]>(
     initialExperiences
-      .filter((e: any) => e.isActive && e.type !== "Vipps test")
+      .filter((e: any) => e.isActive && !isVippsTestExperience(e))
       .map((e: any) => ({ ...localizeExperience(e, locale), rawName: e.name }))
   );
   const [selectedId, setSelectedId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(experiences.length === 0);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [activePrimaryFilter, setActivePrimaryFilter] = useState<string>(() => {
-    if (initialTypeSlug === "familie" || initialTypeSlug === "family" || initialTypeSlug === "familiepakke" || initialTypeSlug === "archer") return "Familie";
-    if (initialTypeSlug === "action-strategi" || initialTypeSlug === "action-strategy" || initialTypeSlug === "action" || initialTypeSlug === "rask-action" || initialTypeSlug === "fast-action" || initialTypeSlug === "mixed-reality" || initialTypeSlug === "zombie") return "Action Strategi";
-    if (initialTypeSlug === "escape-room" || initialTypeSlug === "escape-rooms") return "Escape Room";
-    return "Alle";
-  });
+  const [activePrimaryFilter, setActivePrimaryFilter] = useState<string>(() =>
+    resolvePrimaryFilterFromSlug(initialTypeSlug)
+  );
   const [isExpanded, setIsExpanded] = useState(false);
   // Prevents selectedId useEffect from overriding a URL already set by a filter button click,
   // and also skips the initial URL push when arriving via a category filter URL without a specific experience slug.
@@ -309,7 +311,7 @@ export function ExperiencesView({
     
     const fetchExperiences = async () => {
       try {
-        const response = await fetch('/api/experiences?timestamp=' + new Date().getTime());
+        const response = await fetch('/api/experiences?active_only=true&timestamp=' + new Date().getTime());
         if (response.ok) {
           let exps = await response.json();
           
@@ -320,7 +322,7 @@ export function ExperiencesView({
           });
 
           exps = exps
-            .filter((e: any) => e.isActive && e.type !== "Vipps test")
+            .filter((e: any) => e.isActive && !isVippsTestExperience(e))
             .map((e: any) => ({ ...localizeExperience(e, locale), rawName: e.name }));
           setExperiences(exps);
         }
@@ -401,18 +403,6 @@ export function ExperiencesView({
     }
     
   }, [selectedId, experiences, isEn]);
-
-  const matchesPrimaryFilter = (exp: any, filter: string) => {
-    if (filter === "Alle") return true;
-    if (Array.isArray(exp.filterCategories) && exp.filterCategories.length > 0) {
-      return exp.filterCategories.includes(filter);
-    }
-    const tSlug = getTypeSlug(exp);
-    if (filter === "Familie") return tSlug === "familie" || exp.familyFriendly;
-    if (filter === "Action Strategi" || filter === "Action" || filter === "Rask Action") return tSlug === "action-strategi" || tSlug === "action" || tSlug === "rask-action";
-    if (filter === "Escape Room") return tSlug === "escape-room" || tSlug.includes("escape");
-    return true;
-  };
 
   const filteredExperiences = experiences.filter(exp => matchesPrimaryFilter(exp, activePrimaryFilter));
 

@@ -23,16 +23,6 @@ export const metadata: Metadata = {
   title: "Corporate Team Building, Bachelor Parties, Birthdays & VR On-Site | Kristiansand",
   description:
     "Social VR events in Kristiansand for 2–64 participants: Corporate team building (375 NOK + VAT/pers), bachelor & bachelorette parties, kids & adult birthday parties, and mobile VR On-Site across Southern Norway.",
-  keywords: [
-    "Team building Kristiansand",
-    "Corporate event Kristiansand",
-    "Company party Kristiansand",
-    "Bachelor party Kristiansand",
-    "Bachelorette party Kristiansand",
-    "Birthday party Kristiansand",
-    "Kids birthday Kristiansand",
-    "VR On-site Kristiansand",
-  ],
   alternates: {
     canonical: "https://www.krsvr.no/en/events",
     languages: {

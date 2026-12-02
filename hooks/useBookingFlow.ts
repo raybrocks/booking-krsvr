@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { format, isSameDay } from "date-fns";
 import { toast } from "sonner";
 import { localizeExperience } from "@/lib/i18n";
+import { isVippsTestExperience } from "@/lib/experiences";
 import {
   SeasonalPeriod,
   SeasonalSchedules,
@@ -116,8 +117,21 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
     async function loadData() {
       try {
         const timestamp = new Date().getTime();
+        const params =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search)
+            : null;
+        const preselectedId =
+          params?.get("opplevelse") || params?.get("experience") || null;
+        let allowVippsTest =
+          params?.get("vipps_test") === "1" ||
+          preselectedId === "test-vipps-game";
+        const expApiUrl = allowVippsTest
+          ? `/api/experiences?active_only=true&include_test=true&t=${timestamp}`
+          : `/api/experiences?active_only=true&t=${timestamp}`;
+
         const [expRes, settingsRes, datesRes] = await Promise.all([
-          fetch(`/api/experiences?active_only=true&t=${timestamp}`),
+          fetch(expApiUrl),
           fetch(`/api/settings?t=${timestamp}`),
           fetch(`/api/booking/dates?t=${timestamp}`)
         ]);
@@ -127,29 +141,19 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
            const allLocalizedExps: Experience[] = expData.map((e: any) => localizeExperience(e, locale));
 
            // Preselect experience if ?opplevelse= or ?experience= is in URL
-           let allowVippsTest = false;
-           if (typeof window !== "undefined") {
-             const params = new URLSearchParams(window.location.search);
-             const preselectedId = params.get("opplevelse") || params.get("experience");
-             allowVippsTest = params.get("vipps_test") === "1";
-             if (preselectedId) {
-               const found = allLocalizedExps.find((e) => e.id === preselectedId);
-               if (found) {
-                 setSelectedExperience(found);
-                 if (found.type?.toLowerCase() === "vipps test") {
-                   allowVippsTest = true;
-                 }
+           if (preselectedId) {
+             const found = allLocalizedExps.find((e) => e.id === preselectedId);
+             if (found) {
+               setSelectedExperience(found);
+               if (isVippsTestExperience(found)) {
+                 allowVippsTest = true;
                }
              }
            }
 
            const visibleExps = allowVippsTest
              ? allLocalizedExps
-             : allLocalizedExps.filter(
-                 (e) =>
-                   e.type?.toLowerCase() !== "vipps test" &&
-                   e.name?.toLowerCase() !== "vipps test"
-               );
+             : allLocalizedExps.filter((e) => !isVippsTestExperience(e));
            setExperiences(visibleExps);
         }
         
