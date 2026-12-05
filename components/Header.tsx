@@ -9,11 +9,11 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { detectLocaleFromPath, getTranslatedPath, type Locale } from "@/lib/i18n";
 
 const ARRANGEMENT_LINKS_NO = [
-  { href: "/arrangementer", label: "Oversikt over arrangementer" },
+  { href: "/arrangementer", label: "Alle arrangementer" },
   { href: "/arrangementer/vr-bursdag", label: "VR Bursdag" },
   { href: "/arrangementer/vr-utdrikningslag", label: "VR Utdrikningslag" },
-  { href: "/arrangementer/vr-teambuilding", label: "VR Teambuilding & Firma" },
-  { href: "/arrangementer/vr-on-site", label: "VR On-site (Vi kommer til deg)" },
+  { href: "/arrangementer/vr-teambuilding", label: "Teambuilding & Firma" },
+  { href: "/arrangementer/vr-on-site", label: "VR On-site" },
 ];
 
 const ARRANGEMENT_LINKS_EN = [
@@ -37,9 +37,13 @@ export default function Header() {
   const isIntl = locale !== "no";
 
   const [isOpen, setIsOpen] = useState(false);
-  const [mobileArrangementerOpen, setMobileArrangementerOpen] = useState(true);
+  const [mobileArrangementerOpen, setMobileArrangementerOpen] = useState(false);
   const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false);
   const [closeTimeout, setCloseTimeout] = useState<NodeJS.Timeout | null>(null);
+  const isOnArrangementerRoute =
+    pathname === "/arrangementer" ||
+    pathname.startsWith("/arrangementer/") ||
+    pathname.startsWith("/en/events");
 
   const handleMouseEnter = () => {
     if (closeTimeout) {
@@ -129,18 +133,26 @@ export default function Header() {
 
           {/* Mobile Menu Trigger */}
           <div className="flex md:hidden items-center gap-1.5">
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <Sheet
+              open={isOpen}
+              onOpenChange={(open) => {
+                setIsOpen(open);
+                if (open) {
+                  setMobileArrangementerOpen(isOnArrangementerRoute);
+                }
+              }}
+            >
               <SheetTrigger render={<button className="text-zinc-200 hover:text-white p-2" aria-label="Menu" />}>
                 <Menu size={28} />
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="bg-[#0a0a0c]/95 border-zinc-800/50 backdrop-blur-xl text-zinc-100 flex flex-col pt-14 overflow-y-auto"
+                className="bg-[#0a0a0c]/95 border-zinc-800/60 backdrop-blur-xl text-zinc-100 flex flex-col px-6 pt-14 pb-8 overflow-y-auto"
               >
                 <SheetTitle className="sr-only">Navigation menu</SheetTitle>
 
                 {/* Mobile Language Switcher */}
-                <div className="flex justify-center mb-4">
+                <div className="flex justify-start pb-5 mb-4 border-b border-zinc-800/70">
                   <div className="inline-flex items-center gap-1 bg-zinc-900 border border-white/10 rounded-full p-1">
                     {LANGUAGES.map((lang) => {
                       const active = locale === lang.code;
@@ -164,7 +176,7 @@ export default function Header() {
                   </div>
                 </div>
 
-                <nav className="flex flex-col items-center gap-6 flex-1 w-full mt-2 pb-12">
+                <nav className="flex flex-col flex-1 w-full gap-1">
                   {navLinks.map((link) => {
                     const isBooking = link.href === "/booking" || link.href === "/en/booking";
                     const isArrangementer = link.hasDropdown;
@@ -172,16 +184,16 @@ export default function Header() {
                       link.href === "/" || link.href === "/en"
                         ? pathname === link.href
                         : isArrangementer
-                        ? pathname === link.href || pathname.startsWith("/arrangementer/") || pathname.startsWith("/en/events")
+                        ? isOnArrangementerRoute
                         : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
                     if (isBooking) {
                       return (
-                        <div key={link.href} className="w-full flex justify-center mt-2">
+                        <div key={link.href} className="mt-6 w-full">
                           <Link
                             href={link.href}
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center justify-center h-12 px-10 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-sm font-bold uppercase tracking-widest shadow-[0_0_15px_rgba(156,57,255,0.3)] transition-all hover:scale-105"
+                            className="flex items-center justify-center w-full h-12 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-sm font-semibold uppercase tracking-widest shadow-[0_0_15px_rgba(156,57,255,0.28)] transition-all"
                           >
                             {link.label}
                           </Link>
@@ -191,41 +203,55 @@ export default function Header() {
 
                     if (isArrangementer) {
                       return (
-                        <div key={link.href} className="w-full flex flex-col items-center">
+                        <div key={link.href} className="w-full flex flex-col">
                           <button
+                            type="button"
+                            aria-expanded={mobileArrangementerOpen}
                             onClick={() => setMobileArrangementerOpen(!mobileArrangementerOpen)}
-                            className={`flex items-center gap-2 text-2xl font-light tracking-wide transition-all ${
+                            className={`flex w-full items-center justify-between py-2.5 text-xl font-normal tracking-tight transition-colors cursor-pointer ${
                               isActive ? "text-white" : "text-zinc-300 hover:text-white"
                             }`}
                           >
                             <span>{link.label}</span>
                             <ChevronDown
-                              size={20}
+                              size={18}
                               className={`transition-transform duration-200 text-zinc-400 ${
                                 mobileArrangementerOpen ? "rotate-180" : ""
                               }`}
                             />
                           </button>
 
-                          {mobileArrangementerOpen && (
-                            <div className="flex flex-col items-center gap-3.5 mt-3 pt-2 pb-1 border-y border-white/5 w-full bg-white/[0.02] rounded-2xl">
-                              {arrangementSubLinks.map((sub) => {
-                                const isSubActive = pathname === sub.href;
-                                return (
-                                  <Link
-                                    key={sub.href}
-                                    href={sub.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className={`text-sm tracking-wide transition-colors ${
-                                      isSubActive ? "text-[#9C39FF] font-semibold" : "text-zinc-400 hover:text-white"
-                                    }`}
-                                  >
-                                    {sub.label}
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
+                          <AnimatePresence initial={false}>
+                            {mobileArrangementerOpen && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.18, ease: "easeOut" }}
+                                className="overflow-hidden"
+                              >
+                                <div className="ml-1 pl-4 border-l border-zinc-800 flex flex-col gap-0.5 pt-0.5 pb-2.5">
+                                  {arrangementSubLinks.map((sub) => {
+                                    const isSubActive = pathname === sub.href;
+                                    return (
+                                      <Link
+                                        key={sub.href}
+                                        href={sub.href}
+                                        onClick={() => setIsOpen(false)}
+                                        className={`py-2 text-[15px] transition-colors ${
+                                          isSubActive
+                                            ? "text-[#c084fc] font-medium"
+                                            : "text-zinc-400 hover:text-white"
+                                        }`}
+                                      >
+                                        {sub.label}
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       );
                     }
@@ -235,17 +261,13 @@ export default function Header() {
                         key={link.href}
                         href={link.href}
                         onClick={() => setIsOpen(false)}
-                        className={`text-2xl font-light tracking-wide transition-all ${
+                        className={`flex items-center justify-between py-2.5 text-xl font-normal tracking-tight transition-colors ${
                           isActive ? "text-white" : "text-zinc-300 hover:text-white"
                         }`}
                       >
-                        {isActive ? (
-                          <span className="relative flex flex-col items-center">
-                            {link.label}
-                            <span className="absolute -bottom-3 w-1 h-1 rounded-full bg-[#9C39FF]" />
-                          </span>
-                        ) : (
-                          link.label
+                        <span>{link.label}</span>
+                        {isActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#9C39FF]" />
                         )}
                       </Link>
                     );
