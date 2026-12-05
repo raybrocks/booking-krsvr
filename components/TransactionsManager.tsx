@@ -1533,6 +1533,108 @@ export default function TransactionsManager() {
 
                   <div className="space-y-1.5 pt-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-900">
+                        KONTERINGSOPPSUMMERING FOR FIKEN
+                      </h4>
+                      <span className="text-[11px] text-zinc-500">
+                        Bookinger (KTO 3050) vs. Gavekort (KTO 2900/2970)
+                      </span>
+                    </div>
+                    <table className="w-full text-xs border-collapse border border-zinc-300">
+                      <thead>
+                        <tr className="border-b border-zinc-300 bg-zinc-100 text-zinc-700">
+                          <th className="py-1.5 px-2 text-left">Kategori / Fiken-konto</th>
+                          <th className="py-1.5 px-2 text-right">Antall</th>
+                          <th className="py-1.5 px-2 text-right">MVA</th>
+                          <th className="py-1.5 px-2 text-right">Grunnlag</th>
+                          <th className="py-1.5 px-2 text-right">Utg. MVA</th>
+                          <th className="py-1.5 px-2 text-right">Sum inkl. MVA</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200 bg-white">
+                        {(() => {
+                          const bSum = day.bookingSummary || {
+                            count: day.receiptCount,
+                            vat0Basis: day.revenue0Vat,
+                            vat12Basis: day.revenue12VatBasis,
+                            vat25Basis: day.revenue25VatBasis,
+                            vatOtherBasis: day.revenueOtherVatBasis,
+                            outgoingVat: day.outgoingVat,
+                            netTurnover: day.netTurnover,
+                          };
+                          const gSum = day.giftCardSummary || {
+                            count: 0,
+                            vat0Basis: 0,
+                            netTurnover: 0,
+                          };
+                          const bTaxableBasis = Number(bSum.vat12Basis || 0) + Number(bSum.vat25Basis || 0) + Number(bSum.vatOtherBasis || 0);
+                          const hasZeroBookings = Math.abs(bSum.vat0Basis || 0) > 0.005;
+                          const hasTaxableBookings = Math.abs(bTaxableBasis) > 0.005 || Math.abs(bSum.outgoingVat || 0) > 0.005;
+                          return (
+                            <>
+                              {hasTaxableBookings && hasZeroBookings ? (
+                                <>
+                                  <tr>
+                                    <td className="py-1.5 px-2 font-medium">VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">-</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">12 %</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bTaxableBasis)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.outgoingVat)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bTaxableBasis + Number(bSum.outgoingVat || 0))} kr</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="py-1.5 px-2 font-medium">VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{bSum.count} stk</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">0 %</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.vat0Basis)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(0)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bSum.vat0Basis)} kr</td>
+                                  </tr>
+                                </>
+                              ) : (
+                                <tr>
+                                  <td className="py-1.5 px-2 font-medium">
+                                    VR-opplevelser / Bookinger (KTO 3050 · {!hasTaxableBookings && hasZeroBookings ? "0 %" : "12 %"} MVA)
+                                  </td>
+                                  <td className="py-1.5 px-2 text-right font-mono">{bSum.count} stk</td>
+                                  <td className="py-1.5 px-2 text-right font-mono">{!hasTaxableBookings && hasZeroBookings ? "0 %" : "12 %"}</td>
+                                  <td className="py-1.5 px-2 text-right font-mono">{formatNok(hasTaxableBookings ? bTaxableBasis : bSum.vat0Basis)} kr</td>
+                                  <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.outgoingVat)} kr</td>
+                                  <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bSum.netTurnover)} kr</td>
+                                </tr>
+                              )}
+                              <tr>
+                                <td className="py-1.5 px-2 font-medium">Salg av gavekort (KTO 2900/2970 Gavekortgjeld)</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{gSum.count} stk</td>
+                                <td className="py-1.5 px-2 text-right font-mono">0 %</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(gSum.vat0Basis)} kr</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(0)} kr</td>
+                                <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(gSum.netTurnover)} kr</td>
+                              </tr>
+                            </>
+                          );
+                        })()}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t border-zinc-900 bg-zinc-50 font-bold">
+                          <td className="py-1.5 px-2">Sum kontering {code}</td>
+                          <td className="py-1.5 px-2 text-right font-mono">{day.receiptCount} stk</td>
+                          <td className="py-1.5 px-2 text-right font-mono">-</td>
+                          <td className="py-1.5 px-2 text-right font-mono">
+                            {formatNok(Number(day.revenue0Vat || 0) + Number(day.revenue12VatBasis || 0) + Number(day.revenue25VatBasis || 0) + Number(day.revenueOtherVatBasis || 0))} kr
+                          </td>
+                          <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.outgoingVat)} kr</td>
+                          <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.netTurnover)} kr</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                    <div className="text-[11px] text-zinc-600">
+                      Bookinger føres mot KTO 3050 Salgsinntekt tjenester. Solgte gavekort (0 % MVA) føres mot KTO 2900/2970 Gavekortgjeld og inntektsføres ved innløsning i egen månedlig gavekortrapport.
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-900">GEBYRER (VIPPS)</h4>
                       <span className="text-[11px] text-zinc-500">
                         Støttelinje for bokføring &middot; {day.settlementNumber <= 102 ? "Vipps Handlekurv 1,75 %" : "2,99 % + 1 kr per salg"}
@@ -1589,6 +1691,8 @@ export default function TransactionsManager() {
                       <th className="py-2 px-2 text-right">Omsetning 0 %</th>
                       <th className="py-2 px-2 text-right">MVA-pliktig gr.l.</th>
                       <th className="py-2 px-2 text-right">Utgående MVA</th>
+                      <th className="py-2 px-2 text-right">Booking (3050)</th>
+                      <th className="py-2 px-2 text-right">Gavekort (2900)</th>
                       <th className="py-2 px-2 text-right">Dagens sum</th>
                       <th className="py-2 px-2 text-right">Gebyr (7770)</th>
                       <th className="py-2 px-2 text-right">Akkumulert sum</th>
@@ -1605,6 +1709,8 @@ export default function TransactionsManager() {
                         <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.revenue0Vat)} kr</td>
                         <td className="py-1.5 px-2 text-right font-mono">{formatNok(Number(day.revenue12VatBasis || 0) + Number(day.revenue25VatBasis || 0) + Number(day.revenueOtherVatBasis || 0))} kr</td>
                         <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.outgoingVat)} kr</td>
+                        <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.bookingSummary?.netTurnover ?? day.netTurnover)} kr</td>
+                        <td className="py-1.5 px-2 text-right font-mono">{formatNok(day.giftCardSummary?.netTurnover ?? 0)} kr</td>
                         <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(day.netTurnover)} kr</td>
                         <td className="py-1.5 px-2 text-right font-mono text-zinc-600">{formatNok(day.vippsFee || 0)} kr</td>
                         <td className="py-1.5 px-2 text-right font-mono font-bold">{formatNok(day.accumulatedTurnover)} kr</td>
@@ -1620,6 +1726,8 @@ export default function TransactionsManager() {
                         {formatNok(Number(dailyReport.summary?.totalRevenue12VatBasis || 0) + Number(dailyReport.summary?.totalRevenue25VatBasis || 0) + Number(dailyReport.summary?.totalRevenueOtherVatBasis || 0))} kr
                       </td>
                       <td className="py-2 px-2 text-right font-mono">{formatNok(dailyReport.summary?.totalOutgoingVat)} kr</td>
+                      <td className="py-2 px-2 text-right font-mono">{formatNok(dailyReport.summary?.totalBookingNetTurnover ?? dailyReport.summary?.totalNetTurnover)} kr</td>
+                      <td className="py-2 px-2 text-right font-mono">{formatNok(dailyReport.summary?.totalGiftCardNetTurnover ?? 0)} kr</td>
                       <td className="py-2 px-2 text-right font-mono">{formatNok(dailyReport.summary?.totalNetTurnover)} kr</td>
                       <td className="py-2 px-2 text-right font-mono text-zinc-700">{formatNok(dailyReport.summary?.totalVippsFee || 0)} kr</td>
                       <td className="py-2 px-2 text-right font-mono">{formatNok(dailyReport.summary?.totalNetTurnover)} kr</td>

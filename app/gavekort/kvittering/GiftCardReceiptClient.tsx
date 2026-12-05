@@ -3,7 +3,17 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, Printer, ArrowRight, AlertCircle, Loader2, Gift, Mail } from 'lucide-react';
+import {
+  CheckCircle2,
+  Printer,
+  ArrowRight,
+  AlertCircle,
+  Download,
+  Mail,
+  Calendar,
+} from 'lucide-react';
+import GiftCardVisual from '@/components/GiftCardVisual';
+import { formatOsloDate, formatOsloDateTime } from '@/lib/giftcard-schedule';
 
 export default function GiftCardReceiptClient() {
   const searchParams = useSearchParams();
@@ -53,9 +63,11 @@ export default function GiftCardReceiptClient() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
-        <div className="w-14 h-14 rounded-full border-2 border-[#9C39FF]/30 border-t-[#9C39FF] animate-spin mb-6" />
-        <h1 className="text-xl font-bold text-white mb-2">Verifiserer betaling med Vipps</h1>
+      <div className="min-h-screen bg-[#070709] text-white flex flex-col items-center justify-center p-4">
+        <div className="w-12 h-12 rounded-full border-2 border-[#C9A45C]/30 border-t-[#E5C77B] animate-spin mb-6" />
+        <h1 className="text-xl font-semibold text-[#FAF6EE] mb-2">
+          Verifiserer betaling med Vipps
+        </h1>
         <p className="text-sm text-zinc-400 text-center max-w-sm">
           Et øyeblikk mens vi bekrefter kjøpet og klargjør gavekortet ditt...
         </p>
@@ -65,15 +77,17 @@ export default function GiftCardReceiptClient() {
 
   if (error || !giftCard) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-zinc-950 border border-red-500/30 rounded-2xl p-8 text-center">
+      <div className="min-h-screen bg-[#070709] text-white flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-[#101014] border border-red-500/30 rounded-2xl p-8 text-center">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-white mb-2">Kunne ikke bekrefte betaling</h1>
+          <h1 className="text-xl font-semibold text-white mb-2">
+            Kunne ikke bekrefte betaling
+          </h1>
           <p className="text-sm text-zinc-400 mb-6">{error || 'Ukjent feil oppstod.'}</p>
           <div className="space-y-3">
             <Link
               href="/gavekort"
-              className="block w-full py-3 px-4 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white font-semibold text-sm transition-all"
+              className="block w-full py-3 px-4 rounded-full bg-[#D4AF37] hover:bg-[#E0BE52] text-[#09090B] font-semibold text-sm transition-all"
             >
               Prøv på nytt
             </Link>
@@ -89,103 +103,107 @@ export default function GiftCardReceiptClient() {
     );
   }
 
-  const expiryFormatted = new Date(giftCard.expiresAt).toLocaleDateString('no-NO', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const expiryFormatted = formatOsloDate(giftCard.expiresAt, 'no');
+  const isRecipientDelivery =
+    giftCard.deliveryMode === 'recipient_email' && Boolean(giftCard.recipientEmail);
+  const scheduledMs = giftCard.scheduledSendAt
+    ? new Date(giftCard.scheduledSendAt).getTime()
+    : 0;
+  const isScheduledFuture = isRecipientDelivery && scheduledMs > Date.now() + 60 * 1000;
+  const scheduledFormatted = giftCard.scheduledSendAt
+    ? formatOsloDateTime(giftCard.scheduledSendAt, 'no')
+    : null;
 
   return (
-    <div className="min-h-screen bg-black text-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
-      <div className="w-full max-w-2xl bg-zinc-950/80 border border-zinc-800/80 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-md">
+    <div className="min-h-screen bg-[#070709] text-zinc-100 py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+      <div className="w-full max-w-2xl bg-[#101014] border border-zinc-800/90 rounded-3xl p-6 sm:p-10 shadow-2xl">
         {/* Success Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
-            <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+          <div className="w-14 h-14 bg-[#C9A45C]/10 border border-[#C9A45C]/40 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-7 h-7 text-[#E5C77B]" />
           </div>
-          <span className="text-xs uppercase tracking-widest text-emerald-400 font-bold block mb-1">
-            Betaling godkjent
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold block mb-1.5">
+            Betaling bekreftet
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Takk for ditt kjøp, {giftCard.buyerName}!
+          <h1
+            className="text-2xl sm:text-4xl font-semibold text-[#FAF6EE]"
+            style={{ fontFamily: 'var(--font-gift-serif), Georgia, serif' }}
+          >
+            Takk for ditt kjøp, {giftCard.buyerName}
           </h1>
           <p className="text-sm text-zinc-400 mt-2">
-            Gavekortet er nå aktivert og gyldig for booking i 12 måneder.
+            Gavekortet er aktivert og gyldig til <strong className="text-zinc-200">{expiryFormatted}</strong>.
           </p>
         </div>
 
-        {/* Gift Card Card */}
-        <div className="bg-gradient-to-br from-zinc-900 via-zinc-950 to-black border border-zinc-800 rounded-2xl p-6 sm:p-8 mb-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#9C39FF]/20 blur-3xl rounded-full pointer-events-none" />
-
-          <div className="flex items-center justify-between pb-4 border-b border-zinc-800/80">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-[#c084fc] block">Gavekort</span>
-              <span className="text-lg font-black text-white">KRS VR ARENA</span>
-            </div>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#9C39FF]/20 text-[#c084fc] border border-[#9C39FF]/30">
-              {giftCard.targetPersons} personer ({giftCard.initialAmount} kr)
-            </span>
-          </div>
-
-          {(giftCard.recipientName || giftCard.senderName) && (
-            <div className="py-4 space-y-1 text-sm border-b border-zinc-800/80">
-              {giftCard.recipientName && (
-                <div>
-                  <span className="text-zinc-500 font-medium">Til: </span>
-                  <span className="text-white font-semibold">{giftCard.recipientName}</span>
-                </div>
-              )}
-              {giftCard.senderName && (
-                <div>
-                  <span className="text-zinc-500 font-medium">Fra: </span>
-                  <span className="text-white font-semibold">{giftCard.senderName}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {giftCard.greetingMessage && (
-            <div className="my-4 p-3 bg-zinc-900/60 border-l-2 border-[#9C39FF] rounded-r-lg italic text-xs text-zinc-300">
-              &ldquo;{giftCard.greetingMessage}&rdquo;
-            </div>
-          )}
-
-          <div className="my-6 text-center py-5 bg-zinc-950 border border-dashed border-zinc-700 rounded-xl">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-500 block mb-1">
-              Gavekortkode for booking
-            </span>
-            <div className="text-2xl sm:text-3xl font-mono font-black text-[#c084fc] tracking-widest">
-              {giftCard.code}
-            </div>
-            <span className="text-xs text-zinc-500 block mt-1">
-              Gyldig til {expiryFormatted}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-zinc-400 justify-center">
-            <Mail size={14} className="text-[#a855f7]" />
-            <span>En bekreftelse og kopi er sendt til <strong>{giftCard.buyerEmail}</strong></span>
-          </div>
+        {/* Classic Black & Gold Card */}
+        <div className="mb-6">
+          <GiftCardVisual
+            targetPersons={giftCard.targetPersons}
+            amount={giftCard.initialAmount}
+            code={giftCard.code}
+            recipientName={giftCard.recipientName}
+            senderName={giftCard.senderName}
+            greetingMessage={giftCard.greetingMessage}
+            expiresAtLabel={expiryFormatted}
+          />
         </div>
 
-        {/* Primary Action Buttons */}
+        {/* Delivery Status Box */}
+        <div className="mb-7 rounded-2xl bg-[#15151A] border border-zinc-800 px-4 py-3.5 text-xs text-zinc-300 space-y-1.5">
+          {isRecipientDelivery ? (
+            <>
+              <div className="flex items-center gap-2 text-[#E5C77B] font-medium">
+                <Calendar size={14} className="shrink-0" />
+                <span>
+                  {isScheduledFuture && scheduledFormatted
+                    ? `Planlagt utsendelse til ${giftCard.recipientEmail} · ${scheduledFormatted}`
+                    : `Sendt direkte på e-post til ${giftCard.recipientEmail}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-zinc-400">
+                <Mail size={14} className="shrink-0" />
+                <span>
+                  Kjøpskvittering og kopi er sendt til <strong className="text-zinc-200">{giftCard.buyerEmail}</strong>.
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-center gap-2 text-zinc-300">
+              <Mail size={14} className="text-[#C9A45C] shrink-0" />
+              <span>
+                Gavekort og kvittering er sendt til <strong className="text-white">{giftCard.buyerEmail}</strong>.
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Action Buttons */}
         <div className="space-y-3">
+          <a
+            href={`/api/gift-cards/image/${giftCard.code}?download=1`}
+            download={`KRS-VR-Arena-Gavekort-${giftCard.code}-10x15cm-300dpi.png`}
+            className="w-full py-3.5 px-6 rounded-full bg-[#D4AF37] hover:bg-[#E0BE52] text-[#09090B] font-semibold text-sm transition-all flex items-center justify-center gap-2"
+          >
+            <Download size={17} />
+            Last ned fotokort (10 × 15 cm PNG, 300 DPI)
+          </a>
+
           <Link
             href={`/gavekort/print/${giftCard.code}`}
             target="_blank"
-            className="w-full py-3.5 px-6 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white font-bold text-sm uppercase tracking-wide transition-all shadow-[0_0_20px_rgba(156,57,255,0.4)] hover:scale-[1.01] flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-6 rounded-full bg-[#16161B] hover:bg-zinc-800 text-[#FAF6EE] font-medium text-sm transition-all flex items-center justify-center gap-2 border border-zinc-800"
           >
-            <Printer size={18} />
-            Åpne utskriftsvennlig gavekort (PDF)
+            <Printer size={16} />
+            Åpne utskriftsvisning (A4)
           </Link>
 
           <Link
             href="/booking"
-            className="w-full py-3.5 px-6 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-zinc-800"
+            className="w-full py-3 px-6 rounded-full text-zinc-400 hover:text-[#E5C77B] font-medium text-sm transition-all flex items-center justify-center gap-2"
           >
             <span>Gå til booking på nett</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </Link>
         </div>
       </div>

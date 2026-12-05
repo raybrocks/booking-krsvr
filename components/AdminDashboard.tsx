@@ -858,91 +858,17 @@ export default function AdminDashboard() {
     );
   }
 
-  const renderTodaySummary = (todayBookings: any[]) => {
-    const active = todayBookings.filter((b) => {
-      const p = getBookingPaymentBreakdown(b);
-      return !p.isCancelled && !p.isSystem;
-    });
-
-    if (active.length === 0) return null;
-
-    let totalValue = 0;
-    let totalPlayers = 0;
-    let totalVipps = 0;
-    let totalGiftCard = 0;
-    let totalGoodwillGiftCard = 0;
-    let totalTerminal = 0;
-    let totalRemaining = 0;
-    let vippsCount = 0;
-    let giftCardCount = 0;
-    let goodwillCount = 0;
-    let terminalCount = 0;
-
-    active.forEach((b) => {
-      const p = getBookingPaymentBreakdown(b);
-      totalValue += p.netRevenue;
-      totalPlayers += Number(b.players || 0);
-      totalVipps += p.vippsPaid;
-      totalGiftCard += p.paidGiftCardUsed;
-      totalGoodwillGiftCard += p.goodwillGiftCardUsed;
-      totalTerminal += p.terminalPaid;
-      totalRemaining += p.remaining;
-      if (p.vippsPaid > 0) vippsCount += 1;
-      if (p.paidGiftCardUsed > 0) giftCardCount += 1;
-      if (p.goodwillGiftCardUsed > 0) goodwillCount += 1;
-      if (p.terminalPaid > 0) terminalCount += 1;
-    });
-
-    const fmt = (n: number) => `${Math.round(n).toLocaleString("nb-NO")} kr`;
-
-    return (
-      <div className="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <div className="apple-surface rounded-2xl p-3.5 sm:p-4">
-          <div className="text-[11px] font-medium text-zinc-400">Dagens omsetning</div>
-          <div className="apple-display text-lg sm:text-2xl font-semibold text-white mt-1 tabular-nums">
-            {fmt(totalValue)}
-          </div>
-          <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-            {active.length} {active.length === 1 ? "booking" : "bookinger"} · {totalPlayers} spillere
-            {totalGoodwillGiftCard > 0 && ` · ekskl. ${fmt(totalGoodwillGiftCard)} goodwill`}
-          </div>
-        </div>
-
-        <div className="apple-surface rounded-2xl p-3.5 sm:p-4">
-          <div className="text-[11px] font-medium text-zinc-400">Forhåndsbetalt (Webshop)</div>
-          <div className="apple-display text-lg sm:text-2xl font-semibold text-white mt-1 tabular-nums">
-            {fmt(totalVipps)}
-          </div>
-          <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-            {vippsCount} {vippsCount === 1 ? "booking" : "bookinger"}
-          </div>
-        </div>
-
-        <div className="apple-surface rounded-2xl p-3.5 sm:p-4">
-          <div className="text-[11px] font-medium text-zinc-400">Gavekort innløst (solgt)</div>
-          <div className="apple-display text-lg sm:text-2xl font-semibold text-white mt-1 tabular-nums">
-            {fmt(totalGiftCard)}
-          </div>
-          <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-            {giftCardCount} {giftCardCount === 1 ? "booking" : "bookinger"}
-            {totalGoodwillGiftCard > 0 && ` · +${fmt(totalGoodwillGiftCard)} goodwill (${goodwillCount})`}
-          </div>
-        </div>
-
-        <div className="apple-surface rounded-2xl p-3.5 sm:p-4">
-          <div className="text-[11px] font-medium text-zinc-400">Kortterminal (arena)</div>
-          <div className="apple-display text-lg sm:text-2xl font-semibold text-white mt-1 tabular-nums">
-            {fmt(totalTerminal)}
-          </div>
-          <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-            {terminalCount} {terminalCount === 1 ? "betaling" : "betalinger"}
-            {totalRemaining > 0 && (
-              <span className="text-amber-300 font-medium"> · {fmt(totalRemaining)} gjenstår</span>
-            )}
-          </div>
-        </div>
-      </div>
-    );
+  const summarizeEstimatedRevenue = (items: ScheduleListEntry[]) => {
+    let activeBookingCount = 0;
+    let estimatedRevenue = 0;
+    for (const item of items) {
+      if (item.kind !== "booking") continue;
+      const p = getBookingPaymentBreakdown(item.booking);
+      if (p.isSystem || p.isCancelled || p.isRefunded) continue;
+      activeBookingCount += 1;
+      estimatedRevenue += p.netRevenue;
+    }
+    return { activeBookingCount, estimatedRevenue };
   };
 
   const renderBookingCard = (booking: any) => {
@@ -1243,9 +1169,7 @@ export default function AdminDashboard() {
       isSingleDaySection && entries.length > 0
         ? getIsoWeekInfo(entries[0].date, referenceYear)
         : null;
-    const realBookings = entries
-      .filter((e): e is Extract<ScheduleListEntry, { kind: "booking" }> => e.kind === "booking")
-      .map((e) => e.booking);
+    const singleDaySummary = isSingleDaySection ? summarizeEstimatedRevenue(entries) : null;
 
     const weekGroups: Array<{ key: string; label: string; items: ScheduleListEntry[] }> = [];
     if (!isSingleDaySection) {
@@ -1265,16 +1189,22 @@ export default function AdminDashboard() {
     return (
       <section className="mb-8 last:mb-0" key={sectionTitle || "list"}>
         {sectionTitle && (
-          <div className="flex items-center justify-between mb-3 px-1">
-            <h2 className="apple-display text-lg font-semibold text-white">{sectionTitle}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3 px-1">
+            <div className="flex flex-wrap items-baseline gap-x-2.5">
+              <h2 className="apple-display text-lg font-semibold text-white">{sectionTitle}</h2>
+              {singleDaySummary && singleDaySummary.activeBookingCount > 0 && (
+                <span className="text-xs text-zinc-400 tabular-nums">
+                  Estimert omsetning:{" "}
+                  {Math.round(singleDaySummary.estimatedRevenue).toLocaleString("nb-NO")} kr
+                </span>
+              )}
+            </div>
             <span className="text-xs text-zinc-400 tabular-nums">
               {singleDayWeek ? `${singleDayWeek.label} · ` : ""}
               {formatEntryCountLabel(entries)}
             </span>
           </div>
         )}
-
-        {sectionTitle === "I dag" && renderTodaySummary(realBookings)}
 
         {entries.length === 0 ? (
           <div className="apple-surface rounded-2xl px-5 py-10 text-center text-sm text-zinc-400">
@@ -1285,15 +1215,7 @@ export default function AdminDashboard() {
         ) : (
           <div className="space-y-5">
             {weekGroups.map((group) => {
-              let activeBookingCount = 0;
-              let estimatedRevenue = 0;
-              for (const item of group.items) {
-                if (item.kind !== "booking") continue;
-                const p = getBookingPaymentBreakdown(item.booking);
-                if (p.isSystem || p.isCancelled || p.isRefunded) continue;
-                activeBookingCount += 1;
-                estimatedRevenue += p.netRevenue;
-              }
+              const { activeBookingCount, estimatedRevenue } = summarizeEstimatedRevenue(group.items);
 
               return (
                 <div key={group.key} className="space-y-2.5">

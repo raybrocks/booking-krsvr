@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getVippsConfig, getVippsAccessToken } from '@/lib/vipps';
 import { calculateTotalPriceForPersons } from '@/lib/pricing';
 import { generateGiftCardCode } from '@/lib/giftcard';
+import { computeGiftCardExpiry, validateScheduledSendAt } from '@/lib/giftcard-schedule';
 
 export async function POST(req: Request) {
   try {
@@ -15,6 +16,9 @@ export async function POST(req: Request) {
       recipientName,
       senderName,
       greetingMessage,
+      deliveryMode = 'self',
+      recipientEmail,
+      scheduledSendAt,
       locale = 'no',
     } = body;
 
@@ -22,8 +26,37 @@ export async function POST(req: Request) {
     if (!buyerName || !buyerName.trim()) {
       return NextResponse.json({ error: 'Kjøpers navn er påkrevd' }, { status: 400 });
     }
-    if (!buyerEmail || !buyerEmail.includes('@')) {
-      return NextResponse.json({ error: 'Ugyldig e-postadresse' }, { status: 400 });
+    if (!buyerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(buyerEmail).trim())) {
+      return NextResponse.json({ error: 'Ugyldig e-postadresse for kjøper' }, { status: 400 });
+    }
+
+    const normalizedDeliveryMode =
+      deliveryMode === 'recipient_email' ? 'recipient_email' : 'self';
+    const cleanedRecipientEmail =
+      normalizedDeliveryMode === 'recipient_email'
+        ? String(recipientEmail || '').trim().toLowerCase()
+        : null;
+
+    if (
+      normalizedDeliveryMode === 'recipient_email' &&
+      (!cleanedRecipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedRecipientEmail))
+    ) {
+      return NextResponse.json(
+        { error: 'Oppgi en gyldig e-postadresse til mottakeren' },
+        { status: 400 }
+      );
+    }
+
+    let validatedScheduleDate: Date | null = null;
+    if (normalizedDeliveryMode === 'recipient_email' && scheduledSendAt) {
+      const check = validateScheduledSendAt(String(scheduledSendAt));
+      if (!check.valid) {
+        return NextResponse.json(
+          { error: check.error || 'Ugyldig tidspunkt for utsendelse' },
+          { status: 400 }
+        );
+      }
+      validatedScheduleDate = check.date;
     }
 
     const totalPrice = calculateTotalPriceForPersons(persons);
@@ -31,9 +64,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Ugyldig beløp' }, { status: 400 });
     }
 
-    // 12 måneder hard gyldighetstid fra i dag
-    const expiresAt = new Date();
-    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+    // 12 måneder gyldighet fra valgt utsendelsesdato (eller kjøpsdato ved umiddelbar levering)
+    const expiresAt = computeGiftCardExpiry(validatedScheduleDate || new Date());
 
     const code = generateGiftCardCode();
 
@@ -47,11 +79,14 @@ export async function POST(req: Request) {
         status: 'pending_payment',
         expiresAt,
         buyerName: buyerName.trim(),
-        buyerEmail: buyerEmail.trim().toLowerCase(),
-        buyerPhone: buyerPhone ? buyerPhone.trim() : null,
-        recipientName: recipientName ? recipientName.trim() : null,
-        senderName: senderName ? senderName.trim() : null,
-        greetingMessage: greetingMessage ? greetingMessage.trim() : null,
+        buyerEmail: String(buyerEmail).trim().toLowerCase(),
+        buyerPhone: buyerPhone ? String(buyerPhone).trim() : null,
+        recipientName: recipientName ? String(recipientName).trim() : null,
+        senderName: senderName ? String(senderName).trim() : null,
+        greetingMessage: greetingMessage ? String(greetingMessage).trim() : null,
+        deliveryMode: normalizedDeliveryMode,
+        recipientEmail: cleanedRecipientEmail,
+        scheduledSendAt: validatedScheduleDate,
         locale: locale === 'en' ? 'en' : 'no',
       },
     });

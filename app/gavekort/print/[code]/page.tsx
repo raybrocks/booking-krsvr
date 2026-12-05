@@ -1,6 +1,7 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { formatOsloDate } from '@/lib/giftcard-schedule';
 import PrintGiftCardClient from './PrintGiftCardClient';
 
 interface Props {
@@ -27,11 +28,7 @@ export default async function PrintGiftCardPage({ params }: Props) {
     notFound();
   }
 
-  const expiryFormatted = giftCard.expiresAt.toLocaleDateString('no-NO', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const expiryFormatted = formatOsloDate(giftCard.expiresAt, 'no');
 
   return (
     <PrintGiftCardClient

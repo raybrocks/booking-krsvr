@@ -65,6 +65,20 @@ export interface DailyReceiptEntry {
   runningNetTurnover: number;
 }
 
+export interface DailyCategoryBreakdown {
+  count: number;
+  paymentCount: number;
+  refundCount: number;
+  grossSales: number;
+  refunds: number;
+  netTurnover: number;
+  vat0Basis: number;
+  vat12Basis: number;
+  vat25Basis: number;
+  vatOtherBasis: number;
+  outgoingVat: number;
+}
+
 export interface DailySettlementDay {
   settlementNumber: number;
   settlementCode: string;
@@ -86,6 +100,8 @@ export interface DailySettlementDay {
   revenue25VatBasis: number;
   revenueOtherVatBasis: number;
   outgoingVat: number;
+  bookingSummary: DailyCategoryBreakdown;
+  giftCardSummary: DailyCategoryBreakdown;
   vippsFee: number;
   estimatedVippsPayout: number;
   accumulatedGrossSales: number;
@@ -105,6 +121,8 @@ export interface DailySettlementReport {
     totalGrossSales: number;
     totalRefundsAmount: number;
     totalNetTurnover: number;
+    totalBookingNetTurnover: number;
+    totalGiftCardNetTurnover: number;
     totalRevenue0Vat: number;
     totalRevenue12VatBasis: number;
     totalRevenue25VatBasis: number;
@@ -312,6 +330,49 @@ export async function getEnrichedAccountingReceipts(options?: {
   });
 }
 
+function createEmptyCategoryBreakdown(): DailyCategoryBreakdown {
+  return {
+    count: 0,
+    paymentCount: 0,
+    refundCount: 0,
+    grossSales: 0,
+    refunds: 0,
+    netTurnover: 0,
+    vat0Basis: 0,
+    vat12Basis: 0,
+    vat25Basis: 0,
+    vatOtherBasis: 0,
+    outgoingVat: 0,
+  };
+}
+
+function accumulateCategoryBreakdown(
+  target: DailyCategoryBreakdown,
+  params: {
+    amount: number;
+    rev0: number;
+    rev12: number;
+    rev25: number;
+    revOther: number;
+    vatAmount: number;
+  }
+) {
+  target.count += 1;
+  if (params.amount > 0) {
+    target.paymentCount += 1;
+    target.grossSales = roundOre(target.grossSales + params.amount);
+  } else {
+    target.refundCount += 1;
+    target.refunds = roundOre(target.refunds + params.amount);
+  }
+  target.netTurnover = roundOre(target.netTurnover + params.amount);
+  target.vat0Basis = roundOre(target.vat0Basis + params.rev0);
+  target.vat12Basis = roundOre(target.vat12Basis + params.rev12);
+  target.vat25Basis = roundOre(target.vat25Basis + params.rev25);
+  target.vatOtherBasis = roundOre(target.vatOtherBasis + params.revOther);
+  target.outgoingVat = roundOre(target.outgoingVat + params.vatAmount);
+}
+
 /**
  * Groups chronologically sorted accounting receipts into Europe/Oslo daily settlements
  * with running gross and net totals plus unbroken sequence numbers.
@@ -328,6 +389,8 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
   const dayMap = new Map<string, DailySettlementDay>();
   let runningGross = 0;
   let runningNet = 0;
+  let totalBookingNetTurnover = 0;
+  let totalGiftCardNetTurnover = 0;
   let totalPayments = 0;
   let totalRefunds = 0;
   let totalRefundsAmount = 0;
@@ -359,6 +422,7 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
     const rev12 = vatRatePercent === 12 ? netAmount : 0;
     const rev25 = vatRatePercent === 25 ? netAmount : 0;
     const revOther = vatRatePercent > 0 && vatRatePercent !== 12 && vatRatePercent !== 25 ? netAmount : 0;
+    const isGiftCardReceipt = r.orderType === 'gift_card' || Boolean(r.giftCardId);
 
     if (r.amount > 0) {
       runningGross = roundOre(runningGross + r.amount);
@@ -368,6 +432,11 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
       totalRefundsAmount = roundOre(totalRefundsAmount + r.amount);
     }
     runningNet = roundOre(runningNet + r.amount);
+    if (isGiftCardReceipt) {
+      totalGiftCardNetTurnover = roundOre(totalGiftCardNetTurnover + r.amount);
+    } else {
+      totalBookingNetTurnover = roundOre(totalBookingNetTurnover + r.amount);
+    }
     totalRevenue0Vat = roundOre(totalRevenue0Vat + rev0);
     totalRevenue12VatBasis = roundOre(totalRevenue12VatBasis + rev12);
     totalRevenue25VatBasis = roundOre(totalRevenue25VatBasis + rev25);
@@ -408,6 +477,20 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
 
     const existing = dayMap.get(osloDate);
     if (!existing) {
+      const bookingSummary = createEmptyCategoryBreakdown();
+      const giftCardSummary = createEmptyCategoryBreakdown();
+      accumulateCategoryBreakdown(
+        isGiftCardReceipt ? giftCardSummary : bookingSummary,
+        {
+          amount: roundOre(r.amount),
+          rev0,
+          rev12,
+          rev25,
+          revOther,
+          vatAmount,
+        }
+      );
+
       dayMap.set(osloDate, {
         settlementNumber: 0,
         settlementCode: '',
@@ -429,6 +512,8 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
         revenue25VatBasis: rev25,
         revenueOtherVatBasis: revOther,
         outgoingVat: vatAmount,
+        bookingSummary,
+        giftCardSummary,
         vippsFee,
         estimatedVippsPayout: roundOre(r.amount - vippsFee),
         accumulatedGrossSales: runningGross,
@@ -453,6 +538,17 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
       existing.revenue25VatBasis = roundOre(existing.revenue25VatBasis + rev25);
       existing.revenueOtherVatBasis = roundOre(existing.revenueOtherVatBasis + revOther);
       existing.outgoingVat = roundOre(existing.outgoingVat + vatAmount);
+      accumulateCategoryBreakdown(
+        isGiftCardReceipt ? existing.giftCardSummary : existing.bookingSummary,
+        {
+          amount: roundOre(r.amount),
+          rev0,
+          rev12,
+          rev25,
+          revOther,
+          vatAmount,
+        }
+      );
       existing.vippsFee = roundOre(existing.vippsFee + vippsFee);
       existing.estimatedVippsPayout = roundOre(existing.netTurnover - existing.vippsFee);
       existing.accumulatedGrossSales = runningGross;
@@ -490,6 +586,8 @@ export function buildDailySettlementReport(receiptsAsc: EnrichedReceiptRecord[])
       totalGrossSales: runningGross,
       totalRefundsAmount,
       totalNetTurnover: runningNet,
+      totalBookingNetTurnover,
+      totalGiftCardNetTurnover,
       totalRevenue0Vat,
       totalRevenue12VatBasis,
       totalRevenue25VatBasis,
@@ -544,6 +642,8 @@ export function generateDailySettlementCsv(report: DailySettlementReport): strin
     'Omsetning 25 % MVA (grunnlag) (NOK)',
     'Omsetning annen MVA (grunnlag) (NOK)',
     'Utgående MVA (NOK)',
+    'Bookinger KTO 3050 inkl. MVA (NOK)',
+    'Salg av gavekort KTO 2900/2970 (NOK)',
     'Vipps-gebyr KTO 7770 (NOK)',
     'Estimert nettoutbetaling Vipps (NOK)',
     'Akkumulert brutto Vipps (NOK)',
@@ -569,6 +669,8 @@ export function generateDailySettlementCsv(report: DailySettlementReport): strin
       formatNokCsv(d.revenue25VatBasis),
       formatNokCsv(d.revenueOtherVatBasis),
       formatNokCsv(d.outgoingVat),
+      formatNokCsv(d.bookingSummary.netTurnover),
+      formatNokCsv(d.giftCardSummary.netTurnover),
       formatNokCsv(d.vippsFee),
       formatNokCsv(d.estimatedVippsPayout),
       formatNokCsv(d.accumulatedGrossSales),

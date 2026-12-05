@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/arrangementer/vr-teambuilding',
     '/arrangementer/vr-on-site',
     '/priser',
+    '/gavekort',
     '/faq',
     '/kontakt',
     '/booking',

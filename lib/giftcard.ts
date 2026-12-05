@@ -174,12 +174,51 @@ export async function confirmPaidGiftCardAtomically(params: {
   // Utsendelser utføres utelukkende for første bekreftede vinner
   if (newlyConfirmed) {
     try {
-      const { sendGiftCardCustomerEmail, sendAdminNewGiftCardEmail } = await import('@/lib/email');
-      
-      // 1. Send e-post med gavekort til kjøper
-      await sendGiftCardCustomerEmail(confirmedCard.buyerEmail, confirmedCard);
+      const {
+        sendGiftCardCustomerEmail,
+        sendGiftCardBuyerReceiptEmail,
+        sendAdminNewGiftCardEmail,
+      } = await import('@/lib/email');
 
-      // 2. Send internt varsel til post@krsvr.no
+      if (confirmedCard.deliveryMode === 'recipient_email' && confirmedCard.recipientEmail) {
+        const nowMs = Date.now();
+        const maxResendMs = nowMs + 30 * 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
+        const scheduleMs = confirmedCard.scheduledSendAt
+          ? confirmedCard.scheduledSendAt.getTime()
+          : 0;
+        const shouldSchedule = scheduleMs > nowMs + 2 * 60 * 1000 && scheduleMs <= maxResendMs;
+        const scheduledAtIso = shouldSchedule
+          ? confirmedCard.scheduledSendAt!.toISOString()
+          : undefined;
+
+        const recipientRes = await sendGiftCardCustomerEmail(
+          confirmedCard.recipientEmail,
+          confirmedCard,
+          {
+            variant: 'recipient',
+            scheduledAt: scheduledAtIso,
+            skipNewsletterSync: true,
+          }
+        );
+
+        await prisma.giftCard.update({
+          where: { id: confirmedCard.id },
+          data: {
+            resendScheduledEmailId: recipientRes?.id || null,
+            ...(scheduledAtIso ? {} : { recipientEmailSentAt: new Date() }),
+          },
+        });
+
+        await sendGiftCardBuyerReceiptEmail(confirmedCard.buyerEmail, confirmedCard, {
+          scheduledSendAt: scheduledAtIso ? confirmedCard.scheduledSendAt : null,
+        });
+      } else {
+        await sendGiftCardCustomerEmail(confirmedCard.buyerEmail, confirmedCard, {
+          variant: 'self',
+        });
+      }
+
+      // Send internt varsel til post@krsvr.no
       await sendAdminNewGiftCardEmail(confirmedCard);
     } catch (mailErr) {
       console.error('Failed to send gift card confirmation emails:', mailErr);

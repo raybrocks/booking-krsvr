@@ -14,7 +14,9 @@ import { EmployeeInviteEmail } from '@/components/emails/EmployeeInviteEmail';
 import { ReviewRequestEmail } from '@/components/emails/ReviewRequestEmail';
 import { AdminReviewRequestReceiptEmail } from '@/components/emails/AdminReviewRequestReceiptEmail';
 import { GiftCardCustomerEmail } from '@/components/emails/GiftCardCustomerEmail';
+import { GiftCardBuyerReceiptEmail } from '@/components/emails/GiftCardBuyerReceiptEmail';
 import { AdminNewGiftCardEmail } from '@/components/emails/AdminNewGiftCardEmail';
+import { formatOsloDate, formatOsloDateTime } from '@/lib/giftcard-schedule';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -914,7 +916,15 @@ export async function sendReviewRequestEmail(
   }
 }
 
-export async function sendGiftCardCustomerEmail(to: string, giftCard: any) {
+export async function sendGiftCardCustomerEmail(
+  to: string,
+  giftCard: any,
+  options?: {
+    variant?: 'self' | 'recipient';
+    scheduledAt?: string;
+    skipNewsletterSync?: boolean;
+  }
+) {
   if (!process.env.RESEND_API_KEY) {
     console.warn("RESEND_API_KEY is not set. Gift card email not sent.");
     return null;
@@ -922,9 +932,10 @@ export async function sendGiftCardCustomerEmail(to: string, giftCard: any) {
 
   try {
     const adminEmail = await getAdminEmail();
-    const expiryFormatted = giftCard.expiresAt instanceof Date
-      ? giftCard.expiresAt.toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' })
-      : new Date(giftCard.expiresAt).toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+    const locale: 'no' | 'en' = giftCard.locale === 'en' ? 'en' : 'no';
+    const variant = options?.variant ?? 'self';
+    const expiryFormatted = formatOsloDate(giftCard.expiresAt, locale);
+    const senderLabel = (giftCard.senderName || giftCard.buyerName || '').trim();
 
     const html = await render(
       React.createElement(GiftCardCustomerEmail, {
@@ -936,18 +947,30 @@ export async function sendGiftCardCustomerEmail(to: string, giftCard: any) {
         recipientName: giftCard.recipientName,
         senderName: giftCard.senderName,
         greetingMessage: giftCard.greetingMessage,
-        printUrl: `https://krsvr.no/gavekort/print/${giftCard.code}`,
-        bookingUrl: 'https://krsvr.no/booking',
-        locale: giftCard.locale || 'no',
+        variant,
+        imageDownloadUrl: `https://www.krsvr.no/api/gift-cards/image/${giftCard.code}?download=1`,
+        printUrl: `https://www.krsvr.no/gavekort/print/${giftCard.code}`,
+        bookingUrl: locale === 'en' ? 'https://www.krsvr.no/en/booking' : 'https://www.krsvr.no/booking',
+        locale,
       })
     );
+
+    const subject =
+      variant === 'recipient'
+        ? locale === 'en'
+          ? `You received a gift card${senderLabel ? ` from ${senderLabel}` : ''} – KRS VR Arena`
+          : `Du har fått et gavekort${senderLabel ? ` fra ${senderLabel}` : ''} – KRS VR Arena`
+        : locale === 'en'
+          ? `Your gift card from KRS VR Arena (${giftCard.code})`
+          : `Ditt gavekort fra KRS VR Arena (${giftCard.code})`;
 
     const { data, error } = await resend.emails.send({
       from: 'KRS VR Arena <booking@donotreply.krsvr.no>',
       to,
       replyTo: adminEmail,
-      subject: `Ditt gavekort fra KRS VR Arena (${giftCard.code})`,
+      subject,
       html,
+      ...(options?.scheduledAt ? { scheduledAt: options.scheduledAt } : {}),
     });
 
     if (error) {
@@ -955,13 +978,83 @@ export async function sendGiftCardCustomerEmail(to: string, giftCard: any) {
       return null;
     }
 
-    addContactToNewsletter(to, giftCard.buyerName, '').catch((err) => {
-      console.error("Auto-sync contact to Resend failed in sendGiftCardCustomerEmail:", err);
-    });
+    if (variant === 'self' && !options?.skipNewsletterSync) {
+      addContactToNewsletter(to, giftCard.buyerName, '').catch((err) => {
+        console.error("Auto-sync contact to Resend failed in sendGiftCardCustomerEmail:", err);
+      });
+    }
 
     return data;
   } catch (error) {
     console.error("Failed to send gift card customer email:", error);
+    return null;
+  }
+}
+
+export async function sendGiftCardBuyerReceiptEmail(
+  to: string,
+  giftCard: any,
+  options?: { scheduledSendAt?: Date | null }
+) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn("RESEND_API_KEY is not set. Buyer receipt email not sent.");
+    return null;
+  }
+
+  try {
+    const adminEmail = await getAdminEmail();
+    const locale: 'no' | 'en' = giftCard.locale === 'en' ? 'en' : 'no';
+    const expiryFormatted = formatOsloDate(giftCard.expiresAt, locale);
+    const effectiveSchedule = options?.scheduledSendAt ?? null;
+    const scheduledSendLabel =
+      effectiveSchedule && effectiveSchedule.getTime() > Date.now() + 60 * 1000
+        ? formatOsloDateTime(effectiveSchedule, locale)
+        : null;
+
+    const html = await render(
+      React.createElement(GiftCardBuyerReceiptEmail, {
+        buyerName: giftCard.buyerName,
+        code: giftCard.code,
+        initialAmount: giftCard.initialAmount,
+        targetPersons: giftCard.targetPersons,
+        expiresAt: expiryFormatted,
+        recipientEmail: giftCard.recipientEmail,
+        recipientName: giftCard.recipientName,
+        senderName: giftCard.senderName,
+        greetingMessage: giftCard.greetingMessage,
+        scheduledSendLabel,
+        paymentRef: giftCard.paymentRef,
+        imageDownloadUrl: `https://www.krsvr.no/api/gift-cards/image/${giftCard.code}?download=1`,
+        printUrl: `https://www.krsvr.no/gavekort/print/${giftCard.code}`,
+        locale,
+      })
+    );
+
+    const subject =
+      locale === 'en'
+        ? `Gift card order receipt (${giftCard.code}) – KRS VR Arena`
+        : `Kvittering for gavekort (${giftCard.code}) – KRS VR Arena`;
+
+    const { data, error } = await resend.emails.send({
+      from: 'KRS VR Arena <booking@donotreply.krsvr.no>',
+      to,
+      replyTo: adminEmail,
+      subject,
+      html,
+    });
+
+    if (error) {
+      console.error("Resend error sending buyer receipt email:", error);
+      return null;
+    }
+
+    addContactToNewsletter(to, giftCard.buyerName, '').catch((err) => {
+      console.error("Auto-sync contact to Resend failed in sendGiftCardBuyerReceiptEmail:", err);
+    });
+
+    return data;
+  } catch (error) {
+    console.error("Failed to send gift card buyer receipt email:", error);
     return null;
   }
 }
@@ -975,9 +1068,10 @@ export async function sendAdminNewGiftCardEmail(giftCard: any) {
   try {
     const adminEmail = await getAdminEmail();
     const adminRecipients = Array.from(new Set(['post@krsvr.no', adminEmail]));
-    const expiryFormatted = giftCard.expiresAt instanceof Date
-      ? giftCard.expiresAt.toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' })
-      : new Date(giftCard.expiresAt).toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+    const expiryFormatted = formatOsloDate(giftCard.expiresAt, 'no');
+    const scheduledSendAtFormatted = giftCard.scheduledSendAt
+      ? formatOsloDateTime(giftCard.scheduledSendAt, 'no')
+      : null;
 
     const html = await render(
       React.createElement(AdminNewGiftCardEmail, {
@@ -992,7 +1086,10 @@ export async function sendAdminNewGiftCardEmail(giftCard: any) {
         senderName: giftCard.senderName,
         greetingMessage: giftCard.greetingMessage,
         paymentRef: giftCard.paymentRef,
-        adminUrl: 'https://krsvr.no/admin?tab=giftcards',
+        deliveryMode: giftCard.deliveryMode || 'self',
+        recipientEmail: giftCard.recipientEmail || null,
+        scheduledSendAtFormatted,
+        adminUrl: 'https://www.krsvr.no/admin?tab=giftcards',
       })
     );
 
@@ -1068,6 +1165,15 @@ export async function sendDailySettlementVoucherEmail(params: {
     revenue25VatBasis: number;
     revenueOtherVatBasis: number;
     outgoingVat: number;
+    bookingSummary?: {
+      count: number;
+      netTurnover: number;
+      outgoingVat: number;
+    };
+    giftCardSummary?: {
+      count: number;
+      netTurnover: number;
+    };
     vippsFee: number;
     estimatedVippsPayout: number;
   };
@@ -1084,6 +1190,15 @@ export async function sendDailySettlementVoucherEmail(params: {
     Number(day.revenue12VatBasis || 0) +
     Number(day.revenue25VatBasis || 0) +
     Number(day.revenueOtherVatBasis || 0);
+  const bSum = day.bookingSummary || {
+    count: day.receiptCount,
+    netTurnover: day.netTurnover,
+    outgoingVat: day.outgoingVat,
+  };
+  const gSum = day.giftCardSummary || {
+    count: 0,
+    netTurnover: 0,
+  };
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; max-width: 600px; line-height: 1.5;">
@@ -1098,7 +1213,10 @@ export async function sendDailySettlementVoucherEmail(params: {
         <tr><td style="padding: 4px 0; color: #4b5563;">MVA-pliktig grunnlag (12 %):</td><td style="padding: 4px 0; text-align: right;">${fmt(taxableBasis)} kr</td></tr>
         <tr><td style="padding: 4px 0; color: #4b5563;">Utgående MVA:</td><td style="padding: 4px 0; text-align: right;">${fmt(day.outgoingVat)} kr</td></tr>
         <tr style="border-top: 1px solid #d1d5db;"><td style="padding: 6px 0; font-weight: 700;">Dagens sum netto (inkl. MVA):</td><td style="padding: 6px 0; text-align: right; font-weight: 700;">${fmt(day.netTurnover)} kr</td></tr>
-        <tr><td style="padding: 4px 0; color: #4b5563;">Støttelinje Vipps-gebyr (KTO 7770):</td><td style="padding: 4px 0; text-align: right;">${fmt(day.vippsFee)} kr</td></tr>
+        <tr><td style="padding: 8px 0 4px 0; font-weight: 600; color: #111827;" colspan="2">Konteringsoppsummering (Fiken):</td></tr>
+        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; VR-opplevelser / Bookinger (KTO 3050, ${bSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(bSum.netTurnover)} kr</td></tr>
+        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; Salg av gavekort (KTO 2900/2970, 0 % MVA, ${gSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(gSum.netTurnover)} kr</td></tr>
+        <tr style="border-top: 1px solid #e5e7eb;"><td style="padding: 6px 0 4px 0; color: #4b5563;">Støttelinje Vipps-gebyr (KTO 7770):</td><td style="padding: 6px 0 4px 0; text-align: right;">${fmt(day.vippsFee)} kr</td></tr>
         <tr><td style="padding: 4px 0; color: #4b5563;">Estimert netto utbetaling fra Vipps:</td><td style="padding: 4px 0; text-align: right;">${fmt(day.estimatedVippsPayout)} kr</td></tr>
       </table>
       <p style="margin: 0; font-size: 12px; color: #6b7280;">

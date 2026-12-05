@@ -186,9 +186,14 @@ model GiftCard {
   buyerEmail      String
   buyerPhone      String?
   
-  recipientName   String?
-  senderName      String?
-  greetingMessage String?
+  recipientName          String?
+  senderName             String?
+  greetingMessage        String?
+  deliveryMode           String               @default("self") // 'self' | 'recipient_email'
+  recipientEmail         String?
+  scheduledSendAt        DateTime?
+  recipientEmailSentAt   DateTime?
+  resendScheduledEmailId String?
   
   paymentType     String               @default("vipps") // 'vipps' | 'manual' | 'goodwill'
   paymentRef      String?
@@ -205,6 +210,7 @@ model GiftCard {
   @@index([code])
   @@index([status])
   @@index([buyerEmail])
+  @@index([recipientEmail])
 }
 
 model GiftCardRedemption {

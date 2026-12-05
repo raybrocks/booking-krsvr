@@ -105,10 +105,10 @@ Prisene er oppgitt **ekskludert merverdiavgift (+ mva)**:
 
 ### 3.4 Digitale Gavekort på VR-opplevelser
 - **Kjøps-URL:** https://www.krsvr.no/gavekort
-- **Struktur:** Kjøpes for et valgt antall personer (f.eks. 2 pers: 920 NOK, 3 pers: 1 185 NOK, 4 pers: 1 580 NOK, 6 pers: 2 310 NOK, 8 pers: 3 000 NOK) basert på arenaens trappetrinnspriser, eller tilpasset antall (1–10 personer).
-- **Gyldighetstid:** Nøyaktig 12 måneder fra kjøpsdato (hard utløpstid).
-- **Levering:** Sendes umiddelbart per e-post til kjøperen som et digitalt gavekort og utskriftsvennlig A4-brettekort (PDF) med unik kode (KRS-XXXX-YYYY), beløp og personlig hilsen.
-- **Innløsning i booking:** Mottaker taster inn koden under bestilling på https://www.krsvr.no/booking eller over disk i arenaen. Hvis gruppen som booker er større enn gavekortet dekker, betales kun differansen med Vipps. Hvis gruppen er mindre, forblir restbeløpet disponibelt på koden i 12 måneder.
+- **Struktur:** Kjøpes for et valgt antall personer (f.eks. 2 pers: 920 NOK, 3 pers: 1 185 NOK, 4 pers: 1 580 NOK, 6 pers: 2 310 NOK, 8 pers: 3 000 NOK) basert på arenaens trappetrinnspriser, eller tilpasset antall (1–10 personer; 1-personers gavekort brukes som delbetaling ved booking av 2+ spillere).
+- **Gyldighetstid:** 12 måneder fra valgt utsendelsesdato (eller kjøpsdato ved umiddelbar levering).
+- **Levering (kun e-post, ingen SMS):** Kjøper kan velge mellom «Jeg gir den selv» (sendes umiddelbart til kjøper) eller «Send på e-post til mottaker» (sendes nå eller planlagt på valgt dato og hel time inntil 30 dager frem). Kjøper mottar alltid umiddelbar kjøpskvittering og kopi. Gavekortet leveres i klassisk sort og gull med unik kode (`KRS-XXXX-YYYY`) og kan lastes ned som høyoppløselig PNG (`1800 × 1200 px`, `10 × 15 cm` ved `300 DPI`) for utskrift på fotobutikk, eller skrives ut på A4.
+- **Innløsning i booking:** Mottaker taster inn koden under bestilling på https://www.krsvr.no/booking eller over disk i arenaen. Hvis gruppen som booker er større enn gavekortet dekker, betales kun differansen ved utsjekk på nett eller med kortterminal i arenaen. Hvis gruppen er mindre, forblir restbeløpet disponibelt på koden frem til utløpsdatoen.
 - **Kombinasjon med rabattkoder:** Kan kombineres med gyldige kampanje- og rabattkoder (rabattkoden reduserer prisen, og gavekortet dekker det resterende beløpet).
 - **Regnskap og MVA:** Flerbruks-kupong (0 % MVA ved salg som forskudd/kortsiktig gjeld, 12 % MVA beregnes og rapporteres ved faktisk innløsning i booking).
 

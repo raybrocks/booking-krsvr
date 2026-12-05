@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendGiftCardCustomerEmail } from '@/lib/email';
+import { sendGiftCardBuyerReceiptEmail, sendGiftCardCustomerEmail } from '@/lib/email';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const { action } = await req.json();
+    const { action, target } = await req.json();
 
     const card = await prisma.giftCard.findUnique({ where: { id } });
     if (!card) {
@@ -36,12 +36,39 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     if (action === 'resend-email') {
+      if (target === 'recipient') {
+        if (!card.recipientEmail || !card.recipientEmail.includes('@')) {
+          return NextResponse.json(
+            { error: 'Gavekortet mangler gyldig e-postadresse til mottaker' },
+            { status: 400 }
+          );
+        }
+        await sendGiftCardCustomerEmail(card.recipientEmail, card, {
+          variant: 'recipient',
+          skipNewsletterSync: true,
+        });
+        await prisma.giftCard.update({
+          where: { id: card.id },
+          data: { recipientEmailSentAt: new Date() },
+        });
+        return NextResponse.json({
+          success: true,
+          message: `Gavekort sendt til mottaker (${card.recipientEmail})`,
+        });
+      }
+
       if (!card.buyerEmail || !card.buyerEmail.includes('@')) {
         return NextResponse.json({ error: 'Gavekortet mangler gyldig e-postadresse' }, { status: 400 });
       }
 
-      await sendGiftCardCustomerEmail(card.buyerEmail, card);
-      return NextResponse.json({ success: true, message: `Gavekort sendt på nytt til ${card.buyerEmail}` });
+      if (card.deliveryMode === 'recipient_email' && card.recipientEmail) {
+        await sendGiftCardBuyerReceiptEmail(card.buyerEmail, card, {
+          scheduledSendAt: card.scheduledSendAt,
+        });
+      } else {
+        await sendGiftCardCustomerEmail(card.buyerEmail, card, { variant: 'self' });
+      }
+      return NextResponse.json({ success: true, message: `E-post sendt på nytt til ${card.buyerEmail}` });
     }
 
     return NextResponse.json({ error: 'Ukjent handling' }, { status: 400 });

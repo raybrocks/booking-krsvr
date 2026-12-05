@@ -14,6 +14,9 @@ export interface AdminNewGiftCardEmailProps {
   senderName?: string | null;
   greetingMessage?: string | null;
   paymentRef?: string | null;
+  deliveryMode?: string;
+  recipientEmail?: string | null;
+  scheduledSendAtFormatted?: string | null;
   adminUrl?: string;
 }
 
@@ -29,8 +32,17 @@ export const AdminNewGiftCardEmail: React.FC<AdminNewGiftCardEmailProps> = ({
   senderName,
   greetingMessage,
   paymentRef,
-  adminUrl = 'https://krsvr.no/admin?tab=giftcards',
+  deliveryMode = 'self',
+  recipientEmail,
+  scheduledSendAtFormatted,
+  adminUrl = 'https://www.krsvr.no/admin?tab=giftcards',
 }) => {
+  const deliverySummary =
+    deliveryMode === 'recipient_email' && recipientEmail
+      ? scheduledSendAtFormatted
+        ? `Til mottaker (${recipientEmail}) · Planlagt ${scheduledSendAtFormatted}`
+        : `Til mottaker (${recipientEmail}) · Sendt nå`
+      : 'Kjøper gir den selv (sendt til kjøper)';
   return (
     <EmailLayout previewText={`Nytt gavekort solgt: ${buyerName} (${initialAmount} kr)`}>
       <Heading style={headingStyle}>
@@ -62,6 +74,9 @@ export const AdminNewGiftCardEmail: React.FC<AdminNewGiftCardEmailProps> = ({
         </Text>
         <Text style={fieldStyle}>
           <strong>Gyldig til:</strong> {expiresAt}
+        </Text>
+        <Text style={fieldStyle}>
+          <strong>Levering:</strong> {deliverySummary}
         </Text>
         {paymentRef && (
           <Text style={fieldStyle}>

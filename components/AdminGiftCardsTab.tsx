@@ -4,9 +4,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import {
   Gift, Search, Plus, CreditCard, Copy, Check, Mail, Eye,
-  AlertCircle, Clock, CheckCircle2, History, X, Loader2
+  AlertCircle, Clock, CheckCircle2, History, X, Loader2, Download, Send
 } from 'lucide-react';
 import { calculateTotalPriceForPersons } from '@/lib/pricing';
+import { formatOsloDateTime } from '@/lib/giftcard-schedule';
 
 export default function AdminGiftCardsTab() {
   const [giftCards, setGiftCards] = useState<any[]>([]);
@@ -63,16 +64,21 @@ export default function AdminGiftCardsTab() {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const handleResendEmail = async (id: string, code: string) => {
+  const handleResendEmail = async (
+    id: string,
+    code: string,
+    target: 'buyer' | 'recipient' = 'buyer'
+  ) => {
     try {
       const res = await fetch(`/api/admin/gift-cards/${id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'resend-email' }),
+        body: JSON.stringify({ action: 'resend-email', target }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Kunne ikke sende e-post');
       toast.success(data.message || `Gavekort ${code} sendt på nytt`);
+      fetchGiftCards();
     } catch (err: any) {
       toast.error(err.message || 'Feil ved sending av e-post');
     }
@@ -249,7 +255,8 @@ export default function AdminGiftCardsTab() {
         card.code?.toLowerCase().includes(q) ||
         card.buyerName?.toLowerCase().includes(q) ||
         card.buyerEmail?.toLowerCase().includes(q) ||
-        card.recipientName?.toLowerCase().includes(q)
+        card.recipientName?.toLowerCase().includes(q) ||
+        card.recipientEmail?.toLowerCase().includes(q)
       );
     });
   }, [giftCards, statusFilter, searchQuery]);
@@ -428,6 +435,13 @@ export default function AdminGiftCardsTab() {
                             Til: <span className="text-zinc-300">{card.recipientName}</span>
                           </div>
                         )}
+                        {card.deliveryMode === 'recipient_email' && card.recipientEmail && (
+                          <div className="text-[11px] text-amber-300/90 mt-0.5">
+                            {card.scheduledSendAt && new Date(card.scheduledSendAt) > new Date()
+                              ? `Planlagt til ${card.recipientEmail} (${formatOsloDateTime(card.scheduledSendAt, 'no')})`
+                              : `Mottaker-epost: ${card.recipientEmail}`}
+                          </div>
+                        )}
                       </td>
 
                       {/* Initial Amount & Persons */}
@@ -537,10 +551,33 @@ export default function AdminGiftCardsTab() {
                             <History size={15} />
                           </button>
 
+                          {card.isPaid && card.status !== 'cancelled' && (
+                            <a
+                              href={`/api/gift-cards/image/${card.code}?download=1`}
+                              download={`KRS-VR-Arena-Gavekort-${card.code}-10x15cm-300dpi.png`}
+                              title="Last ned fotokort (10 × 15 cm PNG, 300 DPI)"
+                              className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 transition-colors"
+                            >
+                              <Download size={15} />
+                            </a>
+                          )}
+
+                          {card.deliveryMode === 'recipient_email' &&
+                            card.recipientEmail &&
+                            card.recipientEmail.includes('@') && (
+                              <button
+                                onClick={() => handleResendEmail(card.id, card.code, 'recipient')}
+                                title={`Send gavekort til mottaker (${card.recipientEmail})`}
+                                className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sky-300 transition-colors cursor-pointer"
+                              >
+                                <Send size={15} />
+                              </button>
+                            )}
+
                           {card.buyerEmail && card.buyerEmail.includes('@') && (
                             <button
-                              onClick={() => handleResendEmail(card.id, card.code)}
-                              title="Send gavekort på e-post på nytt"
+                              onClick={() => handleResendEmail(card.id, card.code, 'buyer')}
+                              title={`Send kopi/kvittering på nytt til kjøper (${card.buyerEmail})`}
                               className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer"
                             >
                               <Mail size={15} />

@@ -5,15 +5,15 @@ import GiftCardPurchaseView from '@/components/GiftCardPurchaseView';
 export const metadata: Metadata = {
   title: 'Kjøp Gavekort på VR-opplevelser | KRS VR Arena Kristiansand',
   description:
-    'Kjøp digitalt gavekort på VR Escape Room, Tactical Arena og teambuilding i Kristiansand. Leveres umiddelbart på e-post med betaling via Vipps.',
+    'Den beste gaven man kan gi er opplevelser sammen. Kjøp digitalt gavekort på VR hos KRS VR Arena med direkte eller planlagt e-postutsendelse, eller last ned høyoppløselig fotokort (10 × 15 cm PNG).',
   alternates: {
-    canonical: 'https://krsvr.no/gavekort',
+    canonical: 'https://www.krsvr.no/gavekort',
   },
   openGraph: {
     title: 'Gavekort på VR-opplevelser i Kristiansand | KRS VR Arena',
     description:
-      'Den perfekte gaven til bursdag, jubileum eller vennegjengen. Kjøp gavekort for 2–10 personer med umiddelbar levering og enkel betaling med Vipps.',
-    url: 'https://krsvr.no/gavekort',
+      'Den beste gaven man kan gi er opplevelser sammen. Velg antall spillere og send direkte på e-post eller last ned som fotokort.',
+    url: 'https://www.krsvr.no/gavekort',
     siteName: 'KRS VR Arena',
     locale: 'nb_NO',
     type: 'website',

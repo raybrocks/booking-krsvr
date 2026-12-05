@@ -525,8 +525,205 @@ export async function generateDailySettlementPdfBuffer(
   drawRightText(page, fmtNok(day.netTurnover), amountColRight - 4, totY, fontMonoBold, 7.8, darkText);
   drawRightText(page, fmtNok(day.vippsFee), feeColRight - 4, totY, fontMonoBold, 7.8, darkText);
 
+  // --- FIKEN ACCOUNT SPLIT SECTION ("KONTERINGSOPPSUMMERING FOR FIKEN") ---
+  const bSum = day.bookingSummary;
+  const gSum = day.giftCardSummary;
+  const bTaxableBasis = Number(bSum.vat12Basis || 0) + Number(bSum.vat25Basis || 0) + Number(bSum.vatOtherBasis || 0);
+  const bHasZeroVat = Math.abs(bSum.vat0Basis || 0) > 0.005;
+  const bHasTaxableVat = Math.abs(bTaxableBasis) > 0.005 || Math.abs(bSum.outgoingVat || 0) > 0.005;
+
+  const splitRows: Array<{
+    label: string;
+    countLabel: string;
+    vatLabel: string;
+    basis: number;
+    vat: number;
+    gross: number;
+  }> = [];
+
+  if (bHasTaxableVat && bHasZeroVat) {
+    splitRows.push({
+      label: 'VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)',
+      countLabel: '-',
+      vatLabel: '12%',
+      basis: bTaxableBasis,
+      vat: bSum.outgoingVat,
+      gross: bTaxableBasis + bSum.outgoingVat,
+    });
+    splitRows.push({
+      label: 'VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)',
+      countLabel: `${bSum.count} stk`,
+      vatLabel: '0%',
+      basis: bSum.vat0Basis,
+      vat: 0,
+      gross: bSum.vat0Basis,
+    });
+  } else {
+    const onlyZeroVat = !bHasTaxableVat && bHasZeroVat;
+    splitRows.push({
+      label: onlyZeroVat
+        ? 'VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)'
+        : 'VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)',
+      countLabel: `${bSum.count} stk`,
+      vatLabel: onlyZeroVat ? '0%' : '12%',
+      basis: bHasTaxableVat ? bTaxableBasis : bSum.vat0Basis,
+      vat: bSum.outgoingVat,
+      gross: bSum.netTurnover,
+    });
+  }
+
+  splitRows.push({
+    label: 'Salg av gavekort (KTO 2900/2970 Gavekortgjeld)',
+    countLabel: `${gSum.count} stk`,
+    vatLabel: '0%',
+    basis: gSum.vat0Basis,
+    vat: 0,
+    gross: gSum.netTurnover,
+  });
+
+  const splitSectionHeight = 16 + 18 + splitRows.length * 18 + 20 + 24;
+  y -= 34;
+  if (y - splitSectionHeight < BOTTOM_SAFE_Y) {
+    page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    pages.push(page);
+    y = PAGE_HEIGHT - 50;
+  }
+
+  page.drawText(safePdfText('KONTERINGSOPPSUMMERING FOR FIKEN (SPLITT PER KATEGORI)'), {
+    x: MARGIN_X,
+    y,
+    size: 9.8,
+    font: fontBold,
+    color: darkText,
+  });
+  drawRightText(
+    page,
+    'Bookinger (KTO 3050) vs. Gavekort (KTO 2900/2970)',
+    PAGE_WIDTH - MARGIN_X,
+    y + 1,
+    fontRegular,
+    7.8,
+    mutedText
+  );
+
+  y -= 8;
+  const splitCols = [
+    { label: 'Kategori / Fiken-konto', width: 222, align: 'left' as const },
+    { label: 'Antall', width: 45, align: 'right' as const },
+    { label: 'MVA', width: 34, align: 'right' as const },
+    { label: 'Grunnlag', width: 72, align: 'right' as const },
+    { label: 'Utg. MVA', width: 64, align: 'right' as const },
+    { label: 'Sum inkl. MVA', width: 82.28, align: 'right' as const },
+  ];
+
+  // Header bar
+  page.drawRectangle({
+    x: MARGIN_X,
+    y: y - 18,
+    width: CONTENT_WIDTH,
+    height: 18,
+    color: rgb(0.93, 0.94, 0.96),
+    borderColor: borderLight,
+    borderWidth: 0.75,
+  });
+
+  let sx = MARGIN_X;
+  for (const col of splitCols) {
+    if (col.align === 'left') {
+      page.drawText(safePdfText(col.label), {
+        x: sx + 6,
+        y: y - 12.5,
+        size: 7.5,
+        font: fontBold,
+        color: darkText,
+      });
+    } else {
+      drawRightText(page, col.label, sx + col.width - 5, y - 12.5, fontBold, 7.5, darkText);
+    }
+    sx += col.width;
+  }
+
+  y -= 18;
+  splitRows.forEach((row, idx) => {
+    const rh = 18;
+    page.drawRectangle({
+      x: MARGIN_X,
+      y: y - rh,
+      width: CONTENT_WIDTH,
+      height: rh,
+      color: idx % 2 === 1 ? rgb(0.985, 0.985, 0.99) : rgb(1, 1, 1),
+      borderColor: borderLight,
+      borderWidth: 0.5,
+    });
+    const ry = y - 12;
+    let cx = MARGIN_X;
+    page.drawText(truncateToWidth(row.label, fontBold, 7.6, splitCols[0].width - 10), {
+      x: cx + 6,
+      y: ry,
+      size: 7.6,
+      font: fontBold,
+      color: darkText,
+    });
+    cx += splitCols[0].width;
+
+    drawRightText(page, row.countLabel, cx + splitCols[1].width - 5, ry, fontMono, 7.6, darkText);
+    cx += splitCols[1].width;
+
+    drawRightText(page, row.vatLabel, cx + splitCols[2].width - 5, ry, fontMono, 7.6, darkText);
+    cx += splitCols[2].width;
+
+    drawRightText(page, fmtNok(row.basis), cx + splitCols[3].width - 5, ry, fontMono, 7.6, darkText);
+    cx += splitCols[3].width;
+
+    drawRightText(page, fmtNok(row.vat), cx + splitCols[4].width - 5, ry, fontMono, 7.6, darkText);
+    cx += splitCols[4].width;
+
+    drawRightText(page, fmtNok(row.gross), cx + splitCols[5].width - 5, ry, fontMonoBold, 7.8, darkText);
+    y -= rh;
+  });
+
+  // Split Totals Row
+  page.drawRectangle({
+    x: MARGIN_X,
+    y: y - 19,
+    width: CONTENT_WIDTH,
+    height: 19,
+    color: bgSoft,
+    borderColor: borderDark,
+    borderWidth: 0.85,
+  });
+  const sTotY = y - 12.5;
+  page.drawText(safePdfText(`Sum kontering ${day.settlementCode}`), {
+    x: MARGIN_X + 6,
+    y: sTotY,
+    size: 7.8,
+    font: fontBold,
+    color: darkText,
+  });
+  const sBasisRight = MARGIN_X + splitCols[0].width + splitCols[1].width + splitCols[2].width + splitCols[3].width;
+  const sVatRight = sBasisRight + splitCols[4].width;
+  const sGrossRight = sVatRight + splitCols[5].width;
+  drawRightText(page, `${day.receiptCount} stk`, MARGIN_X + splitCols[0].width + splitCols[1].width - 5, sTotY, fontMonoBold, 7.6, darkText);
+  drawRightText(page, fmtNok(totalBasis), sBasisRight - 5, sTotY, fontMonoBold, 7.8, darkText);
+  drawRightText(page, fmtNok(day.outgoingVat), sVatRight - 5, sTotY, fontMonoBold, 7.8, darkText);
+  drawRightText(page, fmtNok(day.netTurnover), sGrossRight - 5, sTotY, fontMonoBold, 7.8, darkText);
+
+  y -= 30;
+  page.drawText(
+    safePdfText(
+      'Fiken-merknad: Bookinger føres mot KTO 3050 Salgsinntekt tjenester. Solgte gavekort (0 % MVA) føres mot KTO 2900/2970 Gavekortgjeld og inntektsføres ved innløsning.'
+    ),
+    {
+      x: MARGIN_X,
+      y,
+      size: 7.1,
+      font: fontRegular,
+      color: mutedText,
+    }
+  );
+
   // --- FEES SECTION AT THE BOTTOM ("GEBYRER") ---
-  y -= 36;
+  y -= 24;
   const feesSectionHeight = 68;
   if (y - feesSectionHeight < BOTTOM_SAFE_Y) {
     page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);

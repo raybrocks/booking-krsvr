@@ -51,10 +51,10 @@ KRS VR Arena disponerer 143 kvm fri bevegelsesflate uten kabler eller tunge rygg
 
 ## Gavekort (Digitale Gavekort på VR-opplevelser)
 - **Kjøps-URL:** https://www.krsvr.no/gavekort
-- **Konsept:** Kjøpes for et valgt antall personer (2–10 personer) basert på arenaens standard trappetrinnpriser (f.eks. 2 pers: 920 NOK, 3 pers: 1 185 NOK, 4 pers: 1 580 NOK, 6 pers: 2 310 NOK, 8 pers: 3 000 NOK).
-- **Gyldighet:** Gyldig i nøyaktig 12 måneder fra kjøpsdato.
-- **Levering:** Sendes umiddelbart per e-post til kjøper som digitalt gavekort med unik kode og utskriftsvennlig PDF (A4 brettekort).
-- **Innløsning:** Løses inn i online booking på https://www.krsvr.no/booking eller over disk i arenaen. Hvis gruppen blir flere enn gavekortet dekker, betales kun differansen. Blir de færre, forblir restsaldoen på koden.
+- **Konsept:** Kjøpes for et valgt antall personer (2–10 personer) basert på arenaens standard trappetrinnpriser (f.eks. 2 pers: 920 NOK, 3 pers: 1 185 NOK, 4 pers: 1 580 NOK, 6 pers: 2 310 NOK, 8 pers: 3 000 NOK). (1-personers gavekort fungerer som delbetaling ved booking av 2+ spillere.)
+- **Gyldighet:** Gyldig i 12 måneder fra valgt utsendelsesdato (eller kjøpsdato ved umiddelbar levering).
+- **Levering (kun e-post, ingen SMS):** Kjøper kan velge «Jeg gir den selv» (sendes umiddelbart til kjøpers e-post) eller «Send på e-post til mottaker» (sendes nå eller planlagt på valgt dato og hele klokketime inntil 30 dager frem). Kjøper mottar alltid umiddelbar kvittering og kopi. Alle gavekort kan også lastes ned som høyoppløselig fotokort (10 × 15 cm PNG, 300 DPI) for utskrift på fotobutikk, samt A4-utskrift.
+- **Innløsning:** Løses inn i online booking på https://www.krsvr.no/booking eller over disk i arenaen. Hvis gruppen blir flere enn gavekortet dekker, betales kun differansen ved utsjekk eller ved oppmøte. Blir de færre, forblir restsaldoen på koden.
 - **Kombinasjon:** Kan kombineres med rabattkoder (rabattkode reduserer prisen, gavekortet dekker beløpet).
 
 ## International Visitors & Multilingual Support (EN / DE / NL)

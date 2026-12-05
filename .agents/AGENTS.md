@@ -2,32 +2,19 @@
 
 Når du gjør endringer i kildekoden, spesielt for metadata, JSON-LD og semantikk, skal du alltid huske på følgende SEO- og AI-søk prinsipper for prosjektet:
 
-1. **Viktige søkeord:**
-   * Mixed Reality Kristiansand
-   * VR Escape Room Kristiansand
-   * Escape Room Kristiansand
-   * VR Kristiansand
-   * VR Arcade Kristiansand
-   * Arcade Kristiansand
-   * Zombie Shooter Kristiansand
-   * Tactical Arena Kristiansand
-   * Tactical Arena
-   * Mixed Reality Shooter
-   * Teambuilding Kristiansand
-   * Utdrikningslag Kristiansand
-   * Bachelor Party Kristiansand
-   * Bachelorette Party Kristiansand
-   * Bursdag Kristiansand
-   * Barnebursdag Kristiansand
-   * Firmaevent Kristiansand
-   * Kickoff Kristiansand
-   * Julebord Kristiansand
-   * VR On-site Kristiansand
-2. **Bevar eksisterende SEO:** Ikke overskriv eksisterende god metadata og struktur (f.eks. JSON-LD, sitemap, robots, alt-tekster) uten god grunn. Utvid heller med nye relevante nøkkelord.
-3. **Semantikk:** Hold strukturert og semantisk HTML (H1, H2, H3) vedlike, og ha alltid beskrivende alt-tekster for bilder.
-4. **Visuelt design:** Ikke gjør store visuelle endringer i UI eller tekster for SEO-ens skyld. Endringer bør gjøres "under the hood" der det er mulig (metadata, aria-labels, json-ld).
-5. **Kontekstuell bruk:** Innarbeid ord naturlig. Ikke fyll siden med overdreven "keyword stuffing". Fokus er på lokal tilstedeværelse på Lund i Kristiansand (`Industrigata 12, 4632 Kristiansand`, GPS: `58.152302, 8.025888`) og å formidle opplevelsestypene tydelig til AI og søkemotorer.
-6. **SEO/GEO-scanning og historisk målelogg (`docs/geo_ai_search_checklist.md`):**
+1. **Tematisk lokal relevans (ingen søkeordfyll):** Beskriv kjerneopplevelsene (trådløs Free-Roam VR, Mixed Reality, VR Escape Room, Tactical Arena, Zombie Shooter) og anledninger (teambuilding, firmaevent, kickoff, julebord, bursdag, utdrikningslag, VR On-site) på Lund i Kristiansand (`Industrigata 12, 4632 Kristiansand`, GPS: `58.152302, 8.025888`) i naturlig menneskespråk.
+   - **Aldri** legg til `<meta name="keywords">`, `keywords`-felter i JSON-LD, søkeordlister i `public/llms-full.txt`, eller lange SEO-oppsummeringer i `subjectOf.abstract`.
+   - **Aldri** legg interne SEO-, pris- eller agentinstrukser inn som kommentarer i `app/robots.ts` – filen skal kun inneholde crawl-regler og `sitemap`.
+2. **Strukturert data (JSON-LD) og anmeldelser (streng Google-policy):**
+   - **Aldri** dikt opp vurderingstall (`4.9`, `124`, `142` osv.) eller fiktive anmeldelser (som `"Fornøyd Kunde"`).
+   - **Aldri** legg inn `aggregateRating` eller `Review` på `Product`, `LocalBusiness` eller `EntertainmentBusiness` med tredjepartstall fra Google Maps / Tripadvisor. Bruk i stedet direkte lenker til de verifiserte profilene (`https://maps.app.goo.gl/JdnDJvuqd3rX9cDb8` og `https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html`).
+   - Ikke dupliser `EntertainmentBusiness` JSON-LD på forsider når `app/layout.tsx` allerede sender den globalt, og bruk `sameAs` kun for offisielle profiler (presseoppslag skal kun stå kort i `subjectOf` uten betalte/uverifiserte påstander).
+3. **Teknisk SEO, testdata og én sannhetskilde:**
+   - Testprodukter (f.eks. `test-vipps-game` / `Vipps test`) skal **alltid** filtreres bort via `lib/experiences.ts` før SSR/RSC, JSON-LD `ItemList`, `sitemap.xml` og offentlige API-er. `ItemList` på kategorisider skal samsvare 1:1 med spillene i den kategorien. Ikke etterlat ubrukte pris-/pakkekomponenter i kodebasen.
+   - Hold `<html lang>` korrekt per språk (`nb`/`no`, `en`, `de`, `nl`), bruk konsekvent `https://www.krsvr.no/...` i canonical/sitemap (aldri apex uten `www.`), oppretthold kun gjensidig og indekserbar `hreflang`, og bruk aldri dynamisk `new Date()` som «Sist oppdatert» på juridiske sider.
+   - Hold priser, kapasitet, `maxPlayers`, aldersgrenser, spillspråk, oppmøtetekst og areal konsistente mellom CMS (`Experience` og `Setting` – sjekk alltid om `Setting.general.termsContent` overstyrer kode), NO/EN/DE/NL-sider og `public/llms*.txt`.
+4. **Semantikk og design:** Hold strukturert HTML (`H1`, `H2`, `H3`) med beskrivende `alt`-tekster vedlike, uten unødvendige UI-endringer for SEO-ens skyld.
+5. **SEO/GEO-scanning og historisk målelogg (`docs/geo_ai_search_checklist.md`):**
    Når brukeren ber om en ny SEO/GEO-scanning, skal agenten sjekke og oppdatere både hovedoversikten (`Status nå`) og den nedfellbare historiske tidslinjen i Seksjon 0.A, samt tabellene i Seksjon 0.C–0.E i `docs/geo_ai_search_checklist.md` for:
    - Antall sider i `https://www.krsvr.no/sitemap.xml`
    - Refererende domener (`"krsvr.no" -site:krsvr.no` og `"Krs VR Arena" -site:krsvr.no`) + Tranco Domain Rank (`https://tranco-list.eu/api/ranks/domain/<domene>`)
@@ -39,9 +26,9 @@ Når du gjør endringer i kildekoden, spesielt for metadata, JSON-LD og semantik
    - **Håndtering av bot-beskyttelse og fallback til `/browser`:**
      Dersom vanlige skript eller HTTP-kall stoppes av bot-filter (DataDome, Cloudflare, CAPTCHA e.l.) ved innhenting av anmeldelser og rangering (f.eks. på TripAdvisor eller Google Maps), **SKAL** agenten automatisk sende ut en `/browser`-subagent for å forsøke å navigere og lese av de reelle tallene.
      Dersom heller ikke `/browser`-subagenten lykkes med å hente ut tallene, skal agenten **aldri** gjette eller videreføre forrige målings tall i det stille. Målingen skal da eksplisitt flagges i rapporten som *«⚠️ Ikke avlest (blokkert av bot-filter)»*, og agenten skal be brukeren om manuell bekreftelse.
-7. **Vedlikehold av `llms.txt` og `llms-full.txt` (AI-agenter og LLM-standard):**
+6. **Vedlikehold av `llms.txt` og `llms-full.txt` (AI-agenter og LLM-standard):**
    Hver gang det gjøres endringer i priser, kapasiteter, åpningstider, bar-/matkonsepter, regler for medbrakt eller nye opplevelser, **SKAL** både `public/llms.txt` og `public/llms-full.txt` oppdateres tilsvarende, slik at AI-agenter og språkmodeller alltid har oppdatert, presis og fullstendig forretningslogikk.
-8. **Nye Escape Rooms og registrering på World of Escapes & WhereToEscape:**
+7. **Nye Escape Rooms og registrering på World of Escapes & WhereToEscape:**
    Hver gang et nytt Escape Room opprettes eller legges til i kildekoden eller databasen (f.eks. i Prisma-skjema, `llms.txt`, eller på `/vr-opplevelser/escape-room`), **SKAL** hovedagenten alltid prompte brukeren proaktivt og spørre om `/browser`-subagenten skal sendes ut for å registrere det nye rommet på World of Escapes (`https://no.worldofescapes.com/add_quests/new`) og oppdatere WhereToEscape. Dette sikrer at arenaen opprettholder sitt dominerende fotavtrykk (40 %+ av rommene i byen) og direkte siteringer i AI-søk på escape rooms i Kristiansand.
 
 # Utvikling og Kjøring
@@ -76,10 +63,14 @@ Når du gjør endringer i kildekoden, spesielt for metadata, JSON-LD og semantik
 
 # Tone of Voice og Språk
 1. **Rolig og profesjonell varm tone:** Tekster på nettsiden og i alle e-poster skal alltid skrives i en rolig, profesjonell, trygg og varm tone.
-2. **Unngå overentusiasme og klisjeer:** Ikke bruk overentusiastiske vendinger som «uforglemmelig VR-opplevelse», «fantastisk opplevelse», «rå opplevelse fra første sekund» eller livlige emojier i overskrifter/brødtekst (f.eks. 🎉, 🎮, 🎯, ✨).
+2. **Ingen AI-slop, klisjeer eller gjentakelser:** Skriv konkret og nøkternt kundespråk uten emojier i overskrifter/brødtekst (🎉, 🎮, 🎯, ✨) og uten tomme reklamefraser som «uforglemmelig», «fantastisk opplevelse», «rå opplevelse», «som begeistrer», «alle snakker om», «genuint digger» eller «kveld dere sent glemmer». Ikke gjenta det samme salgsargumentet i både intro, kort og FAQ på samme side.
 3. **Trygge og imøtekommende formuleringer:** Bruk formuleringer som «Vi gleder oss til å ta imot dere».
 4. **Oppmøtetekst:** Bruk alltid «Møt presist for å ikke miste spilletid.» i stedet for referanser til 10–15 minutter før med klokke-emojier.
 5. **Navneliste og justering i kvittering:** Formuler tydelig at kunden kan justere antall og navneliste helt frem til ankomst, men at sene endringer ved oppmøte kan skape forsinkelser og redusert spilletid.
+6. **Saklighet og forbud mot absolutte/udokumenterte løfter:**
+   - **Aldri** skriv medisinske eller absolutte garantier som «eliminerer bevegelsessyke», «garantert god stemning», «ingen opplever dødtid», «absolutt alle» eller «100 % autonomt». Beskriv reell effekt saklig (f.eks. at fysisk free-roam-bevegelse *reduserer risikoen* for bevegelsessyke betydelig).
+   - **Aldri** bruk udokumenterte superlativer som «største», «eneste», «mest populære», «mest sosiale» eller «toppmoderne», og ikke oppgi priser/utmerkelser som om arenaen lokalt har vunnet dem når det gjelder selve spillet.
+   - Hver tredjepartsreferanse (presse, partnerlenker, kundelogoer) skal være etterprøvbar og godkjent.
 
 # Database og Supabase Data API (Krav fra 30. oktober)
 1. **Obligatoriske GRANTs for nye tabeller:** Hver gang en ny tabell opprettes i `public`-skjemaet (i SQL-migrasjoner, skript eller databaseendringer), **MÅ** det alltid inkluderes eksplisitte `GRANT`-setninger i samme migrasjon:
@@ -100,7 +91,7 @@ Når du gjør endringer i kildekoden, spesielt for metadata, JSON-LD og semantik
      - De som har pause følger med på storskjerm (spectator), sjekker scorecards, tar en forfriskning og legger taktikk.
      - Felles kåring av vinnerlaget på slutten.
      - Alle opplever å delta på samme arrangement hele tiden &mdash; aldri isolert oppdelt i parallelle 4-timers økter.
-     - **Dokumentert erfaring og trygghet for arrangøren:** Ved grupper på flere enn 10 personer har vi solid erfaring med profesjonelt oppsett av turneringer. Vår erfaring er at kolleger i alle aldre og med ulik teknisk bakgrunn engasjerer seg like sterkt fra første minutt (ingen gaming-erfaring kreves, dedikerte spillverter veileder trygt).
+     - **Dokumentert erfaring og trygghet for arrangøren:** Ved grupper over bookinggrensen har vi solid erfaring med turneringsoppsett. Vår erfaring er at kolleger med ulik alder og bakgrunn raskt kommer inn i spillet med støtte fra spillverten (ingen gaming-erfaring kreves).
 2. **Bar og Servering (Kun ved forhåndsbestilling):**
    - Baren er ikke fast åpen drop-in, men klargjøres ved forhåndsbestilling til arrangementer.
    - **Pakke 1 (Øl & Cider):** Kald Tuborg, Corona Extra, Bacardi Breezer og mineralvann. Veldig trygt og uformelt med tanke på utstyr.
