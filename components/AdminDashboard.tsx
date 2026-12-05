@@ -196,6 +196,7 @@ export default function AdminDashboard() {
     direction: "asc",
   });
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [archiveTimeFilter, setArchiveTimeFilter] = useState<"upcoming" | "past">("past");
   const [dateFilter, setDateFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [backlogHorizon, setBacklogHorizon] = useState<BacklogHorizon>("next_30_days");
@@ -506,6 +507,17 @@ export default function AdminDashboard() {
     }
   }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab === "upcoming") {
+      setSortConfig({ key: "dateTime", direction: "asc" });
+    } else if (activeTab === "archive") {
+      setSortConfig({
+        key: "dateTime",
+        direction: archiveTimeFilter === "upcoming" ? "asc" : "desc",
+      });
+    }
+  }, [activeTab, archiveTimeFilter]);
+
   const handleVippsAction = async (
     bookingId: string,
     action: "capture" | "cancel" | "refund",
@@ -707,21 +719,32 @@ export default function AdminDashboard() {
     setSortConfig({ key, direction });
   };
 
+  const todayYmd = React.useMemo(() => {
+    const now = new Date(currentTime);
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }, [currentTime]);
+
   const filteredAndSortedBookings = React.useMemo(() => {
     let result = [...bookings];
 
     if (activeTab === "upcoming") {
-      const now = new Date(currentTime);
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, "0");
-      const day = String(now.getDate()).padStart(2, "0");
-      const todayStr = `${year}-${month}-${day}`;
-
       result = result.filter(
-        (booking) => booking.status === "confirmed" && booking.date >= todayStr && booking.bookingType !== "system"
+        (booking) =>
+          booking.status === "confirmed" &&
+          booking.date >= todayYmd &&
+          booking.bookingType !== "system"
       );
     } else {
-      result = result.filter((booking) => booking.bookingType !== "system");
+      result = result.filter((booking) => {
+        if (booking.bookingType === "system") return false;
+        if (dateFilter) return true;
+        return archiveTimeFilter === "upcoming"
+          ? booking.date >= todayYmd
+          : booking.date < todayYmd;
+      });
     }
 
     if (activeTab === "archive" && statusFilter !== "all") {
@@ -789,7 +812,17 @@ export default function AdminDashboard() {
     });
 
     return result;
-  }, [bookings, sortConfig, statusFilter, dateFilter, searchQuery, activeTab, currentTime, experiencesMap]);
+  }, [
+    bookings,
+    sortConfig,
+    statusFilter,
+    dateFilter,
+    searchQuery,
+    activeTab,
+    archiveTimeFilter,
+    todayYmd,
+    experiencesMap,
+  ]);
 
   const filteredClosedItems = React.useMemo(() => {
     if (activeTab !== "upcoming") return [] as ClosedScheduleItem[];
@@ -1494,6 +1527,44 @@ export default function AdminDashboard() {
         <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 xl:px-8 pt-6 space-y-6">
           {(activeTab === "upcoming" || activeTab === "archive") && (
             <div className="space-y-5">
+              {activeTab === "archive" && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-zinc-400 tabular-nums">
+                    {filteredAndSortedBookings.length}{" "}
+                    {filteredAndSortedBookings.length === 1 ? "booking" : "bookinger"}
+                  </span>
+
+                  <div
+                    role="group"
+                    aria-label="Filtrer arkiv på kommende eller tidligere"
+                    className="inline-flex items-center rounded-full bg-[#111114] border border-white/[0.1] p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setArchiveTimeFilter("upcoming")}
+                      className={`apple-press rounded-full px-4 py-1.5 text-xs sm:text-sm transition-all cursor-pointer ${
+                        archiveTimeFilter === "upcoming"
+                          ? "bg-white text-black font-semibold shadow-sm"
+                          : "text-zinc-400 hover:text-zinc-200 font-medium"
+                      }`}
+                    >
+                      Kommende
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setArchiveTimeFilter("past")}
+                      className={`apple-press rounded-full px-4 py-1.5 text-xs sm:text-sm transition-all cursor-pointer ${
+                        archiveTimeFilter === "past"
+                          ? "bg-white text-black font-semibold shadow-sm"
+                          : "text-zinc-400 hover:text-zinc-200 font-medium"
+                      }`}
+                    >
+                      Tidligere
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Calm Search & Filter Bar */}
               <div className="apple-surface rounded-2xl p-3 flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
                 <div className="relative flex-1 min-w-0">
@@ -1513,7 +1584,13 @@ export default function AdminDashboard() {
                     <input
                       type="date"
                       value={dateFilter}
-                      onChange={(e) => setDateFilter(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDateFilter(val);
+                        if (activeTab === "archive" && val) {
+                          setArchiveTimeFilter(val >= todayYmd ? "upcoming" : "past");
+                        }
+                      }}
                       className="bg-transparent text-xs sm:text-sm text-white focus:outline-none min-w-0"
                     />
                   </label>
