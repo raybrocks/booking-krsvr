@@ -40,6 +40,9 @@ Når du gjør endringer i kildekoden, spesielt for metadata, JSON-LD og semantik
    - **3. Push:** Når alt passerer med null feil, legg til endringer (`git add`), opprett en presis commit-melding og kjør `git push origin main`.
    - **Unngå unødvendig dobbeltkjøring:** Dersom `npm run lint` og `npm run build` allerede nettopp er kjørt med 0 feil i samme sesjon og **ingen kodefiler er endret siden da**, skal agenten ikke kaste bort tid på å kjøre `lint` og `build` enda en gang når brukeren skriver `lbp`, men gå direkte til `git add`, `git commit` og `git push origin main`.
    - **VIKTIG OM GSC / INDEKSERING:** Kjør **IKKE** `npm run gsc:submit` automatisk ved push! Overdreven innsending av sitemap og re-indeksering kan føre til at Google nedprioriterer eller kvotestenger domenet. GSC-innsending skal **KUN** kjøres når brukeren eksplisitt ber om det (f.eks. «send til gsc» eller «meld inn til google»).
+3. **UI, skjemaer og mobil-tilgjengelighet (iOS Safari auto-zoom):**
+   - Alle tekstfelt (`<input>`, `<textarea>` og `<select>`) skal ha minst `16px` skriftstørrelse på mobil/touch (bruk f.eks. `text-base sm:text-sm` ved nye skjemaer). En global sikkerhetsregel utenfor `@layer` ligger også i `app/globals.css` for mobil/touch (`@media (hover: none) and (pointer: coarse), (max-width: 767px)`).
+   - Bruk **aldri** viewport-lås (`maximum-scale=1`, `maximumScale: 1` eller `user-scalable=no`) — vanlig klype-zoom og tilgjengelighet skal alltid bevares.
 
 # E-postmaler og Forhåndsvisning
 1. **React Email:** Alle nye e-postmaler skal bygges som modulære React Email-komponenter under `components/emails/` og benytte `EmailLayout.tsx`.
