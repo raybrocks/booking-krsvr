@@ -222,16 +222,13 @@ export default function GiftCardPurchaseView() {
 
       <div className="relative max-w-6xl mx-auto">
         {/* Clean Editorial Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
           <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em] bg-[#121216] text-[#D4AF37] border border-[#C9A45C]/30 mb-5">
             Gavekort &middot; KRS VR Arena
           </span>
-          <h1
-            className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#FAF6EE] leading-[1.12] mb-4"
-            style={{ fontFamily: 'var(--font-gift-serif), Georgia, serif' }}
-          >
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#FAF6EE] leading-[1.12] mb-4">
             Den beste gaven man kan gi er{' '}
-            <span className="italic text-[#E5C77B]">opplevelser sammen.</span>
+            <span className="text-[#E5C77B]">opplevelser sammen.</span>
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
             Velg antall spillere, legg til en personlig hilsen og bestem om gavekortet skal sendes direkte på e-post eller lastes ned som fotokort for print.
@@ -239,12 +236,12 @@ export default function GiftCardPurchaseView() {
         </div>
 
         {/* Main 2-column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left Form (7 cols) */}
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 space-y-10 sm:space-y-12"
           >
             {/* STEP 1: Players */}
             <section className="bg-[#101014] border border-zinc-800/90 rounded-2xl p-5 sm:p-7">
@@ -635,36 +632,36 @@ export default function GiftCardPurchaseView() {
           </form>
 
           {/* Right Column: Live Mockup Preview (5 cols) */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-8">
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                   Forhåndsvisning
                 </span>
 
-                <div className="inline-flex rounded-full bg-[#111115] border border-zinc-800 p-1">
+                <div className="grid grid-cols-2 sm:inline-flex sm:w-auto rounded-full bg-[#111115] border border-zinc-800 p-1">
                   <button
                     type="button"
                     onClick={() => setPreviewTab('email')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                       previewTab === 'email'
                         ? 'bg-[#C9A45C] text-[#09090B]'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
-                    <Mail size={12} />
+                    <Mail size={13} />
                     E-post
                   </button>
                   <button
                     type="button"
                     onClick={() => setPreviewTab('photo')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                       previewTab === 'photo'
                         ? 'bg-[#C9A45C] text-[#09090B]'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
-                    <ImageIcon size={12} />
+                    <ImageIcon size={13} />
                     Fotokort 10 × 15 cm
                   </button>
                 </div>

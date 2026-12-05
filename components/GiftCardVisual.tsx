@@ -33,7 +33,7 @@ export default function GiftCardVisual({
 
   return (
     <div
-      className={`relative w-full aspect-[3/2] rounded-xl bg-[#070709] text-[#F5F0E6] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] overflow-hidden select-none ${
+      className={`relative w-full sm:aspect-[3/2] flex flex-col rounded-xl bg-[#070709] text-[#F5F0E6] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] select-none ${
         compact ? 'p-3 sm:p-3.5' : 'p-4 sm:p-5'
       }`}
       style={{
@@ -42,11 +42,11 @@ export default function GiftCardVisual({
       }}
     >
       {/* Outer Champagne-Gold Hairline Border */}
-      <div className="relative w-full h-full border border-[#C9A45C]/85 rounded-lg p-1.5 sm:p-2 bg-[#0A0A0D]">
+      <div className="relative flex-1 flex flex-col border border-[#C9A45C]/85 rounded-lg p-1.5 sm:p-2 bg-[#0A0A0D]">
         {/* Inner Gold Hairline Border */}
         <div
-          className={`relative w-full h-full border border-[#C9A45C]/35 rounded-md flex flex-col justify-between ${
-            compact ? 'px-3.5 py-3 sm:px-4 sm:py-3.5' : 'px-4 py-4 sm:px-6 sm:py-5'
+          className={`relative flex-1 flex flex-col justify-between gap-3 sm:gap-2 border border-[#C9A45C]/35 rounded-md ${
+            compact ? 'px-3.5 py-3.5 sm:px-4 sm:py-3.5' : 'px-4 py-4 sm:px-6 sm:py-5'
           }`}
         >
           {/* Corner Ornaments */}

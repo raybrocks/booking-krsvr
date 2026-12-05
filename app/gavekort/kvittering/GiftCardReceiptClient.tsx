@@ -125,10 +125,7 @@ export default function GiftCardReceiptClient() {
           <span className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold block mb-1.5">
             Betaling bekreftet
           </span>
-          <h1
-            className="text-2xl sm:text-4xl font-semibold text-[#FAF6EE]"
-            style={{ fontFamily: 'var(--font-gift-serif), Georgia, serif' }}
-          >
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#FAF6EE]">
             Takk for ditt kjøp, {giftCard.buyerName}
           </h1>
           <p className="text-sm text-zinc-400 mt-2">
