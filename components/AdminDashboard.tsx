@@ -155,7 +155,10 @@ const getBacklogDateBounds = (todayStr: string, horizon: BacklogHorizon) => {
 
   switch (horizon) {
     case "this_week":
-      return { start: todayStr, end: addDaysUtcStr(todayStr, 7 - dayNum) };
+      return {
+        start: addDaysUtcStr(todayStr, 1 - dayNum),
+        end: addDaysUtcStr(todayStr, 7 - dayNum),
+      };
     case "next_week":
       return {
         start: addDaysUtcStr(todayStr, 8 - dayNum),
@@ -199,7 +202,7 @@ export default function AdminDashboard() {
   const [archiveTimeFilter, setArchiveTimeFilter] = useState<"upcoming" | "past">("past");
   const [dateFilter, setDateFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [backlogHorizon, setBacklogHorizon] = useState<BacklogHorizon>("next_30_days");
+  const [backlogHorizon, setBacklogHorizon] = useState<BacklogHorizon>("this_week");
   const [experiencesMap, setExperiencesMap] = useState<Record<string, string>>({});
   const [experiencesList, setExperiencesList] = useState<any[]>([]);
   const [pricingTiers, setPricingTiers] = useState<Record<string, number> | undefined>(undefined);
@@ -861,10 +864,13 @@ export default function AdminDashboard() {
     ).padStart(2, "0")}`;
     const { start, end } = getBacklogDateBounds(todayStr, backlogHorizon);
 
+    const isWholeWeek = backlogHorizon === "this_week";
     let amount = 0;
     let count = 0;
     let players = 0;
     let prepaidAmount = 0;
+    let paidAmount = 0;
+    let remainingAmount = 0;
 
     for (const b of bookings) {
       if (b.status !== "confirmed" || !b.date || b.date < start) continue;
@@ -872,15 +878,31 @@ export default function AdminDashboard() {
       const p = getBookingPaymentBreakdown(b);
       if (p.isSystem || p.isCancelled || p.isRefunded) continue;
 
-      if (p.remaining > 0) {
-        amount += p.remaining;
+      if (isWholeWeek) {
+        amount += p.netRevenue;
         count += 1;
         players += Number(b.players || 0);
+        paidAmount += p.vippsPaid + p.paidGiftCardUsed + p.terminalPaid;
+        remainingAmount += p.remaining;
+      } else {
+        if (p.remaining > 0) {
+          amount += p.remaining;
+          count += 1;
+          players += Number(b.players || 0);
+        }
+        prepaidAmount += p.vippsPaid + p.paidGiftCardUsed;
       }
-      prepaidAmount += p.vippsPaid + p.paidGiftCardUsed;
     }
 
-    return { amount, count, players, prepaidAmount };
+    return {
+      amount,
+      count,
+      players,
+      prepaidAmount,
+      paidAmount,
+      remainingAmount,
+      isWholeWeek,
+    };
   }, [bookings, backlogHorizon, currentTime]);
 
   if (loading) {
@@ -1637,19 +1659,41 @@ export default function AdminDashboard() {
                 <div className="apple-surface rounded-2xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-zinc-400">
-                      Estimert backlog basert på bookinger
+                      {backlogStats.isWholeWeek
+                        ? "Estimert omsetning denne uken"
+                        : "Estimert backlog basert på bookinger"}
                     </div>
                     <div className="apple-display text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1">
                       {Math.round(backlogStats.amount).toLocaleString("nb-NO")} kr
                     </div>
                     <div className="text-xs text-zinc-400 tabular-nums mt-1">
                       {backlogStats.count} {backlogStats.count === 1 ? "booking" : "bookinger"} ·{" "}
-                      {backlogStats.players} spillere · Ikke forhåndsbetalt
-                      {backlogStats.prepaidAmount > 0 && (
-                        <span className="text-zinc-500">
-                          {" "}
-                          · {Math.round(backlogStats.prepaidAmount).toLocaleString("nb-NO")} kr forhåndsbetalt
-                        </span>
+                      {backlogStats.players} spillere
+                      {backlogStats.isWholeWeek ? (
+                        <>
+                          {backlogStats.paidAmount > 0 && (
+                            <span className="text-zinc-500">
+                              {" "}
+                              · {Math.round(backlogStats.paidAmount).toLocaleString("nb-NO")} kr betalt
+                            </span>
+                          )}
+                          {backlogStats.remainingAmount > 0 && (
+                            <span className="text-zinc-500">
+                              {" "}
+                              · {Math.round(backlogStats.remainingAmount).toLocaleString("nb-NO")} kr gjenstår
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {" "}· Ikke forhåndsbetalt
+                          {backlogStats.prepaidAmount > 0 && (
+                            <span className="text-zinc-500">
+                              {" "}
+                              · {Math.round(backlogStats.prepaidAmount).toLocaleString("nb-NO")} kr forhåndsbetalt
+                            </span>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>

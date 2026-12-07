@@ -1,10 +1,19 @@
 import React from 'react';
-import { Cormorant_Garamond } from 'next/font/google';
+import localFont from 'next/font/local';
 
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
+const cormorant = localFont({
+  src: [
+    {
+      path: '../../assets/fonts/CormorantGaramond-SemiBold.ttf',
+      weight: '600',
+      style: 'normal',
+    },
+    {
+      path: '../../assets/fonts/CormorantGaramond-Italic.ttf',
+      weight: '600',
+      style: 'italic',
+    },
+  ],
   variable: '--font-gift-serif',
   display: 'swap',
 });
