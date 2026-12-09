@@ -431,6 +431,47 @@ export default function ShiftManager() {
 
       {view === 'timetracking' && (
         <>
+          {/* Summary Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+            <div className="apple-surface rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-zinc-400 text-sm font-medium">Ukesoversikt (Uke {displayWeekData.week}{displayWeekData.year !== (new Date()).getFullYear() ? ` ${displayWeekData.year}` : ''})</h3>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setWeekOffset(prev => prev - 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronLeft className="w-4 h-4"/></button>
+                  <button type="button" onClick={() => setWeekOffset(0)} className="apple-press text-xs font-medium text-zinc-400 hover:text-white px-2 py-1.5">I dag</button>
+                  <button type="button" onClick={() => setWeekOffset(prev => prev + 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronRight className="w-4 h-4"/></button>
+                </div>
+              </div>
+              <div className="flex items-end gap-3">
+                <span className="apple-display text-3xl font-semibold text-white tabular-nums">{weekHours.toFixed(1)}t</span>
+                {weekEvening > 0 && (
+                  <span className="text-sm font-medium text-zinc-400 mb-1">
+                    Hvorav {weekEvening.toFixed(1)}t kveldstillegg
+                  </span>
+                )}
+              </div>
+            </div>
+            
+            <div className="apple-surface rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-zinc-400 text-sm font-medium capitalize">Månedsoversikt ({displayMonthData.monthName} {displayMonthData.year})</h3>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setMonthOffset(prev => prev - 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronLeft className="w-4 h-4"/></button>
+                  <button type="button" onClick={() => setMonthOffset(0)} className="apple-press text-xs font-medium text-zinc-400 hover:text-white px-2 py-1.5">I dag</button>
+                  <button type="button" onClick={() => setMonthOffset(prev => prev + 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronRight className="w-4 h-4"/></button>
+                </div>
+              </div>
+              <div className="flex items-end gap-3">
+                <span className="apple-display text-3xl font-semibold text-white tabular-nums">{monthHours.toFixed(1)}t</span>
+                {monthEvening > 0 && (
+                  <span className="text-sm font-medium text-zinc-400 mb-1">
+                    Hvorav {monthEvening.toFixed(1)}t kveldstillegg
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="apple-surface rounded-2xl p-4 sm:p-6 max-w-full overflow-hidden">
             <h2 className="text-lg font-medium text-white mb-4">Timeføring</h2>
             <form onSubmit={handleLogTime} className="flex flex-col gap-4 w-full max-w-full">
@@ -635,47 +676,6 @@ export default function ShiftManager() {
                     )}
                   </tbody>
                 </table>
-              </div>
-            </div>
-          </div>
-          
-          {/* Summary Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-            <div className="apple-surface rounded-2xl p-4 sm:p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-zinc-400 text-sm font-medium">Ukesoversikt (Uke {displayWeekData.week}{displayWeekData.year !== (new Date()).getFullYear() ? ` ${displayWeekData.year}` : ''})</h3>
-                <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setWeekOffset(prev => prev - 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronLeft className="w-4 h-4"/></button>
-                  <button type="button" onClick={() => setWeekOffset(0)} className="apple-press text-xs font-medium text-zinc-400 hover:text-white px-2 py-1.5">I dag</button>
-                  <button type="button" onClick={() => setWeekOffset(prev => prev + 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronRight className="w-4 h-4"/></button>
-                </div>
-              </div>
-              <div className="flex items-end gap-3">
-                <span className="apple-display text-3xl font-semibold text-white tabular-nums">{weekHours.toFixed(1)}t</span>
-                {weekEvening > 0 && (
-                  <span className="text-sm font-medium text-zinc-400 mb-1">
-                    Hvorav {weekEvening.toFixed(1)}t kveldstillegg
-                  </span>
-                )}
-              </div>
-            </div>
-            
-            <div className="apple-surface rounded-2xl p-4 sm:p-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-zinc-400 text-sm font-medium capitalize">Månedsoversikt ({displayMonthData.monthName} {displayMonthData.year})</h3>
-                <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setMonthOffset(prev => prev - 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronLeft className="w-4 h-4"/></button>
-                  <button type="button" onClick={() => setMonthOffset(0)} className="apple-press text-xs font-medium text-zinc-400 hover:text-white px-2 py-1.5">I dag</button>
-                  <button type="button" onClick={() => setMonthOffset(prev => prev + 1)} className="apple-press p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"><ChevronRight className="w-4 h-4"/></button>
-                </div>
-              </div>
-              <div className="flex items-end gap-3">
-                <span className="apple-display text-3xl font-semibold text-white tabular-nums">{monthHours.toFixed(1)}t</span>
-                {monthEvening > 0 && (
-                  <span className="text-sm font-medium text-zinc-400 mb-1">
-                    Hvorav {monthEvening.toFixed(1)}t kveldstillegg
-                  </span>
-                )}
               </div>
             </div>
           </div>
