@@ -1586,7 +1586,7 @@ export default function AdminDashboard() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 max-w-full overflow-x-clip flex flex-col pb-32 xl:pb-16">
+      <div className="flex-1 min-w-0 max-w-full overflow-x-clip flex flex-col pb-24 xl:pb-16">
         {/* Sticky Translucent Mobile/Tablet Chrome + Desktop Header */}
         <header className="apple-chrome sticky top-0 z-30 border-b border-white/[0.08] px-4 sm:px-6 xl:px-8 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -1948,10 +1948,10 @@ export default function AdminDashboard() {
       </div>
 
       {/* Mobile Floating Liquid-Glass Bottom Dock (Apple iOS pattern) */}
-      <div className="xl:hidden fixed inset-x-0 bottom-0 z-30 pointer-events-none px-3 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] bg-gradient-to-t from-black/90 via-black/45 to-transparent">
+      <div className="xl:hidden fixed inset-x-0 bottom-0 z-30 pointer-events-none px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.875rem)] bg-gradient-to-t from-black/80 via-black/30 to-transparent">
         <nav
           aria-label="Mobil navigasjon"
-          className="pointer-events-auto apple-dock mx-auto w-full max-w-md rounded-full p-1.5 grid grid-cols-4 gap-1"
+          className="pointer-events-auto apple-dock mx-auto w-full max-w-[390px] rounded-full p-1 grid grid-cols-4 gap-0.5"
         >
           <button
             type="button"
@@ -1960,63 +1960,63 @@ export default function AdminDashboard() {
               setSortConfig({ key: "dateTime", direction: "asc" });
             }}
             aria-current={activeTab === "upcoming" ? "page" : undefined}
-            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1.5 py-2 rounded-full text-[10.5px] sm:text-[11px] font-medium transition-all duration-150 cursor-pointer ${
+            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "upcoming"
-                ? "bg-white/[0.14] text-white font-semibold border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.35)]"
-                : "border border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.13] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Clock4 className="w-5 h-5 shrink-0" strokeWidth={activeTab === "upcoming" ? 2.2 : 1.75} />
-            <span className="truncate max-w-full leading-tight">Kommende</span>
+            <Clock4 className="w-[18px] h-[18px] shrink-0" strokeWidth={activeTab === "upcoming" ? 2.1 : 1.75} />
+            <span className="truncate max-w-full">Kommende</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("archive")}
             aria-current={activeTab === "archive" ? "page" : undefined}
-            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1.5 py-2 rounded-full text-[10.5px] sm:text-[11px] font-medium transition-all duration-150 cursor-pointer ${
+            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "archive"
-                ? "bg-white/[0.14] text-white font-semibold border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.35)]"
-                : "border border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.13] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <ListOrdered className="w-5 h-5 shrink-0" strokeWidth={activeTab === "archive" ? 2.2 : 1.75} />
-            <span className="truncate max-w-full leading-tight">Arkiv</span>
+            <ListOrdered className="w-[18px] h-[18px] shrink-0" strokeWidth={activeTab === "archive" ? 2.1 : 1.75} />
+            <span className="truncate max-w-full">Arkiv</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("inquiries")}
             aria-current={activeTab === "inquiries" ? "page" : undefined}
-            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1.5 py-2 rounded-full text-[10.5px] sm:text-[11px] font-medium transition-all duration-150 cursor-pointer ${
+            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "inquiries"
-                ? "bg-white/[0.14] text-white font-semibold border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.35)]"
-                : "border border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.13] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <MailQuestion className="w-5 h-5 shrink-0" strokeWidth={activeTab === "inquiries" ? 2.2 : 1.75} />
+              <MailQuestion className="w-[18px] h-[18px] shrink-0" strokeWidth={activeTab === "inquiries" ? 2.1 : 1.75} />
               {newInquiriesCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-black text-[10px] font-bold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-black text-[9.5px] font-bold flex items-center justify-center tabular-nums">
                   {newInquiriesCount}
                 </span>
               )}
             </span>
-            <span className="truncate max-w-full leading-tight">Forespørsler</span>
+            <span className="truncate max-w-full">Forespørsler</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
             aria-current={activeTab === "settings" ? "page" : undefined}
-            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1.5 py-2 rounded-full text-[10.5px] sm:text-[11px] font-medium transition-all duration-150 cursor-pointer ${
+            className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "settings"
-                ? "bg-white/[0.14] text-white font-semibold border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.35)]"
-                : "border border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.13] text-white"
+                : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Settings className="w-5 h-5 shrink-0" strokeWidth={activeTab === "settings" ? 2.2 : 1.75} />
-            <span className="truncate max-w-full leading-tight">Innstillinger</span>
+            <Settings className="w-[18px] h-[18px] shrink-0" strokeWidth={activeTab === "settings" ? 2.1 : 1.75} />
+            <span className="truncate max-w-full">Innstillinger</span>
           </button>
         </nav>
       </div>
