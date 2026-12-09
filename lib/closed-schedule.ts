@@ -112,6 +112,16 @@ function addDaysUtc(dateStr: string, days: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+const LEGACY_MANUAL_BLOCK_NOTE = 'manuelt sperret fra special dates & exceptions';
+
+export function normalizeClosedReason(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.toLowerCase() === LEGACY_MANUAL_BLOCK_NOTE) return '';
+  return trimmed;
+}
+
 function isStandaloneManualSlotBlock(booking: any): boolean {
   if (!booking || booking.status === 'cancelled' || booking.status === 'terminated') return false;
   if (booking.parentBookingId) return false;
@@ -137,41 +147,66 @@ export interface ClosedScheduleItem {
   title: string;
   metaLine: string;
   detailLine: string;
+  reason: string;
+  dates: string[];
+  bookingIds: string[];
+  slotTimes: string[];
+  spanDescription: string;
   searchableText: string;
 }
 
 /**
  * Builds deduplicated, merged "Stengt for booking" schedule entries from:
- * 1) Consecutive full closed days in `specialHours` (arrays with length 0)
- * 2) Standalone manual slot blocks per date (merging adjacent slots on the same date)
+ * 1) Consecutive full closed days in `specialHours` (arrays with length 0) sharing the same reason
+ * 2) Standalone manual slot blocks per date (merging adjacent slots when they share the same reason)
  */
 export function buildClosedScheduleItems({
   bookings,
   specialHours,
+  closedDayNotes,
   todayStr,
 }: {
   bookings: any[];
   specialHours: Record<string, string[]> | null | undefined;
+  closedDayNotes?: Record<string, string> | null;
   todayStr: string;
 }): ClosedScheduleItem[] {
   const items: ClosedScheduleItem[] = [];
   const fullClosedDateSet = new Set<string>();
 
-  // 1. Collect & merge consecutive full closed days (`specialHours[date] === []`)
+  // 1. Collect & merge consecutive full closed days (`specialHours[date] === []`) with matching reason
   const closedDayDates = Object.entries(specialHours || {})
     .filter(([date, times]) => date >= todayStr && Array.isArray(times) && times.length === 0)
     .map(([date]) => date)
     .sort();
 
-  const daySpans: Array<{ start: string; end: string; count: number }> = [];
+  const daySpans: Array<{
+    start: string;
+    end: string;
+    count: number;
+    dates: string[];
+    reason: string;
+    reasonKey: string;
+  }> = [];
+
   for (const date of closedDayDates) {
     fullClosedDateSet.add(date);
+    const reason = normalizeClosedReason(closedDayNotes?.[date]);
+    const reasonKey = reason.toLowerCase();
     const last = daySpans[daySpans.length - 1];
-    if (last && addDaysUtc(last.end, 1) === date) {
+    if (last && addDaysUtc(last.end, 1) === date && last.reasonKey === reasonKey) {
       last.end = date;
       last.count += 1;
+      last.dates.push(date);
     } else {
-      daySpans.push({ start: date, end: date, count: 1 });
+      daySpans.push({
+        start: date,
+        end: date,
+        count: 1,
+        dates: [date],
+        reason,
+        reasonKey,
+      });
     }
   }
 
@@ -182,6 +217,8 @@ export function buildClosedScheduleItems({
     const endWeekday = getNorwegianWeekday(span.end);
 
     if (span.count === 1) {
+      const spanDescription = `${startWeekday} ${startParts.dayNumber}. ${startParts.monthLower}`;
+      const detailLine = span.reason || 'Stengt i åpningstider / unntaksdato';
       const searchParts = [
         'stengt for booking',
         'stengt hele dagen',
@@ -190,7 +227,9 @@ export function buildClosedScheduleItems({
         span.start,
         startWeekday,
         startParts.monthUpper,
-      ];
+        span.reason,
+      ].filter(Boolean);
+
       items.push({
         id: `closed-day-${span.start}`,
         kind: 'closed_days',
@@ -205,7 +244,12 @@ export function buildClosedScheduleItems({
         timeBadge: 'Hele dagen',
         title: 'Stengt for booking',
         metaLine: 'Hele dagen',
-        detailLine: 'Stengt i åpningstider / unntaksdato',
+        detailLine,
+        reason: span.reason,
+        dates: span.dates,
+        bookingIds: [],
+        slotTimes: [],
+        spanDescription,
         searchableText: searchParts.join(' ').toLowerCase(),
       });
     } else {
@@ -221,6 +265,9 @@ export function buildClosedScheduleItems({
           ? ` ${endParts.year}`
           : '';
       const spanDescription = `${startWeekday} ${startParts.dayNumber}. ${startParts.monthLower} – ${endWeekday} ${endParts.dayNumber}. ${endParts.monthLower}${yearSuffix}`;
+      const detailLine = span.reason
+        ? `${spanDescription} · ${span.reason}`
+        : `${spanDescription} · Stengt i åpningstider`;
 
       const searchParts = [
         'stengt for booking',
@@ -233,7 +280,8 @@ export function buildClosedScheduleItems({
         spanDescription,
         startParts.monthUpper,
         endParts.monthUpper,
-      ];
+        span.reason,
+      ].filter(Boolean);
 
       items.push({
         id: `closed-days-${span.start}-${span.end}`,
@@ -249,14 +297,30 @@ export function buildClosedScheduleItems({
         timeBadge: 'Hele dagen',
         title: 'Stengt for booking',
         metaLine: `${span.count} dager`,
-        detailLine: `${spanDescription} · Stengt i åpningstider`,
+        detailLine,
+        reason: span.reason,
+        dates: span.dates,
+        bookingIds: [],
+        slotTimes: [],
+        spanDescription,
         searchableText: searchParts.join(' ').toLowerCase(),
       });
     }
   }
 
   // 2. Collect & merge manual slot blocks per date (skip dates already fully closed)
-  const slotsByDate = new Map<string, Array<{ startMin: number; endMin: number; startStr: string }>>();
+  const slotsByDate = new Map<
+    string,
+    Array<{
+      id: string;
+      startMin: number;
+      endMin: number;
+      startStr: string;
+      reason: string;
+      reasonKey: string;
+    }>
+  >();
+
   for (const booking of bookings || []) {
     if (!booking?.date || booking.date < todayStr) continue;
     if (fullClosedDateSet.has(booking.date)) continue;
@@ -265,8 +329,16 @@ export function buildClosedScheduleItems({
     const startMin = parseTimeToMinutes(booking.time);
     if (startMin === null) continue;
     const duration = Number(booking.duration || 90);
+    const reason = normalizeClosedReason(booking.internalNotes);
     const entry = slotsByDate.get(booking.date) || [];
-    entry.push({ startMin, endMin: startMin + duration, startStr: booking.time });
+    entry.push({
+      id: typeof booking.id === 'string' ? booking.id : '',
+      startMin,
+      endMin: startMin + duration,
+      startStr: booking.time,
+      reason,
+      reasonKey: reason.toLowerCase(),
+    });
     slotsByDate.set(booking.date, entry);
   }
 
@@ -274,56 +346,82 @@ export function buildClosedScheduleItems({
     a.localeCompare(b)
   )) {
     const sorted = [...rawSlots].sort((a, b) => a.startMin - b.startMin);
-    const mergedRanges: Array<{ startMin: number; endMin: number }> = [];
+    const blocks: Array<{
+      startMin: number;
+      endMin: number;
+      startStr: string;
+      reason: string;
+      reasonKey: string;
+      bookingIds: string[];
+      slotTimes: string[];
+      slotCount: number;
+    }> = [];
+
     for (const slot of sorted) {
-      const last = mergedRanges[mergedRanges.length - 1];
-      if (last && slot.startMin <= last.endMin) {
+      const last = blocks[blocks.length - 1];
+      if (last && slot.startMin <= last.endMin && slot.reasonKey === last.reasonKey) {
         last.endMin = Math.max(last.endMin, slot.endMin);
+        if (slot.id) last.bookingIds.push(slot.id);
+        last.slotTimes.push(slot.startStr);
+        last.slotCount += 1;
       } else {
-        mergedRanges.push({ startMin: slot.startMin, endMin: slot.endMin });
+        blocks.push({
+          startMin: slot.startMin,
+          endMin: slot.endMin,
+          startStr: slot.startStr,
+          reason: slot.reason,
+          reasonKey: slot.reasonKey,
+          bookingIds: slot.id ? [slot.id] : [],
+          slotTimes: [slot.startStr],
+          slotCount: 1,
+        });
       }
     }
 
-    const formattedRanges = mergedRanges.map(
-      (r) => `${formatMinutesToTime(r.startMin)}–${formatMinutesToTime(r.endMin)}`
-    );
     const parts = getDateBadgeParts(date);
     const weekday = getNorwegianWeekday(date);
-    const slotCount = sorted.length;
-    const isSingleSpan = formattedRanges.length === 1;
-    const timeBadge = isSingleSpan ? formattedRanges[0] : `${formattedRanges.length} bolker`;
-    const metaLine = slotCount === 1 ? '1 sperret økt' : `${slotCount} sperrede økter`;
-    const detailLine = isSingleSpan
-      ? 'Manuelt sperret for booking'
-      : `${formattedRanges.join(', ')} · Manuelt sperret`;
 
-    const searchParts = [
-      'stengt for booking',
-      'manuelt sperret',
-      'sperret',
-      date,
-      weekday,
-      parts.monthUpper,
-      metaLine,
-      ...formattedRanges,
-    ];
+    blocks.forEach((block, blockIdx) => {
+      const timeBadge = `${formatMinutesToTime(block.startMin)}–${formatMinutesToTime(block.endMin)}`;
+      const metaLine = block.slotCount === 1 ? '1 sperret økt' : `${block.slotCount} sperrede økter`;
+      const spanDescription = `${weekday} ${parts.dayNumber}. ${parts.monthLower} · ${timeBadge}`;
+      const detailLine = block.reason || 'Manuelt sperret for booking';
 
-    items.push({
-      id: `closed-slots-${date}`,
-      kind: 'closed_slots',
-      startDate: date,
-      endDate: date,
-      sortTime: sorted[0].startStr,
-      dayCount: 1,
-      slotCount,
-      weekdayBadge: weekday.toUpperCase(),
-      monthBadge: parts.monthUpper,
-      dayBadge: parts.dayNumber,
-      timeBadge,
-      title: 'Stengt for booking',
-      metaLine,
-      detailLine,
-      searchableText: searchParts.join(' ').toLowerCase(),
+      const searchParts = [
+        'stengt for booking',
+        'manuelt sperret',
+        'sperret',
+        date,
+        weekday,
+        parts.monthUpper,
+        metaLine,
+        timeBadge,
+        ...block.slotTimes,
+        block.reason,
+      ].filter(Boolean);
+
+      items.push({
+        id: `closed-slots-${date}-${block.startStr}-${blockIdx}`,
+        kind: 'closed_slots',
+        startDate: date,
+        endDate: date,
+        sortTime: block.startStr,
+        dayCount: 1,
+        slotCount: block.slotCount,
+        weekdayBadge: weekday.toUpperCase(),
+        monthBadge: parts.monthUpper,
+        dayBadge: parts.dayNumber,
+        timeBadge,
+        title: 'Stengt for booking',
+        metaLine,
+        detailLine,
+        reason: block.reason,
+        dates: [date],
+        bookingIds: block.bookingIds,
+        slotTimes: block.slotTimes,
+        spanDescription,
+        searchableText: searchParts.join(' ').toLowerCase(),
+      });
     });
   }
 

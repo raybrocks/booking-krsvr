@@ -43,6 +43,7 @@ import ReviewRequestModal from "./ReviewRequestModal";
 import AdminGiftCardsTab from "./AdminGiftCardsTab";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
 import BookingInspectorSheet from "./BookingInspectorSheet";
+import ClosedScheduleInspectorSheet from "./ClosedScheduleInspectorSheet";
 import AdminNotificationsManager from "./AdminNotificationsManager";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
@@ -207,10 +208,12 @@ export default function AdminDashboard() {
   const [experiencesList, setExperiencesList] = useState<any[]>([]);
   const [pricingTiers, setPricingTiers] = useState<Record<string, number> | undefined>(undefined);
   const [specialHours, setSpecialHours] = useState<Record<string, string[]>>({});
+  const [closedDayNotes, setClosedDayNotes] = useState<Record<string, string>>({});
   const fetchDataRef = useRef<(() => Promise<void>) | null>(null);
 
   // Modals & Inspector
   const [inspectedBookingId, setInspectedBookingId] = useState<string | null>(null);
+  const [inspectedClosedId, setInspectedClosedId] = useState<string | null>(null);
   const [editingBooking, setEditingBooking] = useState<any | null>(null);
   const [reviewModalBooking, setReviewModalBooking] = useState<any | null>(null);
   const [redeemGiftCardBooking, setRedeemGiftCardBooking] = useState<any | null>(null);
@@ -425,10 +428,11 @@ export default function AdminDashboard() {
 
     const fetchData = async () => {
       try {
-        const [bookingsRes, experiencesRes, settingsRes] = await Promise.all([
+        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes] = await Promise.all([
           fetch("/api/admin/bookings"),
           fetch("/api/experiences?include_test=true"),
           fetch("/api/settings"),
+          fetch("/api/admin/closed-notes"),
         ]);
 
         if (bookingsRes.ok) {
@@ -480,6 +484,15 @@ export default function AdminDashboard() {
           setSpecialHours(
             sett?.general?.specialHours && typeof sett.general.specialHours === "object"
               ? sett.general.specialHours
+              : {}
+          );
+        }
+
+        if (closedNotesRes.ok) {
+          const notesPayload = await closedNotesRes.json();
+          setClosedDayNotes(
+            notesPayload?.notes && typeof notesPayload.notes === "object"
+              ? notesPayload.notes
               : {}
           );
         }
@@ -714,6 +727,49 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleSaveClosedReason = async (
+    item: ClosedScheduleItem,
+    reason: string
+  ): Promise<boolean> => {
+    const trimmed = reason.trim();
+    try {
+      const payload =
+        item.kind === "closed_days"
+          ? { kind: "closed_days", dates: item.dates, reason: trimmed }
+          : { kind: "closed_slots", bookingIds: item.bookingIds, reason: trimmed };
+
+      const response = await fetch("/api/admin/closed-notes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        toast.error(data.error || "Kunne ikke lagre årsak");
+        return false;
+      }
+
+      if (item.kind === "closed_days" && data?.notes && typeof data.notes === "object") {
+        setClosedDayNotes(data.notes);
+      } else if (item.kind === "closed_slots") {
+        const idSet = new Set(item.bookingIds);
+        setBookings((prev) =>
+          prev.map((b) =>
+            idSet.has(b.id) ? { ...b, internalNotes: trimmed || null } : b
+          )
+        );
+      }
+
+      toast.success(trimmed ? "Årsak lagret" : "Årsak fjernet");
+      setInspectedClosedId(null);
+      return true;
+    } catch {
+      toast.error("Nettverksfeil oppstod.");
+      return false;
+    }
+  };
+
   const handleSort = (key: string) => {
     let direction: "asc" | "desc" = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
@@ -838,6 +894,7 @@ export default function AdminDashboard() {
     let closedItems = buildClosedScheduleItems({
       bookings,
       specialHours,
+      closedDayNotes,
       todayStr,
     });
 
@@ -855,7 +912,15 @@ export default function AdminDashboard() {
     }
 
     return closedItems;
-  }, [bookings, specialHours, activeTab, currentTime, dateFilter, searchQuery]);
+  }, [bookings, specialHours, closedDayNotes, activeTab, currentTime, dateFilter, searchQuery]);
+
+  const inspectedClosedItem = React.useMemo(
+    () =>
+      inspectedClosedId
+        ? filteredClosedItems.find((item) => item.id === inspectedClosedId) || null
+        : null,
+    [filteredClosedItems, inspectedClosedId]
+  );
 
   const backlogStats = React.useMemo(() => {
     const now = new Date(currentTime);
@@ -1140,66 +1205,83 @@ export default function AdminDashboard() {
     );
   };
 
-  const renderClosedCard = (closed: ClosedScheduleItem) => (
-    <div
-      key={closed.id}
-      role="button"
-      tabIndex={0}
-      data-closed="true"
-      onClick={() => setActiveTab("settings")}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setActiveTab("settings");
-        }
-      }}
-      title="Åpne Innstillinger → Åpningstider for å endre stengte dager eller tider"
-      className="group apple-surface-card w-full text-left rounded-2xl px-3.5 sm:px-5 py-4 cursor-pointer flex items-center gap-3.5 sm:gap-5"
-    >
-      {/* 1. Left Weekday + Date Badge & Time Column */}
-      <div className="w-[74px] sm:w-[88px] shrink-0 flex flex-col items-center justify-center text-center">
-        {closed.weekdayBadge && (
-          <span className="text-[10px] font-semibold tracking-[0.06em] uppercase text-red-200/80 leading-none">
-            {closed.weekdayBadge}
-          </span>
-        )}
-        {closed.monthBadge && (
-          <span className="text-[10px] font-medium tracking-wider uppercase text-zinc-400 leading-none mt-1">
-            {closed.monthBadge}
-          </span>
-        )}
-        <span className="text-[22px] sm:text-[26px] font-semibold text-white tabular-nums leading-none mt-1 whitespace-nowrap">
-          {closed.dayBadge}
-        </span>
-        <span className="text-[11px] sm:text-xs font-medium text-red-200/90 tabular-nums whitespace-nowrap mt-1">
-          {closed.timeBadge}
-        </span>
-      </div>
+  const renderClosedCard = (closed: ClosedScheduleItem) => {
+    const isSelected = inspectedClosedId === closed.id;
+    const hasReason = closed.reason.length > 0;
 
-      {/* 2. Content Column */}
-      <div className="flex-1 min-w-0 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-red-100 group-hover:text-white transition-colors">
-            <Lock className="w-3.5 h-3.5 text-red-300 shrink-0" />
-            <span>{closed.title}</span>
+    return (
+      <div
+        key={closed.id}
+        role="button"
+        tabIndex={0}
+        data-closed="true"
+        data-selected={isSelected ? "true" : undefined}
+        onClick={() => setInspectedClosedId(closed.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setInspectedClosedId(closed.id);
+          }
+        }}
+        title={hasReason ? "Rediger årsakskommentar eller åpne Innstillinger" : "Legg til årsakskommentar for denne sperringen"}
+        className="group apple-surface-card w-full text-left rounded-2xl px-3.5 sm:px-5 py-4 cursor-pointer flex items-center gap-3.5 sm:gap-5"
+      >
+        {/* 1. Left Weekday + Date Badge & Time Column */}
+        <div className="w-[74px] sm:w-[88px] shrink-0 flex flex-col items-center justify-center text-center">
+          {closed.weekdayBadge && (
+            <span className="text-[10px] font-semibold tracking-[0.06em] uppercase text-red-200/80 leading-none">
+              {closed.weekdayBadge}
+            </span>
+          )}
+          {closed.monthBadge && (
+            <span className="text-[10px] font-medium tracking-wider uppercase text-zinc-400 leading-none mt-1">
+              {closed.monthBadge}
+            </span>
+          )}
+          <span className="text-[22px] sm:text-[26px] font-semibold text-white tabular-nums leading-none mt-1 whitespace-nowrap">
+            {closed.dayBadge}
           </span>
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/20 text-red-200 tabular-nums">
-            {closed.metaLine}
+          <span className="text-[11px] sm:text-xs font-medium text-red-200/90 tabular-nums whitespace-nowrap mt-1">
+            {closed.timeBadge}
           </span>
         </div>
 
-        <div className="text-xs sm:text-sm text-zinc-300">{closed.detailLine}</div>
-      </div>
+        {/* 2. Content Column */}
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-red-100 group-hover:text-white transition-colors">
+              <Lock className="w-3.5 h-3.5 text-red-300 shrink-0" />
+              <span>{closed.title}</span>
+            </span>
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/20 text-red-200 tabular-nums">
+              {closed.metaLine}
+            </span>
+          </div>
 
-      {/* 3. Right Column: Shortcut + Chevron */}
-      <div className="flex items-center gap-2 shrink-0">
-        <span className="hidden lg:inline text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
-          Åpningstider
-        </span>
-        <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
+          {hasReason ? (
+            <div className="space-y-0.5">
+              <div className="text-xs sm:text-sm font-medium text-white/95">
+                {closed.reason}
+              </div>
+              {closed.kind === "closed_days" && closed.dayCount > 1 && (
+                <div className="text-xs text-zinc-400">{closed.spanDescription}</div>
+              )}
+            </div>
+          ) : (
+            <div className="text-xs sm:text-sm text-zinc-400">{closed.detailLine}</div>
+          )}
+        </div>
+
+        {/* 3. Right Column: Action Hint + Chevron */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden lg:inline text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
+            {hasReason ? "Rediger årsak" : "Legg til årsak"}
+          </span>
+          <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const formatEntryCountLabel = (entries: ScheduleListEntry[]) => {
     const bookingCount = entries.filter((e) => e.kind === "booking").length;
@@ -2041,6 +2123,18 @@ export default function AdminDashboard() {
         onOpenRedeemGiftCard={(b) => setRedeemGiftCardBooking(b)}
         onVippsAction={handleVippsAction}
         onDeleteBooking={deleteBooking}
+      />
+
+      {/* Closed Schedule Inspector Sheet (Add/Edit reason comment) */}
+      <ClosedScheduleInspectorSheet
+        item={inspectedClosedItem}
+        onClose={() => setInspectedClosedId(null)}
+        onSaveReason={handleSaveClosedReason}
+        onOpenSettings={() => {
+          setInspectedClosedId(null);
+          setSettingsInitialSubTab("hours");
+          setActiveTab("settings");
+        }}
       />
 
       {/* Full Edit Booking Modal */}

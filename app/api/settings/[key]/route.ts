@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { cleanupGeneralSettings } from '@/lib/settings';
+import { cleanupGeneralSettings, CLOSED_DAY_NOTES_SETTING_KEY } from '@/lib/settings';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
+  if (key === CLOSED_DAY_NOTES_SETTING_KEY) {
+    return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
+  }
   try {
     const setting = await prisma.setting.findUnique({
       where: { key: key },
@@ -23,6 +26,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
+  if (key === CLOSED_DAY_NOTES_SETTING_KEY) {
+    return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
+  }
   try {
     const data = await req.json();
     

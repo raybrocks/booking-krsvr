@@ -110,11 +110,15 @@ export default function SettingsManager({
   const [targetRangeEnd, setTargetRangeEnd] = useState<string>("");
   const [duplicateMergeStrategy, setDuplicateMergeStrategy] = useState<"overwrite" | "merge">("overwrite");
   
-  // Vacation Mode States
+  // Vacation Mode & Closed Day Notes States
   const [vacationStart, setVacationStart] = useState("");
   const [vacationEnd, setVacationEnd] = useState("");
+  const [vacationReason, setVacationReason] = useState("");
   const [vacationWarning, setVacationWarning] = useState<any[] | null>(null);
   const [applyingVacation, setApplyingVacation] = useState(false);
+  const [closedDayNotes, setClosedDayNotes] = useState<Record<string, string>>({});
+  const [closedDayNoteDrafts, setClosedDayNoteDrafts] = useState<Record<string, string>>({});
+  const [savingClosedDayNote, setSavingClosedDayNote] = useState<string | null>(null);
 
   // Seasonal schedules & periods states
   const [activeSeasonTab, setActiveSeasonTab] = useState<SeasonKey>("low");
@@ -158,9 +162,10 @@ export default function SettingsManager({
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const [generalRes, adminRes] = await Promise.all([
+        const [generalRes, adminRes, closedNotesRes] = await Promise.all([
           fetch('/api/settings'),
           fetch('/api/admin/settings?t=' + Date.now()),
+          fetch('/api/admin/closed-notes'),
         ]);
         if (generalRes.ok) {
           const data = await generalRes.json();
@@ -189,6 +194,15 @@ export default function SettingsManager({
           const email = adminData.voucherEmail ?? "";
           setVoucherEmail(email);
           setSavedVoucherEmail(email);
+        }
+        if (closedNotesRes.ok) {
+          const notesData = await closedNotesRes.json();
+          const notesMap =
+            notesData?.notes && typeof notesData.notes === "object"
+              ? notesData.notes
+              : {};
+          setClosedDayNotes(notesMap);
+          setClosedDayNoteDrafts(notesMap);
         }
       } catch (err) {
         console.error("Failed to load settings from API", err);
@@ -482,12 +496,63 @@ export default function SettingsManager({
     toast.success(`La til unntaksdato ${addedDate}`);
   };
 
+  const saveClosedDayNotes = async (
+    dates: string[],
+    reason: string,
+    suppressToast: boolean = false
+  ): Promise<boolean> => {
+    if (dates.length === 0) return true;
+    const singleKey = dates.length === 1 ? dates[0] : "__bulk__";
+    setSavingClosedDayNote(singleKey);
+    try {
+      const trimmed = reason.trim();
+      const res = await fetch('/api/admin/closed-notes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'closed_days',
+          dates,
+          reason: trimmed,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Kunne ikke lagre årsak");
+      }
+      if (data?.notes && typeof data.notes === "object") {
+        setClosedDayNotes(data.notes);
+        setClosedDayNoteDrafts((prev) => {
+          const next = { ...prev };
+          dates.forEach((d) => {
+            if (trimmed) next[d] = trimmed;
+            else delete next[d];
+          });
+          return next;
+        });
+      }
+      if (!suppressToast) {
+        toast.success(trimmed ? "Årsak lagret!" : "Årsak fjernet!");
+      }
+      return true;
+    } catch (error: any) {
+      if (!suppressToast) {
+        toast.error(error?.message || "Kunne ikke lagre årsak");
+      }
+      return false;
+    } finally {
+      setSavingClosedDayNote(null);
+    }
+  };
+
   const removeOverrideDate = async (date: string) => {
     if (!window.confirm(`Er du sikker på at du vil fjerne unntaksdatoen ${date}?`)) return;
     const newSettings = { ...settings };
     delete newSettings.specialHours[date];
     setSettings(newSettings);
     await handleSave(newSettings, true);
+    if (closedDayNotes[date]) {
+      await saveClosedDayNotes([date], "", true);
+    }
     toast.success(`Fjernet unntaksdato ${date}.`);
   };
 
@@ -616,6 +681,9 @@ export default function SettingsManager({
     });
     setSettings(newSettings);
     await handleSave(newSettings, true);
+    if (closedDayNotes[date]) {
+      await saveClosedDayNotes([date], "", true);
+    }
     toast.success(
       `Tilbakestilt til gjeldende ukeplan (${activeSeason === "high" ? "Høysesong" : "Lavsesong"}).`
     );
@@ -832,18 +900,26 @@ export default function SettingsManager({
       
       let currentDate = new Date(vacationStart);
       const endDate = new Date(vacationEnd);
+      const appliedDates: string[] = [];
       
       while (currentDate <= endDate) {
         const dateStr = format(currentDate, "yyyy-MM-dd");
         newSettings.specialHours[dateStr] = [];
+        appliedDates.push(dateStr);
         currentDate = addDays(currentDate, 1);
       }
+
+      const trimmedVacationReason = vacationReason.trim();
       
       setSettings(newSettings);
       setVacationStart("");
       setVacationEnd("");
+      setVacationReason("");
       setVacationWarning(null);
       await handleSave(newSettings, true);
+      if (trimmedVacationReason && appliedDates.length > 0) {
+        await saveClosedDayNotes(appliedDates, trimmedVacationReason, true);
+      }
       fetchBookingsForDates();
       toast.success("Feriemodus er aktivert og lagret!");
     } catch (error) {
@@ -1425,6 +1501,17 @@ export default function SettingsManager({
                 className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
               />
             </div>
+            <div className="w-full sm:flex-1 sm:min-w-[200px]">
+              <label className="block text-xs text-zinc-500 mb-1">Årsak (valgfritt)</label>
+              <input
+                type="text"
+                value={vacationReason}
+                onChange={(e) => setVacationReason(e.target.value)}
+                maxLength={240}
+                placeholder="F.eks. Juleferie"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+              />
+            </div>
             <button 
               onClick={() => handleApplyVacation(false)}
               disabled={!vacationStart || !vacationEnd || applyingVacation}
@@ -1564,15 +1651,49 @@ export default function SettingsManager({
                   {/* Visual Slot Grid */}
                   <div className="space-y-3">
                     {times.length === 0 ? (
-                      <div className="flex items-center justify-between p-3.5 bg-red-950/20 border border-red-900/40 rounded-xl text-xs text-red-300">
-                        <span>🔴 Hele denne datoen er satt som stengt for bookinger.</span>
-                        <button
-                          type="button"
-                          onClick={() => resetSpecialHoursToDefault(date)}
-                          className="underline text-red-400 hover:text-red-200 font-medium"
-                        >
-                          Åpne ordinære timer
-                        </button>
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between p-3.5 bg-red-950/20 border border-red-900/40 rounded-xl text-xs text-red-300">
+                          <span>🔴 Hele denne datoen er satt som stengt for bookinger.</span>
+                          <button
+                            type="button"
+                            onClick={() => resetSpecialHoursToDefault(date)}
+                            className="underline text-red-400 hover:text-red-200 font-medium"
+                          >
+                            Åpne ordinære timer
+                          </button>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            value={closedDayNoteDrafts[date] ?? ""}
+                            onChange={(e) =>
+                              setClosedDayNoteDrafts((prev) => ({
+                                ...prev,
+                                [date]: e.target.value,
+                              }))
+                            }
+                            maxLength={240}
+                            placeholder="Årsak (valgfritt, f.eks. Julaften)"
+                            className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              saveClosedDayNotes([date], closedDayNoteDrafts[date] ?? "")
+                            }
+                            disabled={
+                              savingClosedDayNote === date ||
+                              (closedDayNoteDrafts[date] ?? "").trim() ===
+                                (closedDayNotes[date] ?? "").trim()
+                            }
+                            className="inline-flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none shrink-0"
+                          >
+                            {savingClosedDayNote === date && (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            )}
+                            <span>Lagre årsak</span>
+                          </button>
+                        </div>
                       </div>
                     ) : (
                       <div className="flex flex-wrap gap-2.5 items-center">

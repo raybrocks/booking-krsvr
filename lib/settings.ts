@@ -1,5 +1,28 @@
 import { prisma } from './prisma';
-import { normalizeGeneralSettings } from './opening-hours';
+import { isValidDateString, normalizeGeneralSettings } from './opening-hours';
+
+export const CLOSED_DAY_NOTES_SETTING_KEY = 'closed_day_notes';
+export const CLOSED_REASON_MAX_LENGTH = 240;
+
+/**
+ * Normaliserer dato -> årsak-kart for hele stengte dager.
+ * Beholder kun gyldige YYYY-MM-DD-nøkler og ikke-tomme, trimmede strenger (maks 240 tegn).
+ */
+export function normalizeClosedDayNotes(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [dateKey, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!isValidDateString(dateKey)) continue;
+    if (typeof value !== 'string') continue;
+    const trimmed = value.trim().slice(0, CLOSED_REASON_MAX_LENGTH);
+    if (trimmed.length > 0) {
+      result[dateKey] = trimmed;
+    }
+  }
+  return result;
+}
 
 /**
  * Returnerer dagens dato i formatet 'YYYY-MM-DD' i norsk tidssone (Europe/Oslo).

@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { CLOSED_REASON_MAX_LENGTH } from '@/lib/settings';
 import crypto from 'crypto';
 
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
-    const { date, time, times, block } = data;
+    const { date, time, times, block, reason } = data;
+    const normalizedReason =
+      typeof reason === 'string' && reason.trim().length > 0
+        ? reason.trim().slice(0, CLOSED_REASON_MAX_LENGTH)
+        : null;
 
     if (!date) {
       return NextResponse.json({ error: 'Date is required' }, { status: 400 });
@@ -92,7 +97,7 @@ export async function POST(req: NextRequest) {
             bookingType: 'system',
             duration: 90,
             manageToken: crypto.randomBytes(32).toString('hex'),
-            internalNotes: 'Manuelt sperret fra Special Dates & Exceptions'
+            internalNotes: normalizedReason
           }
         });
 
