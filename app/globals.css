@@ -143,9 +143,20 @@
 }
 
 /* Apple-inspired Admin Design System */
+html:has(.admin-apple),
+body:has(.admin-apple) {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
+}
+
 .admin-apple {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   --apple-surface: #141417;
   --apple-surface-raised: #1c1c20;
   --apple-separator: rgba(255, 255, 255, 0.08);
@@ -155,6 +166,21 @@
   --sidebar-primary: #ffffff;
   --sidebar-primary-foreground: #000000;
   --sidebar-ring: rgba(255, 255, 255, 0.35);
+}
+
+.admin-apple input[type="date"],
+.admin-apple input[type="time"],
+.admin-apple input[type="datetime-local"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-apple .apple-surface,
+.admin-apple .apple-surface-card,
+.admin-apple .apple-surface-raised {
+  max-width: 100%;
 }
 
 .admin-apple .apple-display {

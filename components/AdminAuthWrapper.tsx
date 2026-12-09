@@ -164,7 +164,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
   // If user is not logged in, show login form
   if (!user) {
     return (
-      <div className="admin-apple flex items-center justify-center min-h-screen bg-black px-4">
+      <div className="admin-apple w-full max-w-full overflow-x-clip flex items-center justify-center min-h-screen bg-black px-4">
         <div className="apple-surface w-full max-w-md p-8 space-y-6 rounded-3xl shadow-2xl">
           <div className="flex flex-col items-center justify-center space-y-2">
             <div className="w-12 h-12 bg-white/[0.06] rounded-2xl flex items-center justify-center mb-2">
@@ -235,7 +235,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
   // Strict check: Is this the authorized admin email?
   if (user.accessDenied) {
     return (
-      <div className="admin-apple flex flex-col items-center justify-center min-h-[80vh] space-y-4 text-center px-4">
+      <div className="admin-apple w-full max-w-full overflow-x-clip flex flex-col items-center justify-center min-h-[80vh] space-y-4 text-center px-4">
         <Lock className="w-12 h-12 text-red-400" />
         <h2 className="apple-display text-xl font-semibold text-white">Ingen tilgang</h2>
         <p className="text-zinc-400 text-sm">Kontoen din har ikke administratorrettigheter, eller er ikke aktivert.</p>
@@ -250,7 +250,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className="admin-apple min-h-screen bg-black text-white">
+    <div className="admin-apple min-h-screen w-full max-w-full overflow-x-clip bg-black text-white">
       {children}
     </div>
   );

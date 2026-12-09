@@ -284,7 +284,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-[#9C39FF]/30 flex flex-col" suppressHydrationWarning>
           <ConditionalHeader />
-          <div className="flex-1">
+          <div className="flex-1 min-w-0 w-full">
             {children}
           </div>
           <ConditionalFooter />

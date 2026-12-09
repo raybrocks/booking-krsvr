@@ -11,8 +11,8 @@ export const metadata = {
 export default function AdminClientsPage() {
   return (
     <AdminAuthWrapper>
-      <div className="min-h-screen bg-black text-white p-4 sm:p-8">
-        <div className="max-w-7xl mx-auto space-y-6">
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-black text-white p-4 sm:p-8">
+        <div className="max-w-7xl mx-auto min-w-0 space-y-6">
           {/* Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">

@@ -446,8 +446,8 @@ export default function ExperiencesManager() {
       </div>
 
       {showPricing && (
-        <div className="apple-surface rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="apple-surface rounded-2xl p-4 sm:p-6 shadow-sm w-full max-w-full overflow-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 min-w-0">
             {[2, 3, 4, 5, 6, 7, 8].map(size => (
               <div key={size} className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-zinc-400">
@@ -507,7 +507,7 @@ export default function ExperiencesManager() {
       </div>
 
       {editingId && (
-        <div className="apple-surface border border-white/25 rounded-2xl p-4 sm:p-6">
+        <div className="apple-surface border border-white/25 rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-medium">{editForm.id.startsWith('exp_') ? 'Legg til nytt spill' : 'Rediger spill'}</h3>
             <button onClick={() => setEditingId(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>

@@ -276,7 +276,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
     return (
       <div 
         key={item.id} 
-        className="apple-surface-card rounded-2xl p-4 sm:p-6 space-y-4"
+        className="apple-surface-card rounded-2xl p-4 sm:p-6 space-y-4 w-full max-w-full overflow-hidden"
       >
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-white/[0.06] pb-4">
@@ -547,8 +547,8 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
   return (
     <div className="space-y-6">
       {/* Top filter toolbar */}
-      <div className="apple-surface flex flex-col md:flex-row gap-3 p-3 sm:p-4 rounded-2xl w-full">
-        <div className="relative flex-1">
+      <div className="apple-surface flex flex-col md:flex-row gap-3 p-3 sm:p-4 rounded-2xl w-full max-w-full min-w-0">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
           <input
             type="text"

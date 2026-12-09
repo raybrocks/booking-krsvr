@@ -352,7 +352,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   }
 
   return (
-    <div className="apple-surface rounded-2xl p-4 sm:p-6">
+    <div className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
       {initialData?.inquiryId && (
         <div className="mb-6 p-4 bg-white/[0.06] border border-white/[0.14] rounded-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm text-zinc-200">
@@ -372,15 +372,15 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
       )}
       <h2 className="text-xl font-medium mb-6">Opprett Manuell Booking</h2>
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
           
           {/* Booking Details */}
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <h3 className="font-semibold text-zinc-300">Reservering</h3>
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Opplevelse</label>
               <select
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 cursor-pointer"
+                className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35 cursor-pointer"
                 value={experienceId}
                 onChange={(e) => setExperienceId(e.target.value)}
                 required
@@ -407,7 +407,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="date"
                 required
-                className="w-full max-w-full box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                className="w-full max-w-full box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
@@ -415,9 +415,9 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Tidspunkt</label>
-              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center min-w-0">
                 <select
-                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-white/35"
+                  className="w-full flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={availableTimes.includes(time) ? time : (time ? "custom" : "")}
                   onChange={(e) => {
                     if (e.target.value !== "custom") {
@@ -438,7 +438,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <span className="text-zinc-400 text-xs sm:text-sm text-center shrink-0">eller</span>
                 <input
                   type="time"
-                  className="flex-1 min-w-0 max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-white/35"
+                  className="w-full flex-1 min-w-0 max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   required
@@ -449,7 +449,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Varighet (minutter)</label>
               <select
-                 className="w-full max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                 className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                  value={duration}
                  onChange={(e) => setDuration(Number(e.target.value))}
               >
@@ -479,7 +479,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   type="number"
                   min="1"
                   required
-                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-center font-medium text-white outline-none focus:border-white/35"
+                  className="w-full flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-center font-medium text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={players}
                   onChange={(e) => handlePlayersChange(Number(e.target.value))}
                 />
@@ -495,7 +495,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             </div>
 
             {/* Pricing Section: Global Tiers + Custom Per Person / Custom Total Override */}
-            <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3">
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3 min-w-0 max-w-full overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-zinc-300">
                   <Tag className="w-3.5 h-3.5" />
@@ -515,11 +515,11 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               </div>
 
               {/* Mode Selector Pills */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-900/90 border border-zinc-800 rounded-lg text-xs">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-900/90 border border-zinc-800 rounded-lg text-xs min-w-0">
                 <button
                   type="button"
                   onClick={handleResetToGlobalPricing}
-                  className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
+                  className={`min-w-0 py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs leading-tight rounded-md font-medium transition-all text-center ${
                     pricingMode === "global"
                       ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
@@ -530,7 +530,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <button
                   type="button"
                   onClick={() => setPricingMode("custom_per_person")}
-                  className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
+                  className={`min-w-0 py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs leading-tight rounded-md font-medium transition-all text-center ${
                     pricingMode === "custom_per_person"
                       ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
@@ -541,7 +541,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <button
                   type="button"
                   onClick={() => setPricingMode("custom_total")}
-                  className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
+                  className={`min-w-0 py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs leading-tight rounded-md font-medium transition-all text-center ${
                     pricingMode === "custom_total"
                       ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
@@ -552,8 +552,8 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               </div>
 
               {/* Side-by-side Price Per Person & Total Price Inputs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 min-w-0">
+                <div className="min-w-0">
                   <label className="text-xs text-zinc-400 mb-1 block">
                     Pris per deltaker (NOK)
                   </label>
@@ -561,7 +561,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                     type="number"
                     min="0"
                     step="any"
-                    className={`w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 text-white outline-none transition-colors ${
+                    className={`w-full min-w-0 max-w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 text-base sm:text-sm text-white outline-none transition-colors ${
                       pricingMode === "custom_per_person"
                         ? "border-white/40 ring-1 ring-white/20"
                         : "border-zinc-800 focus:border-white/35"
@@ -578,7 +578,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   </span>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="text-xs text-zinc-400 mb-1 block">
                     Total Pris (NOK)
                   </label>
@@ -587,7 +587,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                     min="0"
                     step="any"
                     required
-                    className={`w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 font-semibold text-white outline-none transition-colors ${
+                    className={`w-full min-w-0 max-w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 font-semibold text-base sm:text-sm text-white outline-none transition-colors ${
                       pricingMode === "custom_total"
                         ? "border-white/40 ring-1 ring-white/20"
                         : "border-zinc-800 focus:border-white/35"
@@ -615,7 +615,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           </div>
 
           {/* Customer Details */}
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <h3 className="font-semibold text-zinc-300">Kunde / Gruppe</h3>
             
             <div>
@@ -637,30 +637,30 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <label className="text-sm text-zinc-400 mb-1 block">Bedriftsnavn (Valgfritt)</label>
                 <input
                   type="text"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                  className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                 />
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-4">
-               <div className="flex-1">
+            <div className="flex flex-col sm:flex-row gap-4 min-w-0">
+               <div className="flex-1 min-w-0">
                  <label className="text-sm text-zinc-400 mb-1 block">Fornavn</label>
                  <input
                    type="text"
                    required
-                   className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                   className="w-full min-w-0 max-w-full box-border bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                    value={firstName}
                    onChange={(e) => setFirstName(e.target.value)}
                  />
                </div>
-               <div className="flex-1">
+               <div className="flex-1 min-w-0">
                  <label className="text-sm text-zinc-400 mb-1 block">Etternavn</label>
                  <input
                    type="text"
                    required
-                   className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                   className="w-full min-w-0 max-w-full box-border bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                    value={lastName}
                    onChange={(e) => setLastName(e.target.value)}
                  />
@@ -672,7 +672,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="email"
                 required
-                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full box-border bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -683,7 +683,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="tel"
                 required
-                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full box-border bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -692,7 +692,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Interne Notater (Valgfritt)</label>
               <textarea
-                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35 min-h-[100px] resize-y"
+                className="w-full min-w-0 max-w-full box-border bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35 min-h-[100px] resize-y"
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 placeholder="Spesielle detaljer, diett for catering, faktura-info etc."
@@ -721,10 +721,10 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                </label>
                
                {sendConfirmation && (
-                 <div className="pl-8">
+                 <div className="pl-0 sm:pl-8 min-w-0">
                     <label className="text-sm text-zinc-400 mb-1 block">Egendefinert melding i e-post (valgfritt)</label>
                     <textarea
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 min-h-[80px] text-sm resize-y"
+                      className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35 min-h-[80px] resize-y"
                       value={customEmailText}
                       onChange={(e) => setCustomEmailText(e.target.value)}
                       placeholder="Ekstra informasjon som kommer øverst i bekreftelsen (f.eks info om oppmøte, mat etc.)"

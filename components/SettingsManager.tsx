@@ -1007,7 +1007,7 @@ export default function SettingsManager({
             )}
           </div>
 
-          <div className="apple-surface rounded-2xl p-4 sm:p-6">
+          <div className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
             {activeSettingsTab === "general" && (
               <>
                 <VatSettingsControl />
@@ -1227,8 +1227,8 @@ export default function SettingsManager({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end min-w-0">
+            <div className="min-w-0">
               <label className="block text-xs text-zinc-400 mb-1">Fra dato (inkludert)</label>
               <input
                 type="date"
@@ -1237,10 +1237,10 @@ export default function SettingsManager({
                   setNewPeriodStart(e.target.value);
                   setPeriodError(null);
                 }}
-                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-zinc-400 mb-1">Til dato (inkludert)</label>
               <input
                 type="date"
@@ -1249,28 +1249,28 @@ export default function SettingsManager({
                   setNewPeriodEnd(e.target.value);
                   setPeriodError(null);
                 }}
-                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-zinc-400 mb-1">Ukeplan</label>
               <select
                 value={newPeriodSeason}
                 onChange={(e) => setNewPeriodSeason(e.target.value as SeasonKey)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               >
                 <option value="high">Høysesong</option>
                 <option value="low">Lavsesong</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-zinc-400 mb-1">Navn / notat (valgfritt)</label>
               <input
                 type="text"
                 value={newPeriodLabel}
                 onChange={(e) => setNewPeriodLabel(e.target.value)}
                 placeholder="F.eks. Høstferie"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+                className="w-full min-w-0 max-w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <button
@@ -1308,8 +1308,8 @@ export default function SettingsManager({
                       key={period.id}
                       className="p-4 bg-zinc-950 border border-white/30 rounded-xl space-y-3"
                     >
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0">
+                        <div className="min-w-0">
                           <label className="block text-[11px] text-zinc-400 mb-1">Fra dato</label>
                           <input
                             type="date"
@@ -1318,10 +1318,10 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, startDate: e.target.value });
                               setEditPeriodError(null);
                             }}
-                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
+                            className="w-full min-w-0 max-w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <label className="block text-[11px] text-zinc-400 mb-1">Til dato</label>
                           <input
                             type="date"
@@ -1330,7 +1330,7 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, endDate: e.target.value });
                               setEditPeriodError(null);
                             }}
-                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
+                            className="w-full min-w-0 max-w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
                         <div>
@@ -1460,12 +1460,12 @@ export default function SettingsManager({
         <h3 className="text-lg font-medium mb-4 border-b border-zinc-800 pb-2 mt-10">Spesielle datoer og unntak</h3>
         <p className="text-sm text-zinc-400 mb-4">Overstyr åpningstider for enkeltdatoer (f.eks. helligdager eller ferier). For å stenge en hel dag, legg til datoen og fjern alle tidspunkter.</p>
         
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 mb-6 min-w-0">
           <input 
             type="date" 
             value={newOverrideDate}
             onChange={(e) => setNewOverrideDate(e.target.value)}
-            className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
+            className="w-full sm:w-auto min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
           />
           <button 
             onClick={addOverrideDate}
@@ -1482,23 +1482,23 @@ export default function SettingsManager({
           </h4>
           <p className="text-sm text-zinc-400 mb-4">Steng alle bookingtider mellom to datoer.</p>
           
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-end">
-            <div className="w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-end min-w-0">
+            <div className="w-full sm:w-auto min-w-0">
               <label className="block text-xs text-zinc-500 mb-1">Fra og med</label>
               <input 
                 type="date" 
                 value={vacationStart}
                 onChange={(e) => setVacationStart(e.target.value)}
-                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
+                className="w-full sm:w-auto min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
-            <div className="w-full sm:w-auto">
+            <div className="w-full sm:w-auto min-w-0">
               <label className="block text-xs text-zinc-500 mb-1">Til og med</label>
               <input 
                 type="date" 
                 value={vacationEnd}
                 onChange={(e) => setVacationEnd(e.target.value)}
-                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
+                className="w-full sm:w-auto min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <div className="w-full sm:flex-1 sm:min-w-[200px]">
