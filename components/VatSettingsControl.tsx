@@ -194,13 +194,13 @@ export default function VatSettingsControl({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 min-w-0 max-w-full">
           <input
             type="date"
             aria-label="Dato MVA-grense på 50 000 kr passeres"
             value={thresholdDateInput}
             onChange={(e) => setThresholdDateInput(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-white/35"
+            className="min-w-0 max-w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-white/35"
           />
           <button
             type="button"
@@ -249,8 +249,8 @@ export default function VatSettingsControl({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3 pt-1">
-          <div>
+        <div className="flex flex-wrap items-end gap-3 pt-1 min-w-0 max-w-full">
+          <div className="w-full sm:w-auto min-w-0 max-w-full">
             <label
               htmlFor="vat-threshold-date-input"
               className="block text-xs font-medium text-zinc-400 mb-1.5"
@@ -262,7 +262,7 @@ export default function VatSettingsControl({
               type="date"
               value={thresholdDateInput}
               onChange={(e) => setThresholdDateInput(e.target.value)}
-              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
+              className="w-full sm:w-auto min-w-0 max-w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
             />
           </div>
 

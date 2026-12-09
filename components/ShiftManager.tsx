@@ -261,44 +261,44 @@ export default function ShiftManager() {
         <>
           <div className="apple-surface rounded-2xl p-4 sm:p-6 max-w-full overflow-hidden">
             <h2 className="text-lg font-medium text-white mb-4">Registrer Tilgjengelighet</h2>
-            <form onSubmit={handleRegisterAvailability} className="flex flex-col md:flex-row gap-4 md:items-end w-full max-w-full">
+            <form onSubmit={handleRegisterAvailability} className="flex flex-col md:flex-row gap-4 md:items-end w-full max-w-full min-w-0">
               <div className="flex-1 w-full min-w-0 space-y-1.5">
                 <label className="text-xs sm:text-sm text-zinc-400">Dato</label>
-                <div className="relative w-full">
-                  <CalendarIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                  <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                   <input 
                     type="date" 
                     required 
                     value={date} 
                     onChange={(e) => setDate(e.target.value)} 
-                    className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                    className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 w-full md:w-auto md:flex md:gap-4">
-                <div className="w-full md:w-32 space-y-1.5">
+              <div className="grid grid-cols-2 gap-3 w-full md:w-auto md:flex md:gap-4 min-w-0">
+                <div className="min-w-0 w-full md:w-36 space-y-1.5">
                   <label className="text-xs sm:text-sm text-zinc-400">Fra (tt:mm)</label>
-                  <div className="relative w-full">
-                    <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                  <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                    <Clock className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                     <input 
                       type="time" 
                       required 
                       value={startTime} 
                       onChange={(e) => setStartTime(e.target.value)} 
-                      className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                      className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                     />
                   </div>
                 </div>
-                <div className="w-full md:w-32 space-y-1.5">
+                <div className="min-w-0 w-full md:w-36 space-y-1.5">
                   <label className="text-xs sm:text-sm text-zinc-400">Til (tt:mm)</label>
-                  <div className="relative w-full">
-                    <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                  <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                    <Clock className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                     <input 
                       type="time" 
                       required 
                       value={endTime} 
                       onChange={(e) => setEndTime(e.target.value)} 
-                      className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                      className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                     />
                   </div>
                 </div>
@@ -434,44 +434,44 @@ export default function ShiftManager() {
           <div className="apple-surface rounded-2xl p-4 sm:p-6 max-w-full overflow-hidden">
             <h2 className="text-lg font-medium text-white mb-4">Timeføring</h2>
             <form onSubmit={handleLogTime} className="flex flex-col gap-4 w-full max-w-full">
-              <div className="flex flex-col md:flex-row gap-4 md:items-end w-full max-w-full">
+              <div className="flex flex-col md:flex-row gap-4 md:items-end w-full max-w-full min-w-0">
                 <div className="flex-1 w-full min-w-0 space-y-1.5">
                   <label className="text-xs sm:text-sm text-zinc-400">Dato</label>
-                  <div className="relative w-full">
-                    <CalendarIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                  <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                    <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                     <input 
                       type="date" 
                       required 
                       value={date} 
                       onChange={(e) => setDate(e.target.value)} 
-                      className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                      className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 w-full md:w-auto md:flex md:gap-4">
-                  <div className="w-full md:w-32 space-y-1.5">
+                <div className="grid grid-cols-2 gap-3 w-full md:w-auto md:flex md:gap-4 min-w-0">
+                  <div className="min-w-0 w-full md:w-36 space-y-1.5">
                     <label className="text-xs sm:text-sm text-zinc-400">Fra (tt:mm)</label>
-                    <div className="relative w-full">
-                      <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                    <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                      <Clock className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                       <input 
                         type="time" 
                         required 
                         value={startTime} 
                         onChange={(e) => setStartTime(e.target.value)} 
-                        className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                        className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                       />
                     </div>
                   </div>
-                  <div className="w-full md:w-32 space-y-1.5">
+                  <div className="min-w-0 w-full md:w-36 space-y-1.5">
                     <label className="text-xs sm:text-sm text-zinc-400">Til (tt:mm)</label>
-                    <div className="relative w-full">
-                      <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                    <div className="flex items-center gap-2 w-full min-w-0 h-11 bg-black/50 border border-white/[0.08] rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                      <Clock className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                       <input 
                         type="time" 
                         required 
                         value={endTime} 
                         onChange={(e) => setEndTime(e.target.value)} 
-                        className="w-full box-border block bg-black/50 border border-white/[0.08] rounded-xl pl-10 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35" 
+                        className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none" 
                       />
                     </div>
                   </div>

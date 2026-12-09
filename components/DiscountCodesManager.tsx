@@ -203,14 +203,14 @@ export default function DiscountCodesManager() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="space-y-2 min-w-0">
                   <Label>Bruksgrense (valgfritt)</Label>
-                  <Input type="number" placeholder="F.eks. 100" value={usageLimit} onChange={e => setUsageLimit(e.target.value)} className="bg-zinc-900 border-zinc-800 text-base sm:text-sm" />
+                  <Input type="number" placeholder="F.eks. 100" value={usageLimit} onChange={e => setUsageLimit(e.target.value)} className="w-full min-w-0 max-w-full bg-zinc-900 border-zinc-800 text-base sm:text-sm" />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 min-w-0">
                   <Label>Utløpsdato (valgfritt)</Label>
-                  <Input type="date" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} className="bg-zinc-900 border-zinc-800 text-base sm:text-sm" />
+                  <Input type="date" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} className="w-full min-w-0 max-w-full min-h-[40px] bg-zinc-900 border-zinc-800 text-base sm:text-sm" />
                 </div>
               </div>
 

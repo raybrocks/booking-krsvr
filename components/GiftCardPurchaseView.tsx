@@ -477,8 +477,8 @@ export default function GiftCardPurchaseView() {
 
                     {scheduleMode === 'scheduled' && (
                       <div className="pt-2 space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+                          <div className="min-w-0">
                             <label htmlFor="gc-schedule-date" className="block text-[11px] text-zinc-400 mb-1">
                               Dato (inntil 30 dager frem)
                             </label>
@@ -489,10 +489,10 @@ export default function GiftCardPurchaseView() {
                               max={dateBounds.maxDate}
                               value={scheduleDate}
                               onChange={(e) => setScheduleDate(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg bg-[#101014] border border-zinc-700 text-sm text-[#FAF6EE] focus:outline-none focus:border-[#C9A45C]"
+                              className="w-full min-w-0 max-w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#101014] border border-zinc-700 text-base sm:text-sm text-[#FAF6EE] focus:outline-none focus:border-[#C9A45C]"
                             />
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <label htmlFor="gc-schedule-hour" className="block text-[11px] text-zinc-400 mb-1">
                               Klokkeslett (norsk tid)
                             </label>

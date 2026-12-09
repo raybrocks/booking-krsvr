@@ -1691,8 +1691,8 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="flex items-center gap-2 bg-black/50 border border-white/[0.07] rounded-xl px-3 py-1.5 text-sm text-white focus-within:border-white/35">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <label className="flex items-center gap-2 min-w-0 max-w-full overflow-hidden bg-black/50 border border-white/[0.07] rounded-xl px-3 py-1.5 text-sm text-white focus-within:border-white/35">
                     <span className="text-xs text-zinc-400 shrink-0">Dato</span>
                     <input
                       type="date"
@@ -1704,7 +1704,7 @@ export default function AdminDashboard() {
                           setArchiveTimeFilter(val >= todayYmd ? "upcoming" : "past");
                         }
                       }}
-                      className="bg-transparent text-xs sm:text-sm text-white focus:outline-none min-w-0"
+                      className="bg-transparent text-base sm:text-sm text-white focus:outline-none min-w-0 max-w-full"
                     />
                   </label>
 

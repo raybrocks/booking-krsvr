@@ -407,7 +407,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="date"
                 required
-                className="w-full max-w-full box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                className="w-full max-w-full min-h-[42px] appearance-none box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
@@ -438,7 +438,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <span className="text-zinc-400 text-xs sm:text-sm text-center shrink-0">eller</span>
                 <input
                   type="time"
-                  className="w-full flex-1 min-w-0 max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
+                  className="w-full flex-1 min-w-0 max-w-full min-h-[42px] appearance-none box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   required

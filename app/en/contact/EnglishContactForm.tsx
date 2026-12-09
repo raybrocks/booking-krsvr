@@ -462,25 +462,25 @@ export function EnglishContactForm() {
 
                   <div className="bg-zinc-900/30 border border-white/5 rounded-2xl p-6 lg:p-8">
                     <h3 className="text-xl font-medium tracking-tight mb-6">Preferred Date & Time</h3>
-                    <div className="grid sm:grid-cols-2 gap-6">
-                      <div>
+                    <div className="grid sm:grid-cols-2 gap-6 min-w-0">
+                      <div className="min-w-0">
                         <label className="block text-sm font-medium text-zinc-300 mb-2">Preferred Date</label>
                         <input
                           type="date"
                           style={{ colorScheme: "dark" }}
                           value={date}
                           onChange={(e) => setDate(e.target.value)}
-                          className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-[#9C39FF] outline-none transition-colors"
+                          className="w-full min-w-0 max-w-full min-h-[42px] bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-[#9C39FF] outline-none transition-colors"
                         />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <label className="block text-sm font-medium text-zinc-300 mb-2">Alternative Date (optional)</label>
                         <input
                           type="date"
                           style={{ colorScheme: "dark" }}
                           value={altDate}
                           onChange={(e) => setAltDate(e.target.value)}
-                          className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-[#9C39FF] outline-none transition-colors"
+                          className="w-full min-w-0 max-w-full min-h-[42px] bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-[#9C39FF] outline-none transition-colors"
                         />
                       </div>
                       <div className="sm:col-span-2">

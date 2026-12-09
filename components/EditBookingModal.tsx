@@ -481,33 +481,33 @@ export default function EditBookingModal({
                 </select>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-zinc-400 mb-1">
                   Dato
                 </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <div className="flex items-center gap-2 w-full min-w-0 h-[42px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                  <Calendar className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                   <input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
+                    className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-zinc-400 mb-1">
                   Starttid
                 </label>
-                <div className="relative">
-                  <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <div className="flex items-center gap-2 w-full min-w-0 h-[42px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 overflow-hidden focus-within:border-white/35 transition-colors">
+                  <Clock className="w-4 h-4 text-zinc-500 shrink-0 pointer-events-none" />
                   <input
                     type="text"
                     value={time}
                     placeholder="12:00"
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
+                    className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>

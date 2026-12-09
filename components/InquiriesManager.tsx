@@ -328,19 +328,19 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
 
         {/* Arrangement details grid (if arrangement) */}
         {isArrangement && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-950/60 p-3.5 rounded-xl border border-zinc-800/60 text-xs">
-            <div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-950/60 p-3.5 rounded-xl border border-zinc-800/60 text-xs min-w-0">
+            <div className="min-w-0">
               <span className="text-zinc-500 block mb-0.5">Type arrangement:</span>
               <span className="font-medium text-zinc-200">{item.eventType || "Ikke oppgitt"}</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-zinc-500 block mb-0.5">Antall personer:</span>
               <span className="font-medium text-zinc-200 flex items-center gap-1">
                 <Users className="w-3 h-3 text-zinc-500" />
                 {item.peopleCount ? `${item.peopleCount} pers` : "Ikke oppgitt"}
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-zinc-500">Ønsket dato:</span>
                 <button
@@ -357,19 +357,19 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
               </div>
 
               {editingDateId === item.id ? (
-                <div className="mt-1 space-y-1.5 bg-zinc-900 p-2 rounded-lg border border-zinc-700">
+                <div className="mt-1 space-y-1.5 bg-zinc-900 p-2 rounded-lg border border-zinc-700 min-w-0">
                   <input
                     type="date"
                     value={dateDraft}
                     onChange={(e) => setDateDraft(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-xs text-zinc-200"
+                    className="w-full min-w-0 max-w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-base sm:text-xs text-zinc-200"
                   />
                   <input
                     type="text"
                     placeholder="Tid (f.eks. 16:00)"
                     value={timeDraft}
                     onChange={(e) => setTimeDraft(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-xs text-zinc-200 placeholder:text-zinc-600"
+                    className="w-full min-w-0 max-w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-base sm:text-xs text-zinc-200 placeholder:text-zinc-600"
                   />
                   <div className="flex items-center gap-1.5 pt-0.5">
                     <button

@@ -1190,7 +1190,7 @@ export default function SettingsManager({
                         value={time}
                         onChange={(e) => updateTimeSlot(dayIndex, tIndex, e.target.value)}
                         onBlur={handleBlurTimeSlot}
-                        className="bg-transparent text-sm text-white px-2 py-1 focus:outline-none"
+                        className="w-auto min-w-[5.5rem] bg-transparent text-base sm:text-sm text-white px-2 py-1 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1900,9 +1900,9 @@ export default function SettingsManager({
               {/* 5+ Input fields */}
               <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
                 {newTimeSlots.map((time, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+                  <div key={idx} className="flex items-center gap-2 min-w-0">
                     <span className="text-xs text-zinc-500 font-mono w-14 shrink-0">Felt {idx + 1}:</span>
-                    <div className="relative flex-1">
+                    <div className="relative flex-1 min-w-0">
                       <input
                         type="time"
                         value={time}
@@ -1911,7 +1911,7 @@ export default function SettingsManager({
                           updated[idx] = e.target.value;
                           setNewTimeSlots(updated);
                         }}
-                        className="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
+                        className="w-full min-w-0 max-w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
                       />
                     </div>
                     {time && (
@@ -2127,12 +2127,12 @@ export default function SettingsManager({
                 <label className="text-xs text-zinc-300 font-medium block">
                   Velg måldato(er) som skal få disse tidene:
                 </label>
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex flex-col sm:flex-row gap-2 min-w-0">
                   <input
                     type="date"
                     value={targetDateInput}
                     onChange={(e) => setTargetDateInput(e.target.value)}
-                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
+                    className="flex-1 min-w-0 max-w-full min-h-[42px] bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                   />
                   <button
                     type="button"
@@ -2200,23 +2200,23 @@ export default function SettingsManager({
                 <label className="text-xs text-zinc-300 font-medium block">
                   Velg datointervall:
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+                  <div className="min-w-0">
                     <span className="text-[11px] text-zinc-500 block mb-1">Fra og med:</span>
                     <input
                       type="date"
                       value={targetRangeStart}
                       onChange={(e) => setTargetRangeStart(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
+                      className="w-full min-w-0 max-w-full min-h-[42px] bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[11px] text-zinc-500 block mb-1">Til og med:</span>
                     <input
                       type="date"
                       value={targetRangeEnd}
                       onChange={(e) => setTargetRangeEnd(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
+                      className="w-full min-w-0 max-w-full min-h-[42px] bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
