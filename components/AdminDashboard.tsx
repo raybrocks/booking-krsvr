@@ -222,6 +222,15 @@ export default function AdminDashboard() {
   const [copiedNameKey, setCopiedNameKey] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   const supabase = createClient();
 
   const inspectedBooking = inspectedBookingId
@@ -1994,10 +2003,10 @@ export default function AdminDashboard() {
         </button>
       </nav>
 
-      {/* Mobile Full Navigation Spring Sheet */}
+      {/* Mobile & Tablet Full-Height Right Navigation Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="xl:hidden fixed inset-0 z-50 flex items-end">
+          <div className="xl:hidden fixed inset-0 z-50 flex justify-end">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -2006,87 +2015,92 @@ export default function AdminDashboard() {
               onClick={() => setMobileMenuOpen(false)}
               className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
             />
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 56 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 56 }}
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Alle seksjoner"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 48 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 48 }}
               transition={{ type: "spring", bounce: 0, duration: 0.32 }}
-              className="relative z-10 w-full max-h-[85vh] bg-[#141417] border-t border-white/10 rounded-t-3xl p-5 overflow-y-auto space-y-5"
+              className="relative z-10 w-[320px] max-w-[86vw] h-full bg-[#111114] border-l border-white/10 shadow-2xl flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between">
+              <div className="apple-chrome px-5 py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
                 <span className="apple-display text-lg font-semibold text-white">Alle seksjoner</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Lukk meny"
-                  className="apple-press p-2 rounded-full bg-white/[0.08] text-zinc-300"
+                  className="apple-press p-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {navGroups.map((group) => (
-                <div key={group.title} className="space-y-1.5">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-1">
-                    {group.title}
-                  </div>
-                  <div className="apple-surface-raised rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = activeTab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            if (item.onSelect) item.onSelect();
-                            else setActiveTab(item.id);
-                            setMobileMenuOpen(false);
-                          }}
-                          className={`apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium ${
-                            active ? "text-white bg-white/[0.08]" : "text-zinc-200"
-                          }`}
-                        >
-                          <span className="flex items-center gap-3">
-                            <Icon className="w-4 h-4 text-zinc-400" />
-                            <span>{item.label}</span>
-                          </span>
-                          {item.badge !== undefined ? (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                              {item.badge}
+              <div className="flex-1 overflow-y-auto px-4 py-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] space-y-5">
+                {navGroups.map((group) => (
+                  <div key={group.title} className="space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-1">
+                      {group.title}
+                    </div>
+                    <div className="apple-surface-raised rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = activeTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              if (item.onSelect) item.onSelect();
+                              else setActiveTab(item.id);
+                              setMobileMenuOpen(false);
+                            }}
+                            className={`apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium ${
+                              active ? "text-white bg-white/[0.08]" : "text-zinc-200"
+                            }`}
+                          >
+                            <span className="flex items-center gap-3">
+                              <Icon className={`w-4 h-4 ${active ? "text-white" : "text-zinc-400"}`} />
+                              <span>{item.label}</span>
                             </span>
-                          ) : (
-                            <ChevronRight className="w-4 h-4 text-zinc-500" />
-                          )}
-                        </button>
-                      );
-                    })}
+                            {item.badge !== undefined ? (
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 tabular-nums">
+                                {item.badge}
+                              </span>
+                            ) : (
+                              <ChevronRight className="w-4 h-4 text-zinc-500" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              <div className="apple-surface-raised rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
-                <Link
-                  href="/admin/newsletter"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-zinc-200"
-                >
-                  <span className="flex items-center gap-3">
-                    <Star className="w-4 h-4 text-zinc-400" />
-                    <span>Nyhetsbrev</span>
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-zinc-500" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="apple-press w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-300"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logg ut</span>
-                </button>
+                <div className="apple-surface-raised rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
+                  <Link
+                    href="/admin/newsletter"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-zinc-200"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Star className="w-4 h-4 text-zinc-400" />
+                      <span>Nyhetsbrev</span>
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-zinc-500" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="apple-press w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-300"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logg ut</span>
+                  </button>
+                </div>
               </div>
-            </motion.div>
+            </motion.aside>
           </div>
         )}
       </AnimatePresence>
