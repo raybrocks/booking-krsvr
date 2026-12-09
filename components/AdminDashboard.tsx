@@ -1391,6 +1391,26 @@ export default function AdminDashboard() {
     );
   };
 
+  const handleSelectTab = (tab: AdminTab, onSelect?: () => void) => {
+    if (activeTab === tab) {
+      if (typeof window !== "undefined") {
+        window.scrollTo({
+          top: 0,
+          behavior: shouldReduceMotion ? "auto" : "smooth",
+        });
+      }
+      return;
+    }
+    if (onSelect) {
+      onSelect();
+    } else {
+      setActiveTab(tab);
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
   const navGroups: Array<{
     title: string;
     items: Array<{
@@ -1514,10 +1534,7 @@ export default function AdminDashboard() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        if (item.onSelect) item.onSelect();
-                        else setActiveTab(item.id);
-                      }}
+                      onClick={() => handleSelectTab(item.id, item.onSelect)}
                       className={`apple-press w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                         active
                           ? "bg-white/[0.11] text-white"
@@ -1557,7 +1574,7 @@ export default function AdminDashboard() {
         <div className="pt-3 border-t border-white/[0.08] space-y-1">
           <button
             type="button"
-            onClick={() => setActiveTab("notifications")}
+            onClick={() => handleSelectTab("notifications")}
             className={`apple-press w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors ${
               activeTab === "notifications"
                 ? "bg-white/[0.11] text-white"
@@ -1611,7 +1628,7 @@ export default function AdminDashboard() {
             )}
             <button
               type="button"
-              onClick={() => setActiveTab("notifications")}
+              onClick={() => handleSelectTab("notifications")}
               aria-label="Varsler og varslingslogg"
               className={`relative apple-press p-2 rounded-full transition-colors ${
                 activeTab === "notifications"
@@ -1955,10 +1972,12 @@ export default function AdminDashboard() {
         >
           <button
             type="button"
-            onClick={() => {
-              setActiveTab("upcoming");
-              setSortConfig({ key: "dateTime", direction: "asc" });
-            }}
+            onClick={() =>
+              handleSelectTab("upcoming", () => {
+                setActiveTab("upcoming");
+                setSortConfig({ key: "dateTime", direction: "asc" });
+              })
+            }
             aria-current={activeTab === "upcoming" ? "page" : undefined}
             className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "upcoming"
@@ -1972,7 +1991,12 @@ export default function AdminDashboard() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("archive")}
+            onClick={() =>
+              handleSelectTab("archive", () => {
+                setActiveTab("archive");
+                setSortConfig({ key: "dateTime", direction: "desc" });
+              })
+            }
             aria-current={activeTab === "archive" ? "page" : undefined}
             className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "archive"
@@ -1986,7 +2010,7 @@ export default function AdminDashboard() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("inquiries")}
+            onClick={() => handleSelectTab("inquiries")}
             aria-current={activeTab === "inquiries" ? "page" : undefined}
             className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "inquiries"
@@ -2007,7 +2031,12 @@ export default function AdminDashboard() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("settings")}
+            onClick={() =>
+              handleSelectTab("settings", () => {
+                setSettingsInitialSubTab("hours");
+                setActiveTab("settings");
+              })
+            }
             aria-current={activeTab === "settings" ? "page" : undefined}
             className={`apple-press min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full text-[10px] leading-none tracking-[-0.01em] font-medium transition-colors duration-150 cursor-pointer ${
               activeTab === "settings"
@@ -2070,8 +2099,7 @@ export default function AdminDashboard() {
                             key={item.id}
                             type="button"
                             onClick={() => {
-                              if (item.onSelect) item.onSelect();
-                              else setActiveTab(item.id);
+                              handleSelectTab(item.id, item.onSelect);
                               setMobileMenuOpen(false);
                             }}
                             className={`apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium ${
