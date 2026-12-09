@@ -24,7 +24,7 @@ export default function AdminEmailsPage() {
               </Link>
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center">
-                  <Mail className="w-4 h-4 text-[#9C39FF]" />
+                  <Mail className="w-4 h-4 text-zinc-300" />
                 </div>
                 <h1 className="apple-display text-xl font-semibold text-white">Forhåndsvisning av E-postmaler</h1>
               </div>
@@ -32,7 +32,7 @@ export default function AdminEmailsPage() {
 
             <Link
               href="/admin/newsletter"
-              className="apple-press flex items-center gap-1.5 text-xs text-white bg-[#9C39FF] hover:bg-[#8A30E0] px-4 py-2 rounded-full transition-colors font-semibold cursor-pointer"
+              className="apple-press flex items-center gap-1.5 text-xs text-black bg-white hover:bg-zinc-200 px-4 py-2 rounded-full transition-colors font-semibold cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Åpne Nyhetsbrev Designer</span>

@@ -488,7 +488,7 @@ export default function TransactionsManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -497,7 +497,7 @@ export default function TransactionsManager() {
     <div className="space-y-5">
       <div className="apple-surface p-4 rounded-2xl text-xs sm:text-sm text-zinc-300 flex items-start gap-3">
         <div className="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center flex-shrink-0 mt-0.5">
-          <span className="text-[#c48fff] text-xs font-bold">i</span>
+          <span className="text-zinc-300 text-xs font-bold">i</span>
         </div>
         <p>
           Her finner du kun bokføringspliktige <strong>salgskvitteringer</strong> og <strong>kreditnotaer</strong> fra faktiske Vipps-betalinger i nettbutikken. Kjøp betalt fysisk i kasse/kortterminal ved oppmøte bokføres direkte i kassasystemet etter kassasystemloven og skal ikke dobbeltføres her.
@@ -791,7 +791,7 @@ export default function TransactionsManager() {
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border transition-colors disabled:opacity-50 ${
                                     isSent
                                       ? "bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border-emerald-500/30"
-                                      : "bg-[#9C39FF]/20 hover:bg-[#9C39FF]/30 text-purple-200 border-[#9C39FF]/40"
+                                      : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.18]"
                                   }`}
                                   title={
                                     isSent
@@ -862,7 +862,7 @@ export default function TransactionsManager() {
                                               {r.companyName ? ` (${r.companyName})` : ""}
                                               <span className="text-zinc-500"> · {r.experienceName}</span>
                                               {r.discountCode && (
-                                                <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-mono text-[10px] font-semibold">
+                                                <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-200 border border-white/[0.16] font-mono text-[10px] font-semibold">
                                                   {r.discountCode}
                                                 </span>
                                               )}
@@ -1095,7 +1095,7 @@ export default function TransactionsManager() {
                                       className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border transition-colors disabled:opacity-50 ${
                                         isSent
                                           ? "bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border-emerald-500/30"
-                                          : "bg-[#9C39FF]/20 hover:bg-[#9C39FF]/30 text-purple-200 border-[#9C39FF]/40"
+                                          : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.18]"
                                       }`}
                                       title={
                                         isSent
@@ -1220,7 +1220,7 @@ export default function TransactionsManager() {
                 placeholder="Søk etter kvitteringsnr (KV-1001), navn, booking ref..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
           </div>
@@ -1286,7 +1286,7 @@ export default function TransactionsManager() {
                             {(tx.discountCode || tx.giftCardCode) && (
                               <div className="flex flex-wrap gap-1 mt-1">
                                 {tx.discountCode && (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-mono text-[10px] font-semibold">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-200 border border-white/[0.16] font-mono text-[10px] font-semibold">
                                     Rabattkode: {tx.discountCode}
                                   </span>
                                 )}
@@ -1406,7 +1406,7 @@ export default function TransactionsManager() {
                     window.print();
                   }
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#9C39FF] text-white hover:bg-[#8A2BE2] rounded-lg transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-white text-black hover:bg-zinc-200 rounded-lg transition-colors shadow-sm"
              >
                <Printer className="w-4 h-4" /> Skriv ut
              </button>
@@ -1771,7 +1771,7 @@ export default function TransactionsManager() {
                     : "Dagsoppgjor_Samlet_Oversikt";
                 printHtmlDocument(title, printContents, dailyPrintTarget?.mode === "all");
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#9C39FF] text-white hover:bg-[#8A2BE2] rounded-lg transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-white text-black hover:bg-zinc-200 rounded-lg transition-colors shadow-sm"
             >
               <Printer className="w-4 h-4" /> Skriv ut / Lagre PDF
             </button>

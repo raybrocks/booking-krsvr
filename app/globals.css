@@ -149,6 +149,12 @@
   --apple-surface: #141417;
   --apple-surface-raised: #1c1c20;
   --apple-separator: rgba(255, 255, 255, 0.08);
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --ring: rgba(255, 255, 255, 0.35);
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-ring: rgba(255, 255, 255, 0.35);
 }
 
 .admin-apple .apple-display {
@@ -180,8 +186,8 @@
 }
 
 .admin-apple .apple-surface-card[data-selected="true"] {
-  background: #1d1d24;
-  border-color: rgba(156, 57, 255, 0.48);
+  background: #1f1f24;
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .admin-apple .apple-surface-card[data-expired="true"] {

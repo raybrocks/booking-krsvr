@@ -200,7 +200,7 @@ function ClosedScheduleInspectorContent({
                     onClick={() => setReasonDraft(chip)}
                     className={`apple-press px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
                       isActive
-                        ? "bg-[#9C39FF]/20 border-[#9C39FF]/60 text-white"
+                        ? "bg-white/[0.14] border-white/35 text-white"
                         : "bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08]"
                     }`}
                   >
@@ -228,7 +228,7 @@ function ClosedScheduleInspectorContent({
               rows={3}
               maxLength={240}
               placeholder="F.eks. Privat bursdagsfeiring på huset eller Julaften"
-              className="w-full rounded-xl bg-zinc-950/90 border border-white/10 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+              className="w-full rounded-xl bg-zinc-950/90 border border-white/10 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
             />
           </section>
 
@@ -237,7 +237,7 @@ function ClosedScheduleInspectorContent({
             <button
               type="submit"
               disabled={!isDirty || saving}
-              className="apple-press inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#9C39FF] hover:bg-[#8a2be2] text-white text-sm font-medium disabled:opacity-40 disabled:pointer-events-none transition-colors"
+              className="apple-press inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-sm font-medium disabled:opacity-40 disabled:pointer-events-none transition-colors"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

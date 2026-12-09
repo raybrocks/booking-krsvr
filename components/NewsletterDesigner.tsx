@@ -477,7 +477,7 @@ export default function NewsletterDesigner() {
       <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 md:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-purple-400">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Broadcast &amp; Nyhetsbrev Studio</span>
             </div>
@@ -512,10 +512,10 @@ export default function NewsletterDesigner() {
                   type="button"
                   onClick={handleSyncToResend}
                   disabled={isSyncingResend}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-950/40 hover:bg-purple-900/50 border border-purple-800/50 text-xs font-medium text-purple-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                   title="Synkroniser alle booking-kunder til Resend segment (General)"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 text-purple-400 ${isSyncingResend ? "animate-spin" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-zinc-300 ${isSyncingResend ? "animate-spin" : ""}`} />
                   <span>{isSyncingResend ? "Synker..." : "Synk til Resend"}</span>
                 </button>
               </div>
@@ -526,7 +526,7 @@ export default function NewsletterDesigner() {
               onClick={() => setShowSaveModal(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5 text-[#9C39FF]" />
+              <Save className="w-3.5 h-3.5 text-zinc-300" />
               <span>Lagre utkast</span>
             </button>
 
@@ -557,11 +557,11 @@ export default function NewsletterDesigner() {
                   setForm(preset.data);
                   toast.success(`Mal satt til «${preset.label}»`);
                 }}
-                className="text-left p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800 hover:border-[#9C39FF]/50 transition-all hover:bg-zinc-900/60 cursor-pointer group"
+                className="text-left p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800 hover:border-white/25 transition-all hover:bg-zinc-900/60 cursor-pointer group"
               >
-                <div className="text-xs font-semibold text-white group-hover:text-[#9C39FF] transition-colors flex items-center justify-between">
+                <div className="text-xs font-semibold text-white group-hover:text-zinc-200 transition-colors flex items-center justify-between">
                   <span>{preset.label}</span>
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#9C39FF]" />
+                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-200" />
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-1 line-clamp-2">
                   {preset.description}
@@ -579,7 +579,7 @@ export default function NewsletterDesigner() {
           {/* Metadata Card: Subject & Preheader */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xl">
             <h2 className="text-sm font-semibold text-white flex items-center gap-2 border-b border-zinc-800/80 pb-3">
-              <Mail className="w-4 h-4 text-[#9C39FF]" /> E-postdetaljer (Innboks)
+              <Mail className="w-4 h-4 text-zinc-300" /> E-postdetaljer (Innboks)
             </h2>
 
             <div className="space-y-1.5">
@@ -592,7 +592,7 @@ export default function NewsletterDesigner() {
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 placeholder="F.eks: Nyheter og høsttilbud fra KRS VR Arena"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF] transition-colors"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
               />
             </div>
 
@@ -606,7 +606,7 @@ export default function NewsletterDesigner() {
                 value={form.preheader}
                 onChange={(e) => setForm({ ...form, preheader: e.target.value })}
                 placeholder="Vises ved siden av emnefeltet i innboksen..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF] transition-colors"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
               />
             </div>
           </div>
@@ -614,7 +614,7 @@ export default function NewsletterDesigner() {
           {/* Main Content Card: Headline, Teaser, Paragraphs */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xl">
             <h2 className="text-sm font-semibold text-white flex items-center gap-2 border-b border-zinc-800/80 pb-3">
-              <Eye className="w-4 h-4 text-purple-400" /> Hovedtekst
+              <Eye className="w-4 h-4 text-zinc-300" /> Hovedtekst
             </h2>
 
             <div className="space-y-1.5">
@@ -624,7 +624,7 @@ export default function NewsletterDesigner() {
                 value={form.headline}
                 onChange={(e) => setForm({ ...form, headline: e.target.value })}
                 placeholder="Overskrift i e-posten..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF] transition-colors font-medium"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors font-medium"
               />
             </div>
 
@@ -635,7 +635,7 @@ export default function NewsletterDesigner() {
                 onChange={(e) => setForm({ ...form, teaser: e.target.value })}
                 rows={2}
                 placeholder="Kort introduksjon..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF] transition-colors resize-y"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors resize-y"
               />
             </div>
 
@@ -646,7 +646,7 @@ export default function NewsletterDesigner() {
                 <button
                   type="button"
                   onClick={handleAddParagraph}
-                  className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-medium transition-colors cursor-pointer"
+                  className="text-xs text-zinc-200 hover:text-white flex items-center gap-1 font-medium transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Legg til avsnitt
                 </button>
@@ -659,7 +659,7 @@ export default function NewsletterDesigner() {
                     value={para}
                     onChange={(e) => handleParagraphChange(idx, e.target.value)}
                     rows={3}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-[#9C39FF] transition-colors resize-y leading-relaxed"
+                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-white/35 transition-colors resize-y leading-relaxed"
                   />
                   {form.bodyParagraphs.length > 1 && (
                     <button
@@ -689,7 +689,7 @@ export default function NewsletterDesigner() {
                   onChange={(e) => setForm({ ...form, includeExperience: e.target.checked })}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#9C39FF]"></div>
+                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
               </label>
             </div>
 
@@ -701,7 +701,7 @@ export default function NewsletterDesigner() {
                     disabled={loadingExperiences}
                     onChange={(e) => handleSelectExperience(e.target.value)}
                     defaultValue=""
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF] transition-colors cursor-pointer"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors cursor-pointer"
                   >
                     <option value="" disabled>Velg et spill fra listen...</option>
                     {experiences.map((exp) => (
@@ -722,7 +722,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, name: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div className="space-y-1">
@@ -734,7 +734,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, type: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
@@ -748,7 +748,7 @@ export default function NewsletterDesigner() {
                       featuredExperience: { ...form.featuredExperience, shortDescription: e.target.value }
                     })}
                     rows={2}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF] resize-y"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35 resize-y"
                   />
                 </div>
 
@@ -762,7 +762,7 @@ export default function NewsletterDesigner() {
                       featuredExperience: { ...form.featuredExperience, picture: e.target.value }
                     })}
                     placeholder="https://..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
                   />
                 </div>
 
@@ -776,7 +776,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, buttonText: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div className="space-y-1">
@@ -788,7 +788,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, buttonUrl: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
@@ -800,7 +800,7 @@ export default function NewsletterDesigner() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Tag className="w-4 h-4 text-purple-400" /> Rabattkode-boks
+                <Tag className="w-4 h-4 text-zinc-300" /> Rabattkode-boks
               </h2>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -809,7 +809,7 @@ export default function NewsletterDesigner() {
                   onChange={(e) => setForm({ ...form, includeDiscount: e.target.checked })}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#9C39FF]"></div>
+                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
               </label>
             </div>
 
@@ -821,7 +821,7 @@ export default function NewsletterDesigner() {
                   value={form.discountCode}
                   onChange={(e) => setForm({ ...form, discountCode: e.target.value.toUpperCase() })}
                   placeholder="F.eks: VRHOST15"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white font-mono text-base tracking-wider focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white font-mono text-base tracking-wider focus:outline-none focus:border-white/35"
                 />
               </div>
             )}
@@ -840,7 +840,7 @@ export default function NewsletterDesigner() {
                   onChange={(e) => setForm({ ...form, includeCta: e.target.checked })}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#9C39FF]"></div>
+                <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
               </label>
             </div>
 
@@ -853,7 +853,7 @@ export default function NewsletterDesigner() {
                     value={form.ctaButtonText}
                     onChange={(e) => setForm({ ...form, ctaButtonText: e.target.value })}
                     placeholder="Bestill tid på nett"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div className="space-y-1">
@@ -863,7 +863,7 @@ export default function NewsletterDesigner() {
                     value={form.ctaButtonUrl}
                     onChange={(e) => setForm({ ...form, ctaButtonUrl: e.target.value })}
                     placeholder="https://krsvr.no/booking"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -884,7 +884,7 @@ export default function NewsletterDesigner() {
                     activeRightTab === "preview" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5 text-purple-400" />
+                  <Eye className="w-3.5 h-3.5 text-zinc-300" />
                   <span>Forhåndsvisning</span>
                 </button>
                 <button
@@ -941,7 +941,7 @@ export default function NewsletterDesigner() {
                 <button
                   type="button"
                   onClick={handleCopyHtml}
-                  className="px-4 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-lg shadow-[#9C39FF]/20 cursor-pointer"
+                  className="px-4 py-2 bg-white hover:bg-zinc-200 text-black rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm cursor-pointer"
                   title="Kopier hele den ferdige HTML-koden klar for Resend"
                 >
                   {copiedHtml ? (
@@ -962,11 +962,11 @@ export default function NewsletterDesigner() {
             {/* Quick Helper notice */}
             <div className="flex items-center justify-between text-[11px] text-zinc-400 bg-zinc-950/70 border border-zinc-800/80 px-3.5 py-2 rounded-xl">
               <span className="flex items-center gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <HelpCircle className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                 <span>Lim inn i Resend: <strong>Broadcasts &rarr; Create Broadcast &rarr; Paste HTML</strong></span>
               </span>
               {isRendering && (
-                <span className="flex items-center gap-1.5 text-purple-400 shrink-0">
+                <span className="flex items-center gap-1.5 text-zinc-200 shrink-0">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>Kompilerer...</span>
                 </span>
@@ -989,7 +989,7 @@ export default function NewsletterDesigner() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 space-y-2">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#9C39FF]" />
+                      <Loader2 className="w-6 h-6 animate-spin text-zinc-300" />
                       <span className="text-xs">Laster forhåndsvisning...</span>
                     </div>
                   )}
@@ -1019,7 +1019,7 @@ export default function NewsletterDesigner() {
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               placeholder="F.eks: Høstkampanje 2026 - Uke 40"
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-[#9C39FF]"
+              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-white/35"
               autoFocus
             />
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1033,7 +1033,7 @@ export default function NewsletterDesigner() {
               <button
                 type="button"
                 onClick={handleSaveDraft}
-                className="px-5 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] text-white rounded-xl text-xs font-semibold transition-all shadow-lg shadow-[#9C39FF]/20"
+                className="px-5 py-2 bg-white hover:bg-zinc-200 text-black rounded-xl text-xs font-semibold transition-all shadow-sm"
               >
                 Lagre
               </button>
@@ -1062,10 +1062,10 @@ export default function NewsletterDesigner() {
                 <div
                   key={d.id}
                   onClick={() => handleApplyDraft(d)}
-                  className="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-zinc-800 hover:border-[#9C39FF]/50 transition-all cursor-pointer group"
+                  className="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-zinc-800 hover:border-white/25 transition-all cursor-pointer group"
                 >
                   <div>
-                    <h4 className="text-sm font-semibold text-white group-hover:text-[#9C39FF] transition-colors">
+                    <h4 className="text-sm font-semibold text-white group-hover:text-zinc-200 transition-colors">
                       {d.name}
                     </h4>
                     <span className="text-[11px] text-zinc-500">
@@ -1081,7 +1081,7 @@ export default function NewsletterDesigner() {
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    <span className="text-xs text-purple-400 font-medium group-hover:underline">
+                    <span className="text-xs text-zinc-200 font-medium group-hover:underline">
                       Åpne &rarr;
                     </span>
                   </div>

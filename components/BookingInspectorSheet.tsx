@@ -335,7 +335,7 @@ function BookingInspectorContent({
                   onClick={() => onEditFull(booking)}
                   className="apple-press w-full py-2.5 px-4 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-white text-xs font-medium flex items-center justify-center gap-2"
                 >
-                  <Pencil className="w-3.5 h-3.5 text-[#9C39FF]" />
+                  <Pencil className="w-3.5 h-3.5 text-zinc-300" />
                   <span>Rediger spill, tidspunkt, deltakere & pris</span>
                 </button>
               </section>
@@ -469,7 +469,7 @@ function BookingInspectorContent({
                               setConfirmAction(null);
                               onResendConfirmation(booking);
                             }}
-                            className="apple-press px-3 py-1 rounded-lg bg-[#9C39FF] text-xs font-medium text-white"
+                            className="apple-press px-3 py-1 rounded-lg bg-white hover:bg-zinc-200 text-xs font-medium text-black"
                           >
                             Send nå
                           </button>
@@ -580,7 +580,7 @@ function BookingInspectorContent({
                             setBusyAction(false);
                             setConfirmAction(null);
                           }}
-                          className="apple-press px-3.5 py-1.5 rounded-lg bg-[#9C39FF] hover:bg-[#8A30E0] text-xs font-semibold text-white inline-flex items-center gap-1.5"
+                          className="apple-press px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-xs font-semibold text-black inline-flex items-center gap-1.5"
                         >
                           {busyAction ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                           Bekreft betalt i terminal
@@ -591,7 +591,7 @@ function BookingInspectorContent({
                     <button
                       type="button"
                       onClick={() => setConfirmAction("terminal")}
-                      className="apple-press w-full py-2.5 px-4 rounded-xl bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-xs font-semibold flex items-center justify-center gap-2"
+                      className="apple-press w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold flex items-center justify-center gap-2"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Registrer betalt i terminal ({remaining} kr)</span>
@@ -616,7 +616,7 @@ function BookingInspectorContent({
                       <button
                         type="button"
                         onClick={() => onVippsAction(booking.id, "capture", booking.totalPrice)}
-                        className="apple-press flex-1 py-2 px-3 rounded-xl bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-xs font-semibold"
+                        className="apple-press flex-1 py-2 px-3 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold"
                       >
                         Fullfør trekk (Capture)
                       </button>
@@ -657,7 +657,7 @@ function BookingInspectorContent({
                         step="any"
                         value={refundAmountInput}
                         onChange={(e) => setRefundAmountInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-sm text-white tabular-nums focus:outline-none focus:border-[#9C39FF]"
+                        className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-sm text-white tabular-nums focus:outline-none focus:border-white/35"
                       />
                     </div>
                     <div className="flex justify-end gap-2">
@@ -697,7 +697,7 @@ function BookingInspectorContent({
                       type="button"
                       disabled={savingNote}
                       onClick={handleSaveNoteSubmit}
-                      className="apple-press px-2.5 py-1 rounded-lg bg-[#9C39FF] text-white text-xs font-medium"
+                      className="apple-press px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-200 text-black text-xs font-medium"
                     >
                       {savingNote ? "Lagrer..." : "Lagre notat"}
                     </button>
@@ -708,7 +708,7 @@ function BookingInspectorContent({
                   value={noteDraft}
                   onChange={(e) => setNoteDraft(e.target.value)}
                   placeholder="Legg til intern beskjed til spillvert..."
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#141417] border border-white/[0.07] text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF] resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#141417] border border-white/[0.07] text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-white/35 resize-none"
                 />
               </section>
 

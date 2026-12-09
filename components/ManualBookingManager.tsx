@@ -346,7 +346,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-6 h-6 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -354,8 +354,8 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   return (
     <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">
       {initialData?.inquiryId && (
-        <div className="mb-6 p-4 bg-[#9C39FF]/15 border border-[#9C39FF]/30 rounded-xl flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-[#9C39FF]">
+        <div className="mb-6 p-4 bg-white/[0.06] border border-white/[0.14] rounded-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm text-zinc-200">
             <span className="font-semibold">Fyller ut fra henvendelse:</span>
             <span className="text-white font-medium">{initialData.firstName} {initialData.lastName} {initialData.companyName ? `(${initialData.companyName})` : ''}</span>
           </div>
@@ -380,7 +380,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Opplevelse</label>
               <select
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF] cursor-pointer"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 cursor-pointer"
                 value={experienceId}
                 onChange={(e) => setExperienceId(e.target.value)}
                 required
@@ -407,7 +407,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="date"
                 required
-                className="w-full max-w-full box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                className="w-full max-w-full box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
@@ -417,7 +417,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <label className="text-sm text-zinc-400 mb-1 block">Tidspunkt</label>
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                 <select
-                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-[#9C39FF]"
+                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-white/35"
                   value={availableTimes.includes(time) ? time : (time ? "custom" : "")}
                   onChange={(e) => {
                     if (e.target.value !== "custom") {
@@ -438,7 +438,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <span className="text-zinc-400 text-xs sm:text-sm text-center shrink-0">eller</span>
                 <input
                   type="time"
-                  className="flex-1 min-w-0 max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-[#9C39FF]"
+                  className="flex-1 min-w-0 max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none focus:border-white/35"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   required
@@ -449,7 +449,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Varighet (minutter)</label>
               <select
-                 className="w-full max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                 className="w-full max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                  value={duration}
                  onChange={(e) => setDuration(Number(e.target.value))}
               >
@@ -479,7 +479,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   type="number"
                   min="1"
                   required
-                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-center font-medium text-white outline-none focus:border-[#9C39FF]"
+                  className="flex-1 min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-center font-medium text-white outline-none focus:border-white/35"
                   value={players}
                   onChange={(e) => handlePlayersChange(Number(e.target.value))}
                 />
@@ -497,7 +497,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             {/* Pricing Section: Global Tiers + Custom Per Person / Custom Total Override */}
             <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#9C39FF]">
+                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-zinc-300">
                   <Tag className="w-3.5 h-3.5" />
                   <span>Prisberegning</span>
                 </div>
@@ -505,7 +505,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   <button
                     type="button"
                     onClick={handleResetToGlobalPricing}
-                    className="text-xs text-[#9C39FF] hover:text-purple-300 flex items-center gap-1 transition-colors"
+                    className="text-xs text-zinc-200 hover:text-white flex items-center gap-1 transition-colors"
                     title="Tilbakestill til globalt pristrinn"
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -521,7 +521,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   onClick={handleResetToGlobalPricing}
                   className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
                     pricingMode === "global"
-                      ? "bg-[#9C39FF] text-white shadow-sm"
+                      ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -532,7 +532,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   onClick={() => setPricingMode("custom_per_person")}
                   className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
                     pricingMode === "custom_per_person"
-                      ? "bg-[#9C39FF] text-white shadow-sm"
+                      ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -543,7 +543,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   onClick={() => setPricingMode("custom_total")}
                   className={`py-1.5 px-2 rounded-md font-medium transition-all text-center ${
                     pricingMode === "custom_total"
-                      ? "bg-[#9C39FF] text-white shadow-sm"
+                      ? "bg-white text-black shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -563,8 +563,8 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                     step="any"
                     className={`w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 text-white outline-none transition-colors ${
                       pricingMode === "custom_per_person"
-                        ? "border-[#9C39FF] ring-1 ring-[#9C39FF]/30"
-                        : "border-zinc-800 focus:border-[#9C39FF]"
+                        ? "border-white/40 ring-1 ring-white/20"
+                        : "border-zinc-800 focus:border-white/35"
                     }`}
                     value={pricePerPerson}
                     onChange={(e) => handlePricePerPersonInputChange(e.target.value)}
@@ -589,8 +589,8 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                     required
                     className={`w-full box-border bg-zinc-900 border rounded-xl px-3.5 py-2 font-semibold text-white outline-none transition-colors ${
                       pricingMode === "custom_total"
-                        ? "border-[#9C39FF] ring-1 ring-[#9C39FF]/30"
-                        : "border-zinc-800 focus:border-[#9C39FF]"
+                        ? "border-white/40 ring-1 ring-white/20"
+                        : "border-zinc-800 focus:border-white/35"
                     }`}
                     value={totalPrice}
                     onChange={(e) => handleTotalPriceInputChange(e.target.value)}
@@ -622,11 +622,11 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <label className="text-sm text-zinc-400 mb-1 block">Booking Type</label>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" value="private" checked={bookingType === "private"} onChange={() => setBookingType("private")} className="accent-[#9C39FF]" />
+                  <input type="radio" value="private" checked={bookingType === "private"} onChange={() => setBookingType("private")} className="accent-white" />
                   <span className="text-sm text-zinc-200">Privat</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" value="corporate" checked={bookingType === "corporate"} onChange={() => setBookingType("corporate")} className="accent-[#9C39FF]" />
+                  <input type="radio" value="corporate" checked={bookingType === "corporate"} onChange={() => setBookingType("corporate")} className="accent-white" />
                   <span className="text-sm text-zinc-200">Bedrift</span>
                 </label>
               </div>
@@ -637,7 +637,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 <label className="text-sm text-zinc-400 mb-1 block">Bedriftsnavn (Valgfritt)</label>
                 <input
                   type="text"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                 />
@@ -650,7 +650,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                  <input
                    type="text"
                    required
-                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                    value={firstName}
                    onChange={(e) => setFirstName(e.target.value)}
                  />
@@ -660,7 +660,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                  <input
                    type="text"
                    required
-                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                    value={lastName}
                    onChange={(e) => setLastName(e.target.value)}
                  />
@@ -672,7 +672,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="email"
                 required
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -683,7 +683,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="tel"
                 required
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -692,7 +692,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Interne Notater (Valgfritt)</label>
               <textarea
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF] min-h-[100px] resize-y"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 min-h-[100px] resize-y"
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 placeholder="Spesielle detaljer, diett for catering, faktura-info etc."
@@ -705,7 +705,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                    type="checkbox" 
                    checked={subscribeNewsletter}
                    onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                   className="w-5 h-5 accent-[#9C39FF] bg-zinc-900 border-zinc-700 rounded cursor-pointer"
+                   className="w-5 h-5 accent-white bg-zinc-900 border-zinc-700 rounded cursor-pointer"
                  />
                  <span className="text-zinc-200">Kunden ønsker å motta nyhetsbrev (tilbud/nyheter)</span>
                </label>
@@ -715,7 +715,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                    type="checkbox" 
                    checked={sendConfirmation}
                    onChange={(e) => setSendConfirmation(e.target.checked)}
-                   className="w-5 h-5 accent-[#9C39FF] bg-zinc-900 border-zinc-700 rounded cursor-pointer"
+                   className="w-5 h-5 accent-white bg-zinc-900 border-zinc-700 rounded cursor-pointer"
                  />
                  <span className="text-zinc-200">Send booking-bekreftelse på e-post til kunden</span>
                </label>
@@ -724,7 +724,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                  <div className="pl-8">
                     <label className="text-sm text-zinc-400 mb-1 block">Egendefinert melding i e-post (valgfritt)</label>
                     <textarea
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-[#9C39FF] min-h-[80px] text-sm resize-y"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 min-h-[80px] text-sm resize-y"
                       value={customEmailText}
                       onChange={(e) => setCustomEmailText(e.target.value)}
                       placeholder="Ekstra informasjon som kommer øverst i bekreftelsen (f.eks info om oppmøte, mat etc.)"
@@ -739,7 +739,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-2 bg-[#9C39FF] hover:bg-[#8A2BE2] text-white px-6 py-2.5 rounded-xl font-medium transition-all disabled:opacity-50"
+            className="flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-xl font-medium transition-all disabled:opacity-50"
           >
             {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
             Opprett Booking

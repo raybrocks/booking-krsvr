@@ -973,7 +973,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-7 h-7 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-7 h-7 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -1082,7 +1082,7 @@ export default function AdminDashboard() {
         <div className="flex-1 min-w-0 space-y-1.5">
           {/* Primary Title + Players + Duration + Optional Status */}
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-[#c48fff] transition-colors">
+            <span className="text-[15px] sm:text-base font-semibold text-white group-hover:text-zinc-200 transition-colors">
               {expTitle}
             </span>
             <span className="text-xs text-zinc-400 tabular-nums">
@@ -1516,7 +1516,7 @@ export default function AdminDashboard() {
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon className={`w-4 h-4 ${active ? "text-[#9C39FF]" : "text-zinc-400"}`} />
+                        <Icon className={`w-4 h-4 ${active ? "text-white" : "text-zinc-400"}`} />
                         <span>{item.label}</span>
                       </span>
                       {item.badge !== undefined && (
@@ -1556,11 +1556,11 @@ export default function AdminDashboard() {
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <Bell className="w-4 h-4 text-[#9C39FF]" />
+              <Bell className="w-4 h-4 text-zinc-300" />
               <span>Varsler</span>
             </span>
             {unreadNotificationsCount > 0 && (
-              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-[#9C39FF] text-white tabular-nums">
+              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-black tabular-nums">
                 {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
               </span>
             )}
@@ -1594,7 +1594,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab("manual")}
-                className="apple-press hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-xs font-semibold"
+                className="apple-press hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Ny booking</span>
@@ -1606,13 +1606,13 @@ export default function AdminDashboard() {
               aria-label="Varsler og varslingslogg"
               className={`relative apple-press p-2 rounded-full transition-colors ${
                 activeTab === "notifications"
-                  ? "bg-[#9C39FF]/20 border border-[#9C39FF]/40 text-white"
+                  ? "bg-white/[0.14] border border-white/35 text-white"
                   : "bg-white/[0.07] text-zinc-200 hover:bg-white/[0.12]"
               }`}
             >
-              <Bell className="w-4 h-4 text-[#9C39FF]" />
+              <Bell className="w-4 h-4 text-zinc-300" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#9C39FF] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
                   {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
                 </span>
               )}
@@ -1678,12 +1678,12 @@ export default function AdminDashboard() {
                     placeholder="Søk navn, bedrift, e-post, tlf, kode..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-black/50 border border-white/[0.07] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-black/50 border border-white/[0.07] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="flex items-center gap-2 bg-black/50 border border-white/[0.07] rounded-xl px-3 py-1.5 text-sm text-white focus-within:border-[#9C39FF]">
+                  <label className="flex items-center gap-2 bg-black/50 border border-white/[0.07] rounded-xl px-3 py-1.5 text-sm text-white focus-within:border-white/35">
                     <span className="text-xs text-zinc-400 shrink-0">Dato</span>
                     <input
                       type="date"
@@ -1712,7 +1712,7 @@ export default function AdminDashboard() {
                     <select
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
-                      className="bg-black/50 border border-white/[0.07] rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                      className="bg-black/50 border border-white/[0.07] rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-white/35"
                     >
                       <option value="all">Alle statuser</option>
                       <option value="pending">Venter</option>
@@ -1950,7 +1950,7 @@ export default function AdminDashboard() {
             setSortConfig({ key: "dateTime", direction: "asc" });
           }}
           className={`apple-press flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium ${
-            activeTab === "upcoming" ? "text-[#c48fff]" : "text-zinc-400"
+            activeTab === "upcoming" ? "text-white" : "text-zinc-400"
           }`}
         >
           <Clock4 className="w-5 h-5" />
@@ -1961,7 +1961,7 @@ export default function AdminDashboard() {
           type="button"
           onClick={() => setActiveTab("manual")}
           className={`apple-press flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium ${
-            activeTab === "manual" ? "text-[#c48fff]" : "text-zinc-400"
+            activeTab === "manual" ? "text-white" : "text-zinc-400"
           }`}
         >
           <Plus className="w-5 h-5" />
@@ -1972,7 +1972,7 @@ export default function AdminDashboard() {
           type="button"
           onClick={() => setActiveTab("inquiries")}
           className={`relative apple-press flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium ${
-            activeTab === "inquiries" ? "text-[#c48fff]" : "text-zinc-400"
+            activeTab === "inquiries" ? "text-white" : "text-zinc-400"
           }`}
         >
           <MailQuestion className="w-5 h-5" />
@@ -2044,7 +2044,7 @@ export default function AdminDashboard() {
                             setMobileMenuOpen(false);
                           }}
                           className={`apple-press w-full flex items-center justify-between px-4 py-3 text-sm font-medium ${
-                            active ? "text-[#c48fff] bg-white/[0.05]" : "text-zinc-200"
+                            active ? "text-white bg-white/[0.08]" : "text-zinc-200"
                           }`}
                         >
                           <span className="flex items-center gap-3">

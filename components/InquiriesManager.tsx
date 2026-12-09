@@ -265,7 +265,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -286,7 +286,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                 {item.companyName ? `${item.companyName} (${item.name})` : item.name}
               </h3>
               {item.groupType === "bedrift" || item.companyName ? (
-                <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[11px] font-bold px-2 py-0.5 rounded uppercase">
+                <span className="bg-white/[0.08] text-zinc-200 border border-white/[0.14] text-[11px] font-bold px-2 py-0.5 rounded uppercase">
                   Bedrift
                 </span>
               ) : null}
@@ -316,7 +316,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
             <select
               value={item.status}
               onChange={(e) => handleUpdateStatus(item.id, e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-[#9C39FF] cursor-pointer"
+              className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-white/35 cursor-pointer"
             >
               <option value="new">Ny</option>
               <option value="contacted">Kontaktet</option>
@@ -350,7 +350,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                     setDateDraft(item.date || "");
                     setTimeDraft(item.time || "");
                   }}
-                  className="text-[10px] text-zinc-500 hover:text-[#9C39FF] underline decoration-dotted transition-colors"
+                  className="text-[10px] text-zinc-500 hover:text-white underline decoration-dotted transition-colors"
                 >
                   Endre
                 </button>
@@ -375,7 +375,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                     <button
                       type="button"
                       onClick={() => handleSaveDate(item.id)}
-                      className="px-2 py-0.5 bg-[#9C39FF] text-white text-[11px] font-medium rounded hover:bg-[#8A2BE2] transition-colors"
+                      className="px-2 py-0.5 bg-white text-black text-[11px] font-medium rounded hover:bg-zinc-200 transition-colors"
                     >
                       Lagre
                     </button>
@@ -439,12 +439,12 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                 onChange={(e) => setNoteDraft(e.target.value)}
                 placeholder="Skriv internt notat..."
                 rows={2}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs text-zinc-200 focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs text-zinc-200 focus:outline-none focus:border-white/35"
               />
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleSaveNote(item.id)}
-                  className="px-3 py-1 bg-[#9C39FF] text-white text-xs font-medium rounded hover:bg-[#8A2BE2] transition-colors"
+                  className="px-3 py-1 bg-white text-black text-xs font-medium rounded hover:bg-zinc-200 transition-colors"
                 >
                   Lagre notat
                 </button>
@@ -483,7 +483,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
               <button
                 type="button"
                 onClick={() => onCreateBooking(item)}
-                className="px-4 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] text-white text-xs font-semibold rounded-xl flex items-center gap-2 transition-colors"
+                className="px-4 py-2 bg-white hover:bg-zinc-200 text-black text-xs font-semibold rounded-xl flex items-center gap-2 transition-colors"
                 title="Åpne manuell booking forhåndsutfylt med denne kundens data"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -555,7 +555,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
             placeholder="Søk i henvendelser (navn, e-post, bedrift, type)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
           />
         </div>
 
@@ -563,7 +563,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
           >
             <option value="all">Alle statuser</option>
             <option value="new">Kun Nye</option>
@@ -575,7 +575,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
           >
             <option value="all">Alle typer</option>
             <option value="arrangement">Arrangement / Gruppe</option>
@@ -588,7 +588,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
             className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors"
             title="Oppdater henvendelser"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-[#9C39FF]" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-zinc-300" : ""}`} />
           </button>
         </div>
       </div>

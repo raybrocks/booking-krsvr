@@ -94,7 +94,7 @@ export default function EmailPreviewClient() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-zinc-400 space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
         <p className="text-sm">Genererer og server-rendrer e-postmaler...</p>
       </div>
     );
@@ -116,13 +116,13 @@ export default function EmailPreviewClient() {
           {/* Template Selector with OptGroups */}
           <div className="flex-1 max-w-xl">
             <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-[#9C39FF]" /> Velg E-postmal
+              <Mail className="w-3.5 h-3.5 text-zinc-300" /> Velg E-postmal
             </label>
             <div className="relative">
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-700 hover:border-[#9C39FF] rounded-xl px-4 py-3 text-sm text-white font-medium focus:outline-none focus:border-[#9C39FF] focus:ring-1 focus:ring-[#9C39FF] transition-all appearance-none cursor-pointer pr-10"
+                className="w-full bg-zinc-950 border border-zinc-700 hover:border-white/25 rounded-xl px-4 py-3 text-sm text-white font-medium focus:outline-none focus:border-white/35 focus:ring-1 focus:ring-white/25 transition-all appearance-none cursor-pointer pr-10"
               >
                 {EMAIL_CATEGORIES.map((cat) => {
                   const categoryTemplates = templates.filter((t) => t.category === cat.id);
@@ -153,7 +153,7 @@ export default function EmailPreviewClient() {
                 onClick={() => setActiveTab('preview')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'preview'
-                    ? 'bg-[#9C39FF] text-white shadow-md'
+                    ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -163,7 +163,7 @@ export default function EmailPreviewClient() {
                 onClick={() => setActiveTab('html')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'html'
-                    ? 'bg-[#9C39FF] text-white shadow-md'
+                    ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -173,7 +173,7 @@ export default function EmailPreviewClient() {
                 onClick={() => setActiveTab('props')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'props'
-                    ? 'bg-[#9C39FF] text-white shadow-md'
+                    ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -231,7 +231,7 @@ export default function EmailPreviewClient() {
               </span>
               <button
                 onClick={handleCopySubject}
-                className="text-zinc-500 hover:text-[#9C39FF] p-1 rounded transition-colors shrink-0"
+                className="text-zinc-500 hover:text-white p-1 rounded transition-colors shrink-0"
                 title="Kopier emnefelt"
               >
                 {copiedSubject ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -251,7 +251,7 @@ export default function EmailPreviewClient() {
           <div className="space-y-1 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800/60">
             <span className="text-zinc-500 font-medium block">📁 Kildekode & Kategori:</span>
             <div className="flex items-center gap-2">
-              <span className="bg-[#9C39FF]/15 text-[#9C39FF] border border-[#9C39FF]/30 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
+              <span className="bg-white/[0.08] text-zinc-200 border border-white/[0.14] text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
                 {currentTemplate.categoryLabel}
               </span>
               <code className="text-zinc-400 font-mono text-[11px] truncate" title={currentTemplate.filePath}>
@@ -304,7 +304,7 @@ export default function EmailPreviewClient() {
               <span>Ferdig kompilert e-post HTML ({currentTemplate.html.length} tegn)</span>
               <button
                 onClick={handleCopyHtml}
-                className="flex items-center gap-1 text-[#9C39FF] hover:underline"
+                className="flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
               >
                 <Copy className="w-3.5 h-3.5" /> Kopier all HTML
               </button>
@@ -320,7 +320,7 @@ export default function EmailPreviewClient() {
             <div className="flex items-center justify-between text-xs text-zinc-400">
               <span>Testdata / Props brukt for å generere denne forhåndsvisningen</span>
             </div>
-            <pre className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-xs font-mono text-[#a855f7] overflow-x-auto max-h-[650px] leading-relaxed">
+            <pre className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-xs font-mono text-zinc-200 overflow-x-auto max-h-[650px] leading-relaxed">
               {JSON.stringify(currentTemplate.mockProps, null, 2)}
             </pre>
           </div>

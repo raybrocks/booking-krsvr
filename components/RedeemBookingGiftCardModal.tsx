@@ -138,7 +138,7 @@ export default function RedeemBookingGiftCardModal({
       >
         <div className="apple-chrome flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center text-[#c48fff]">
+            <div className="w-8 h-8 rounded-xl bg-white/[0.07] flex items-center justify-center text-zinc-300">
               <Gift className="w-4 h-4" />
             </div>
             <div>

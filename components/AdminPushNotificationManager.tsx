@@ -238,7 +238,7 @@ export default function AdminPushNotificationManager() {
     <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 text-zinc-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5 mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#9C39FF]/15 border border-[#9C39FF]/30 flex items-center justify-center text-[#9C39FF]">
+          <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
             {isSubscribed ? <BellRing className="w-5 h-5 text-emerald-400" /> : <Bell className="w-5 h-5" />}
           </div>
           <div>
@@ -293,7 +293,7 @@ export default function AdminPushNotificationManager() {
           <div className="flex flex-wrap items-center gap-3">
             {loading ? (
               <div className="flex items-center gap-2 text-xs text-zinc-400 py-2">
-                <Loader2 className="w-4 h-4 animate-spin text-[#9C39FF]" />
+                <Loader2 className="w-4 h-4 animate-spin text-zinc-300" />
                 Sjekker enhetsstatus...
               </div>
             ) : isSubscribed ? (
@@ -301,7 +301,7 @@ export default function AdminPushNotificationManager() {
                 <button
                   onClick={handleSendTest}
                   disabled={testSending}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-[#9C39FF]/20 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-zinc-200 text-black text-xs font-semibold rounded-xl transition-all shadow-sm disabled:opacity-50"
                 >
                   {testSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   Send testvarsel til telefonen
@@ -320,7 +320,7 @@ export default function AdminPushNotificationManager() {
               <button
                 onClick={handleSubscribe}
                 disabled={actionLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#9C39FF] to-[#6A0DAD] hover:from-[#8A2BE2] hover:to-[#5c0b96] text-white text-xs font-semibold rounded-xl transition-all shadow-lg shadow-[#9C39FF]/25 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-zinc-200 text-black text-xs font-semibold rounded-xl transition-all shadow-sm disabled:opacity-50"
               >
                 {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
                 Aktiver push-varsler på denne enheten

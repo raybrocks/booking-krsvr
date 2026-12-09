@@ -80,7 +80,7 @@ export default function EmployeesManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -110,7 +110,7 @@ export default function EmployeesManager() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
                 placeholder="F.eks. Kari Nordmann"
               />
             </div>
@@ -124,7 +124,7 @@ export default function EmployeesManager() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full max-w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
                 placeholder="kari@example.com"
               />
             </div>
@@ -132,7 +132,7 @@ export default function EmployeesManager() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full md:w-auto px-6 py-2.5 bg-[#9C39FF] text-white text-sm font-medium rounded-lg hover:bg-[#8A2BE2] transition-colors disabled:opacity-50 flex-shrink-0"
+            className="w-full md:w-auto px-6 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-zinc-200 transition-colors disabled:opacity-50 flex-shrink-0"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : <span className="flex items-center justify-center gap-2"><UserPlus className="w-4 h-4"/> Legg til</span>}
           </button>

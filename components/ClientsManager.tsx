@@ -208,7 +208,7 @@ export default function ClientsManager() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -219,7 +219,7 @@ export default function ClientsManager() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-zinc-900/60 p-5 rounded-2xl border border-zinc-800">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Building2 className="w-5 h-5 text-[#9C39FF]" />
+            <Building2 className="w-5 h-5 text-zinc-300" />
             <h2 className="text-xl font-medium text-white">Bedriftskunder, Logoer & Omtaler</h2>
           </div>
           <p className="text-sm text-zinc-400 font-light max-w-2xl">
@@ -228,7 +228,7 @@ export default function ClientsManager() {
         </div>
         <button
           onClick={handleAddNew}
-          className="flex items-center gap-2 bg-[#9C39FF] hover:bg-[#8A30E0] text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-lg shadow-[#9C39FF]/20"
+          className="flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-sm"
         >
           <Plus className="w-4 h-4" /> Legg til bedrift
         </button>
@@ -285,14 +285,14 @@ export default function ClientsManager() {
               {/* Company Name */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Bedriftsnavn <span className="text-[#9C39FF]">*</span>
+                  Bedriftsnavn <span className="text-white">*</span>
                 </label>
                 <input
                   type="text"
                   placeholder="f.eks. Kristiansand Kommune eller Verkstedet Spiseri"
                   value={editForm.companyName || ""}
                   onChange={(e) => setEditForm({ ...editForm, companyName: e.target.value })}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -306,7 +306,7 @@ export default function ClientsManager() {
                   placeholder="https://..."
                   value={editForm.websiteUrl || ""}
                   onChange={(e) => setEditForm({ ...editForm, websiteUrl: e.target.value })}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -314,7 +314,7 @@ export default function ClientsManager() {
               <div className="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-[#9C39FF]" />
+                    <ImageIcon className="w-4 h-4 text-zinc-300" />
                     <span className="text-sm font-medium text-white">Bedriftslogo (Logo-slider & kort)</span>
                   </div>
                   {editForm.logoImage && (
@@ -329,8 +329,8 @@ export default function ClientsManager() {
                 </div>
 
                 {/* Recommended Input Guidelines Alert */}
-                <div className="flex items-start gap-2 bg-[#9C39FF]/10 border border-[#9C39FF]/20 rounded-xl p-3 text-xs text-zinc-300">
-                  <Info className="w-4 h-4 text-[#9C39FF] flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 bg-white/[0.04] border border-white/[0.1] rounded-xl p-3 text-xs text-zinc-300">
+                  <Info className="w-4 h-4 text-zinc-300 flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-medium text-white">Anbefalt logo-format:</p>
                     <p className="text-zinc-400">
@@ -356,9 +356,9 @@ export default function ClientsManager() {
                   <div className="flex gap-2">
                     <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-zinc-900 hover:bg-zinc-800 border border-dashed border-zinc-700 rounded-xl cursor-pointer text-xs text-zinc-300 transition-colors">
                       {uploadingLogoImage ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#9C39FF]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-zinc-300" />
                       ) : (
-                        <Upload className="w-4 h-4 text-[#9C39FF]" />
+                        <Upload className="w-4 h-4 text-zinc-300" />
                       )}
                       <span>Last opp logo (SVG, PNG, WebP)</span>
                       <input
@@ -376,7 +376,7 @@ export default function ClientsManager() {
                   placeholder="Eller lim inn direkte bilde-URL..."
                   value={editForm.logoImage || ""}
                   onChange={(e) => setEditForm({ ...editForm, logoImage: e.target.value })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export default function ClientsManager() {
               <div className="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-[#9C39FF]" />
+                    <ImageIcon className="w-4 h-4 text-zinc-300" />
                     <span className="text-sm font-medium text-white">Teambilde / Stemningsfoto (Forsidekarusell)</span>
                   </div>
                   {editForm.mainImage && (
@@ -399,8 +399,8 @@ export default function ClientsManager() {
                 </div>
 
                 {/* Recommended Input Guidelines Alert */}
-                <div className="flex items-start gap-2 bg-[#9C39FF]/10 border border-[#9C39FF]/20 rounded-xl p-3 text-xs text-zinc-300">
-                  <Info className="w-4 h-4 text-[#9C39FF] flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 bg-white/[0.04] border border-white/[0.1] rounded-xl p-3 text-xs text-zinc-300">
+                  <Info className="w-4 h-4 text-zinc-300 flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-medium text-white">Anbefalt teambilde-format:</p>
                     <p className="text-zinc-400">
@@ -426,9 +426,9 @@ export default function ClientsManager() {
                   <div className="flex gap-2">
                     <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-zinc-900 hover:bg-zinc-800 border border-dashed border-zinc-700 rounded-xl cursor-pointer text-xs text-zinc-300 transition-colors">
                       {uploadingMainImage ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#9C39FF]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-zinc-300" />
                       ) : (
-                        <Upload className="w-4 h-4 text-[#9C39FF]" />
+                        <Upload className="w-4 h-4 text-zinc-300" />
                       )}
                       <span>Last opp teambilde (JPG, WebP)</span>
                       <input
@@ -446,7 +446,7 @@ export default function ClientsManager() {
                   placeholder="Eller lim inn direkte bilde-URL..."
                   value={editForm.mainImage || ""}
                   onChange={(e) => setEditForm({ ...editForm, mainImage: e.target.value })}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -457,7 +457,7 @@ export default function ClientsManager() {
                     type="checkbox"
                     checked={editForm.showInLogoSlider ?? true}
                     onChange={(e) => setEditForm({ ...editForm, showInLogoSlider: e.target.checked })}
-                    className="accent-[#9C39FF] w-4 h-4 rounded"
+                    className="accent-white w-4 h-4 rounded"
                   />
                   <div className="text-xs">
                     <span className="font-medium text-white block">Logo-slider</span>
@@ -470,7 +470,7 @@ export default function ClientsManager() {
                     type="checkbox"
                     checked={editForm.showInTestimonials ?? true}
                     onChange={(e) => setEditForm({ ...editForm, showInTestimonials: e.target.checked })}
-                    className="accent-[#9C39FF] w-4 h-4 rounded"
+                    className="accent-white w-4 h-4 rounded"
                   />
                   <div className="text-xs">
                     <span className="font-medium text-white block">Forsidekarusell</span>
@@ -483,7 +483,7 @@ export default function ClientsManager() {
                     type="checkbox"
                     checked={editForm.isActive ?? true}
                     onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                    className="accent-[#9C39FF] w-4 h-4 rounded"
+                    className="accent-white w-4 h-4 rounded"
                   />
                   <div className="text-xs">
                     <span className="font-medium text-white block">Aktiv status</span>
@@ -508,7 +508,7 @@ export default function ClientsManager() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-medium bg-[#9C39FF] hover:bg-[#8A30E0] text-white shadow-lg shadow-[#9C39FF]/20"
+                className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-medium bg-white hover:bg-zinc-200 text-black shadow-sm"
               >
                 <Save className="w-4 h-4" /> Lagre
               </button>
@@ -606,7 +606,7 @@ export default function ClientsManager() {
                       </span>
                     )}
                     {client.showInTestimonials && client.mainImage && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-200 bg-white/[0.08] px-2 py-0.5 rounded-full border border-white/[0.14]">
                         <CheckCircle2 className="w-2.5 h-2.5" /> Forsidekarusell
                       </span>
                     )}

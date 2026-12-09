@@ -324,7 +324,7 @@ export default function EditBookingModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto flex-1 text-sm">
           {/* Section 1: Kundeinformasjon */}
           <div className="space-y-3">
-            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#9C39FF] flex items-center gap-1.5">
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-zinc-300 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5" />
               Kundeinformasjon
             </h3>
@@ -336,7 +336,7 @@ export default function EditBookingModal({
                 onClick={() => setBookingType("private")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   bookingType === "private" 
-                    ? "bg-[#9C39FF] text-white shadow-sm" 
+                    ? "bg-white text-black shadow-sm" 
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
@@ -347,7 +347,7 @@ export default function EditBookingModal({
                 onClick={() => setBookingType("corporate")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   bookingType === "corporate" 
-                    ? "bg-[#9C39FF] text-white shadow-sm" 
+                    ? "bg-white text-black shadow-sm" 
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
@@ -367,7 +367,7 @@ export default function EditBookingModal({
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="Bedrift AS"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -383,7 +383,7 @@ export default function EditBookingModal({
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                 />
               </div>
               <div>
@@ -394,7 +394,7 @@ export default function EditBookingModal({
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                 />
               </div>
             </div>
@@ -410,7 +410,7 @@ export default function EditBookingModal({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function EditBookingModal({
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -439,7 +439,7 @@ export default function EditBookingModal({
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 placeholder="F.eks. spesielle ønsker, matservering, firmaavtale..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-white/35"
               />
             </div>
           </div>
@@ -448,7 +448,7 @@ export default function EditBookingModal({
 
           {/* Section 2: Opplevelse, Dato & Tid */}
           <div className="space-y-3">
-            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#9C39FF] flex items-center gap-1.5">
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-zinc-300 flex items-center gap-1.5">
               <Gamepad2 className="w-3.5 h-3.5" />
               Opplevelse, Dato & Tid
             </h3>
@@ -461,7 +461,7 @@ export default function EditBookingModal({
                 <select
                   value={experienceId}
                   onChange={(e) => setExperienceId(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF] cursor-pointer"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35 cursor-pointer"
                 >
                   <optgroup label="Arrangementer & Pakker (Manuell)">
                     <option value="teambuilding" className="bg-zinc-900 font-medium">Teambuilding</option>
@@ -491,7 +491,7 @@ export default function EditBookingModal({
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -507,7 +507,7 @@ export default function EditBookingModal({
                     value={time}
                     placeholder="12:00"
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -519,7 +519,7 @@ export default function EditBookingModal({
                 <select
                   value={duration}
                   onChange={(e) => setDuration(Number(e.target.value))}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                 >
                   <option value={60} className="bg-zinc-900">60 minutter</option>
                   <option value={90} className="bg-zinc-900">90 minutter (Standard)</option>
@@ -536,7 +536,7 @@ export default function EditBookingModal({
           {/* Section 3: Antall Spillere & Navneliste */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs uppercase tracking-wider font-semibold text-[#9C39FF] flex items-center gap-1.5">
+              <h3 className="text-xs uppercase tracking-wider font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
                 Deltakere & Navneliste
               </h3>
@@ -608,7 +608,7 @@ export default function EditBookingModal({
                     value={playerNames[idx] || ""}
                     onChange={(e) => handlePlayerNameChange(idx, e.target.value)}
                     placeholder={`Fornavn på deltaker ${idx + 1}...`}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               ))}
@@ -620,14 +620,14 @@ export default function EditBookingModal({
           {/* Section 4: Pris & Restbeløp */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs uppercase tracking-wider font-semibold text-[#9C39FF] flex items-center gap-1.5">
+              <h3 className="text-xs uppercase tracking-wider font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5" />
                 Prisberegning & Restpris
               </h3>
               <button
                 type="button"
                 onClick={handleApplyTierPricing}
-                className="text-xs text-[#9C39FF] hover:text-purple-300 flex items-center gap-1 transition-colors"
+                className="text-xs text-zinc-200 hover:text-white flex items-center gap-1 transition-colors"
                 title="Beregn pris etter standard tabell"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -649,7 +649,7 @@ export default function EditBookingModal({
                     const perPers = Math.max(0, Number(e.target.value) || 0);
                     setTotalPrice(Math.round(perPers * Math.max(1, players)));
                   }}
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-white/35"
                 />
                 <span className="text-[10px] text-zinc-500 mt-1 block">
                   Global: {getTierPricePerPerson(players, pricingTiers)} kr/pers
@@ -665,7 +665,7 @@ export default function EditBookingModal({
                   min="0"
                   value={totalPrice}
                   onChange={(e) => setTotalPrice(Number(e.target.value))}
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-white/35"
                 />
                 <span className="text-[10px] text-zinc-500 mt-1 block">
                   {players} pers × {players > 0 ? Math.round(totalPrice / players) : 0} kr
@@ -766,7 +766,7 @@ export default function EditBookingModal({
                   value={giftCardCode}
                   onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
                   placeholder="F.eks. KRS-C956-B7K5"
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-white/35"
                 />
               </div>
               <div>
@@ -779,7 +779,7 @@ export default function EditBookingModal({
                   value={giftCardAmount}
                   onChange={(e) => setGiftCardAmount(Math.max(0, Number(e.target.value) || 0))}
                   placeholder="0"
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-white/35"
                 />
               </div>
             </div>
@@ -795,11 +795,11 @@ export default function EditBookingModal({
                 id="sendConfirmation"
                 checked={sendConfirmation}
                 onChange={(e) => setSendConfirmation(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-[#9C39FF] focus:ring-[#9C39FF] cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-zinc-700 bg-zinc-900 accent-white text-white focus:ring-white/30 cursor-pointer"
               />
               <div className="flex-1">
                 <label htmlFor="sendConfirmation" className="text-xs font-medium text-zinc-200 cursor-pointer select-none flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#9C39FF]" />
+                  <Mail className="w-3.5 h-3.5 text-zinc-300" />
                   Send oppdatert bekreftelse på e-post til kunden
                 </label>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -814,7 +814,7 @@ export default function EditBookingModal({
                   <button
                     type="button"
                     onClick={() => setShowCustomEmailInput(true)}
-                    className="text-xs text-[#9C39FF] hover:text-purple-300 transition-colors underline decoration-dotted underline-offset-2"
+                    className="text-xs text-zinc-200 hover:text-white transition-colors underline decoration-dotted underline-offset-2"
                   >
                     + Legg til personlig melding i e-posten (valgfritt)
                   </button>
@@ -840,7 +840,7 @@ export default function EditBookingModal({
                       value={customEmailText}
                       onChange={(e) => setCustomEmailText(e.target.value)}
                       placeholder="F.eks: Hei! Vi har nå flyttet bookingen deres til ny dato som avtalt..."
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/35"
                     />
                   </div>
                 )}
@@ -861,7 +861,7 @@ export default function EditBookingModal({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-lg shadow-[#9C39FF]/20"
+              className="px-5 py-2 bg-white hover:bg-zinc-200 disabled:opacity-50 text-black rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
             >
               {saving ? (
                 <>

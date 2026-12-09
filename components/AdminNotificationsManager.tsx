@@ -91,8 +91,8 @@ function getTypeMeta(type: string): {
       return {
         label: "Ny booking",
         icon: Calendar,
-        iconClass: "text-[#c48fff]",
-        bgClass: "bg-[#9C39FF]/15 border-[#9C39FF]/25",
+        iconClass: "text-zinc-200",
+        bgClass: "bg-white/[0.08] border-white/[0.14]",
       };
     case "booking_cancelled":
       return {
@@ -315,7 +315,7 @@ export default function AdminNotificationsManager({
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={markingAll}
-                className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9C39FF]/20 hover:bg-[#9C39FF]/30 border border-[#9C39FF]/30 text-xs font-medium text-[#d8b4fe] disabled:opacity-50"
+                className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-medium text-zinc-200 hover:text-white disabled:opacity-50"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span>Marker alle som lest</span>
@@ -368,7 +368,7 @@ export default function AdminNotificationsManager({
       {/* Log List */}
       {loading ? (
         <div className="apple-surface rounded-2xl p-10 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#9C39FF]" />
+          <Loader2 className="w-6 h-6 animate-spin text-zinc-300" />
         </div>
       ) : filteredNotifications.length === 0 ? (
         <div className="apple-surface rounded-2xl p-8 text-center space-y-2">
@@ -399,7 +399,7 @@ export default function AdminNotificationsManager({
                 }}
                 className={`p-4 flex items-start gap-3.5 transition-colors ${
                   clickable ? "cursor-pointer hover:bg-white/[0.04]" : ""
-                } ${!item.isRead ? "bg-[#9C39FF]/[0.05]" : ""}`}
+                } ${!item.isRead ? "bg-white/[0.04]" : ""}`}
               >
                 <div
                   className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${meta.bgClass}`}
@@ -412,7 +412,7 @@ export default function AdminNotificationsManager({
                     <div className="flex items-center gap-2 min-w-0">
                       {!item.isRead && (
                         <span
-                          className="w-2 h-2 rounded-full bg-[#9C39FF] shrink-0"
+                          className="w-2 h-2 rounded-full bg-white shrink-0"
                           aria-label="Ulest"
                         />
                       )}
@@ -448,7 +448,7 @@ export default function AdminNotificationsManager({
                           e.stopPropagation();
                           markAsRead(item.id);
                         }}
-                        className="text-[#c48fff] hover:underline ml-auto"
+                        className="text-zinc-200 hover:text-white hover:underline ml-auto"
                       >
                         Marker lest
                       </button>

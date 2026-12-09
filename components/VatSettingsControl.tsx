@@ -130,7 +130,7 @@ export default function VatSettingsControl({
   if (loading) {
     return (
       <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-4 flex items-center gap-2 text-xs text-zinc-400">
-        <Loader2 className="w-4 h-4 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-4 h-4 animate-spin text-zinc-300" />
         Laster MVA-innstilling...
       </div>
     );
@@ -200,7 +200,7 @@ export default function VatSettingsControl({
             aria-label="Dato MVA-grense på 50 000 kr passeres"
             value={thresholdDateInput}
             onChange={(e) => setThresholdDateInput(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+            className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/35"
           />
           <button
             type="button"
@@ -262,7 +262,7 @@ export default function VatSettingsControl({
               type="date"
               value={thresholdDateInput}
               onChange={(e) => setThresholdDateInput(e.target.value)}
-              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
             />
           </div>
 
@@ -270,7 +270,7 @@ export default function VatSettingsControl({
             type="button"
             onClick={handleSaveDate}
             disabled={saving || !dateDirty}
-            className="px-4 py-2 rounded-xl bg-[#9C39FF] hover:bg-[#8b32e6] text-sm font-medium text-white disabled:opacity-50 transition-colors"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-sm font-medium text-black disabled:opacity-50 transition-colors"
           >
             {saving ? "Lagrer..." : "Lagre dato"}
           </button>
@@ -302,7 +302,7 @@ export default function VatSettingsControl({
           max="100"
           value={vatRateInput}
           onChange={(e) => setVatRateInput(e.target.value)}
-          className="w-24 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+          className="w-24 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
         />
         <button
           type="button"

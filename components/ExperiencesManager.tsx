@@ -427,7 +427,7 @@ export default function ExperiencesManager() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-zinc-300" /></div>;
   }
 
   return (
@@ -462,7 +462,7 @@ export default function ExperiencesManager() {
                       newPricing[size.toString()] = Number(e.target.value);
                       setGlobalPricing(newPricing);
                     }}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-4 pr-10 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-4 pr-10 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                   <span className="absolute right-3 top-2.5 text-zinc-500 text-sm">kr</span>
                 </div>
@@ -499,7 +499,7 @@ export default function ExperiencesManager() {
           </button>
           <button 
             onClick={handleAddNew}
-            className="flex items-center gap-2 bg-[#9C39FF] text-white px-4 py-2 rounded-xl hover:bg-[#8b32e6] transition-colors"
+            className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl hover:bg-zinc-200 transition-colors"
           >
             <Plus className="w-4 h-4" /> Legg til ny
           </button>
@@ -507,7 +507,7 @@ export default function ExperiencesManager() {
       </div>
 
       {editingId && (
-        <div className="bg-zinc-900 border border-[#9C39FF]/50 rounded-2xl p-6">
+        <div className="bg-zinc-900 border border-white/25 rounded-2xl p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-medium">{editForm.id.startsWith('exp_') ? 'Legg til nytt spill' : 'Rediger spill'}</h3>
             <button onClick={() => setEditingId(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
@@ -524,7 +524,7 @@ export default function ExperiencesManager() {
                     type="text" 
                     value={editForm.name}
                     onChange={(e) => setEditForm({...editForm, name: e.target.value})}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -533,7 +533,7 @@ export default function ExperiencesManager() {
                     type="text"
                     value={editForm.subName || ""}
                     onChange={(e) => setEditForm({...editForm, subName: e.target.value})}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                     placeholder="e.g. Mixed Reality Edition"
                   />
                 </div>
@@ -545,7 +545,7 @@ export default function ExperiencesManager() {
                       const typeObj = experienceTypes.find(t => t.id === e.target.value);
                       setEditForm({...editForm, typeId: e.target.value, type: typeObj?.name || ""});
                     }}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   >
                     <option value="">Velg type...</option>
                     {experienceTypes.map((t) => (
@@ -559,7 +559,7 @@ export default function ExperiencesManager() {
                     value={editForm.shortDescription}
                     onChange={(e) => setEditForm({...editForm, shortDescription: e.target.value})}
                     placeholder="Beskriv opplevelsen... (linjeskift fungerer i visningen på forsiden)"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF] min-h-[120px]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35 min-h-[120px]"
                   />
                 </div>
               </div>
@@ -576,7 +576,7 @@ export default function ExperiencesManager() {
                     value={editForm.nameEn || ""}
                     onChange={(e) => setEditForm({...editForm, nameEn: e.target.value})}
                     placeholder={editForm.name || "English title"}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -586,7 +586,7 @@ export default function ExperiencesManager() {
                     value={editForm.subNameEn || ""}
                     onChange={(e) => setEditForm({...editForm, subNameEn: e.target.value})}
                     placeholder="e.g. Gather your squad. Take control."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -596,7 +596,7 @@ export default function ExperiencesManager() {
                     value={editForm.difficultyEn || ""}
                     onChange={(e) => setEditForm({...editForm, difficultyEn: e.target.value})}
                     placeholder="e.g. Medium / High Action"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div className="md:col-span-3">
@@ -605,7 +605,7 @@ export default function ExperiencesManager() {
                     value={editForm.shortDescriptionEn || ""}
                     onChange={(e) => setEditForm({...editForm, shortDescriptionEn: e.target.value})}
                     placeholder="English description shown on /en and /en/experiences..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF] min-h-[110px]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35 min-h-[110px]"
                   />
                 </div>
               </div>
@@ -621,7 +621,7 @@ export default function ExperiencesManager() {
                     type="text" 
                     value={editForm.age}
                     onChange={(e) => setEditForm({...editForm, age: e.target.value})}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -630,7 +630,7 @@ export default function ExperiencesManager() {
                     type="number" 
                     value={editForm.maxPlayers}
                     onChange={(e) => setEditForm({...editForm, maxPlayers: Number(e.target.value)})}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -639,7 +639,7 @@ export default function ExperiencesManager() {
                     type="text" 
                     value={editForm.difficulty}
                     onChange={(e) => setEditForm({...editForm, difficulty: e.target.value})}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -649,7 +649,7 @@ export default function ExperiencesManager() {
                     value={editForm.arenaSize || ""}
                     onChange={(e) => setEditForm({...editForm, arenaSize: e.target.value})}
                     placeholder="e.g. 140 kvm"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -669,7 +669,7 @@ export default function ExperiencesManager() {
                           type="checkbox"
                           checked={Array.isArray(editForm.filterCategories) && editForm.filterCategories.includes(cat)}
                           onChange={() => toggleFilterCategory(cat)}
-                          className="w-4 h-4 accent-[#9C39FF]"
+                          className="w-4 h-4 accent-white"
                         />
                         <span className="ml-2 text-sm text-zinc-300">{cat}</span>
                       </label>
@@ -686,7 +686,7 @@ export default function ExperiencesManager() {
                           type="checkbox"
                           checked={Array.isArray(editForm.suitableFor) && editForm.suitableFor.includes(option)}
                           onChange={() => toggleSuitableFor(option)}
-                          className="w-4 h-4 accent-[#9C39FF]"
+                          className="w-4 h-4 accent-white"
                         />
                         <span className="ml-2 text-sm text-zinc-300">{option}</span>
                       </label>
@@ -702,7 +702,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.mixedReality || false}
                         onChange={(e) => setEditForm({...editForm, mixedReality: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Mixed Reality</span>
                     </label>
@@ -711,7 +711,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.cinematic || false}
                         onChange={(e) => setEditForm({...editForm, cinematic: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Cinematic</span>
                     </label>
@@ -720,7 +720,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.action || false}
                         onChange={(e) => setEditForm({...editForm, action: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Action</span>
                     </label>
@@ -729,7 +729,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.jumpScare || false}
                         onChange={(e) => setEditForm({...editForm, jumpScare: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Jump Scare</span>
                     </label>
@@ -738,7 +738,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.highscore || false}
                         onChange={(e) => setEditForm({...editForm, highscore: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Highscore</span>
                     </label>
@@ -747,7 +747,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.fantasy || false}
                         onChange={(e) => setEditForm({...editForm, fantasy: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Fantasy</span>
                     </label>
@@ -756,7 +756,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.mystic || false}
                         onChange={(e) => setEditForm({...editForm, mystic: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Mystikk</span>
                     </label>
@@ -765,7 +765,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.codeSolving || false}
                         onChange={(e) => setEditForm({...editForm, codeSolving: e.target.checked})}
-                        className="w-4 h-4 accent-[#9C39FF]"
+                        className="w-4 h-4 accent-white"
                       />
                       <span className="ml-2 text-sm text-zinc-300">Kodeløsning</span>
                     </label>
@@ -780,7 +780,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.isActive}
                         onChange={(e) => setEditForm({...editForm, isActive: e.target.checked})}
-                        className="w-5 h-5 accent-[#9C39FF]"
+                        className="w-5 h-5 accent-white"
                       />
                       <div className="ml-3 flex flex-col">
                         <span className="text-sm font-medium text-white">Aktiv (Synlig)</span>
@@ -792,7 +792,7 @@ export default function ExperiencesManager() {
                         type="checkbox" 
                         checked={editForm.isNew || false}
                         onChange={(e) => setEditForm({...editForm, isNew: e.target.checked})}
-                        className="w-5 h-5 accent-[#9C39FF]"
+                        className="w-5 h-5 accent-white"
                       />
                       <div className="ml-3 flex flex-col">
                         <div className="flex items-center gap-2">
@@ -811,7 +811,7 @@ export default function ExperiencesManager() {
             <div>
               <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
                 <div className="flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-[#9C39FF]" />
+                  <Globe className="w-5 h-5 text-zinc-300" />
                   <h4 className="text-lg font-medium text-white">Språk (Languages)</h4>
                 </div>
                 <div className="flex items-center gap-3">
@@ -843,7 +843,7 @@ export default function ExperiencesManager() {
                         onClick={() => toggleLanguage(lang.id)}
                         className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                           isSelected
-                            ? "bg-[#9C39FF]/25 border border-[#9C39FF] text-white shadow-sm"
+                            ? "bg-white/[0.14] border border-white/35 text-white shadow-sm"
                             : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                         }`}
                       >
@@ -868,7 +868,7 @@ export default function ExperiencesManager() {
                             key={customL}
                             type="button"
                             onClick={() => toggleLanguage(customL)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-[#9C39FF]/25 border border-[#9C39FF] text-white"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-white/[0.14] border border-white/35 text-white"
                           >
                             <span>🌐 {customL}</span>
                             <X className="w-3 h-3 ml-1 text-zinc-400 hover:text-white" />
@@ -890,7 +890,7 @@ export default function ExperiencesManager() {
                       }
                     }}
                     placeholder="Annet språk..."
-                    className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/35"
                   />
                   <button
                     type="button"
@@ -934,7 +934,7 @@ export default function ExperiencesManager() {
                           key={`${imgUrl}-${index}`} 
                           className={`relative w-40 aspect-video rounded-xl overflow-hidden border transition-all group ${
                             index === 0 
-                              ? "border-[#9C39FF] ring-1 ring-[#9C39FF]/50 shadow-[0_0_15px_rgba(156,57,255,0.2)]" 
+                              ? "border-white/40 ring-1 ring-white/25" 
                               : "border-zinc-800"
                           }`}
                         >
@@ -942,7 +942,7 @@ export default function ExperiencesManager() {
                           
                           {/* Badge */}
                           <span className={`absolute top-1.5 left-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-md shadow ${
-                            index === 0 ? "bg-[#9C39FF] text-white" : "bg-black/70 text-zinc-300"
+                            index === 0 ? "bg-white text-black" : "bg-black/70 text-zinc-300"
                           }`}>
                             {index === 0 ? "Hovedbilde" : `#${index + 1}`}
                           </span>
@@ -1002,7 +1002,7 @@ export default function ExperiencesManager() {
                     value={editForm.videoUrl || ""}
                     onChange={(e) => setEditForm({...editForm, videoUrl: e.target.value})}
                     placeholder="https://www.youtube.com/watch?v=..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
 
@@ -1049,7 +1049,7 @@ export default function ExperiencesManager() {
             </button>
             <button 
               onClick={handleSave}
-              className="flex items-center gap-2 bg-[#9C39FF] text-white px-6 py-2 rounded-xl hover:bg-[#8b32e6] transition-colors"
+              className="flex items-center gap-2 bg-white text-black px-6 py-2 rounded-xl hover:bg-zinc-200 transition-colors"
             >
               <Save className="w-4 h-4" /> Lagre spill
             </button>
@@ -1083,7 +1083,7 @@ export default function ExperiencesManager() {
               <div className="flex justify-between items-start mb-3">
                 <div className="flex flex-col items-start gap-1.5">
                   <h3 className="text-lg font-medium text-white leading-tight">{exp.name}</h3>
-                  <span className="text-[10px] font-medium tracking-wider uppercase bg-[#9C39FF] text-white px-2 py-0.5 rounded">{exp.type}</span>
+                  <span className="text-[10px] font-medium tracking-wider uppercase bg-white/[0.1] text-zinc-200 border border-white/[0.14] px-2 py-0.5 rounded">{exp.type}</span>
                 </div>
                 {!exp.isActive && <span className="text-[10px] uppercase tracking-wider bg-red-500/20 text-red-400 px-2 py-1 rounded">Inaktiv</span>}
               </div>
@@ -1123,7 +1123,7 @@ export default function ExperiencesManager() {
                    <span className="bg-zinc-950 px-2 py-1 rounded border border-zinc-800">Kodeløsning</span>
                 )}
                 {exp.languages && exp.languages.length > 0 && (
-                  <span className="bg-purple-950/40 text-purple-300 px-2 py-1 rounded border border-purple-800/50 flex items-center gap-1" title={exp.languages.join(', ')}>
+                  <span className="bg-white/[0.08] text-zinc-200 px-2 py-1 rounded border border-white/[0.14] flex items-center gap-1" title={exp.languages.join(', ')}>
                     🌐 {exp.languages.map((l: string) => getLanguageInfo(l).flag).join(' ')} ({exp.languages.length})
                   </span>
                 )}

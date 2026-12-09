@@ -121,13 +121,13 @@ export default function ExperienceTypesModal({
                       value={editName}
                       onChange={e => setEditName(e.target.value)}
                       placeholder="Visningsnavn"
-                      className="bg-zinc-950 border border-[#9C39FF]/50 rounded px-3 py-1.5 text-sm w-full focus:outline-none"
+                      className="bg-zinc-950 border border-white/30 rounded px-3 py-1.5 text-sm w-full focus:outline-none"
                     />
                     <input 
                       value={editSlug}
                       onChange={e => setEditSlug(e.target.value)}
                       placeholder="URL-slug (f.eks. escape-room)"
-                      className="bg-zinc-950 border border-[#9C39FF]/50 rounded px-3 py-1.5 text-sm w-full text-zinc-400 focus:outline-none"
+                      className="bg-zinc-950 border border-white/30 rounded px-3 py-1.5 text-sm w-full text-zinc-400 focus:outline-none"
                     />
                   </>
                 ) : (
@@ -157,7 +157,7 @@ export default function ExperienceTypesModal({
         <div className="p-6 border-t border-zinc-800 bg-zinc-900/50 rounded-b-2xl">
           <button 
             onClick={handleAdd}
-            className="w-full flex items-center justify-center gap-2 bg-[#9C39FF] text-white py-3 rounded-xl hover:bg-[#8b32e6] transition-colors font-medium"
+            className="w-full flex items-center justify-center gap-2 bg-white text-black py-3 rounded-xl hover:bg-zinc-200 transition-colors font-medium"
           >
             <Plus className="w-5 h-5" /> Legg til ny spilltype
           </button>

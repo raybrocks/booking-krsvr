@@ -26,7 +26,7 @@ export default function AdminNewsletterPage() {
                 href="/admin/emails" 
                 className="apple-press flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white bg-white/[0.07] hover:bg-white/[0.12] px-3.5 py-2 rounded-full transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-[#9C39FF]" /> Alle E-postmaler
+                <Mail className="w-3.5 h-3.5 text-zinc-300" /> Alle E-postmaler
               </Link>
             </div>
 

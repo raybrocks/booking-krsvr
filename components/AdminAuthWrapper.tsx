@@ -156,7 +156,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[80vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -168,7 +168,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
         <div className="apple-surface w-full max-w-md p-8 space-y-6 rounded-3xl shadow-2xl">
           <div className="flex flex-col items-center justify-center space-y-2">
             <div className="w-12 h-12 bg-white/[0.06] rounded-2xl flex items-center justify-center mb-2">
-              <Lock className="w-5 h-5 text-[#9C39FF]" />
+              <Lock className="w-5 h-5 text-zinc-300" />
             </div>
             <h1 className="apple-display text-2xl font-semibold text-white">KRS VR Arena</h1>
             <p className="text-zinc-400 text-sm">
@@ -194,7 +194,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-[#9C39FF] transition-colors"
+                className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
                 placeholder="navn@krsvr.no"
               />
             </div>
@@ -205,14 +205,14 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-[#9C39FF] transition-colors"
+                className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
                 placeholder="••••••••"
               />
             </div>
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="apple-press w-full py-2.5 bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
+              className="apple-press w-full py-2.5 bg-white hover:bg-zinc-200 text-black text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
             >
               {isLoggingIn ? <Loader2 className="w-5 h-5 animate-spin" /> : (isSignUp ? "Registrer deg" : "Logg inn")}
             </button>

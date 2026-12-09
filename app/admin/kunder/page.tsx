@@ -24,7 +24,7 @@ export default function AdminClientsPage() {
               </Link>
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center">
-                  <Building2 className="w-4 h-4 text-[#9C39FF]" />
+                  <Building2 className="w-4 h-4 text-zinc-300" />
                 </div>
                 <h1 className="apple-display text-xl font-semibold text-white">Kunder & Referanser</h1>
               </div>

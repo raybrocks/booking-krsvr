@@ -267,7 +267,7 @@ export default function AdminGiftCardsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-            <Gift className="text-[#a855f7]" size={24} />
+            <Gift className="text-zinc-300" size={24} />
             Gavekort
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1">
@@ -285,13 +285,13 @@ export default function AdminGiftCardsTab() {
             }}
             className="apple-press px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <CreditCard size={15} className="text-[#9C39FF]" />
+            <CreditCard size={15} className="text-zinc-300" />
             Trekk over disk
           </button>
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="apple-press px-4 py-2 rounded-full bg-[#9C39FF] hover:bg-[#8A30E0] text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            className="apple-press px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Plus size={15} />
             Opprett manuelt
@@ -348,7 +348,7 @@ export default function AdminGiftCardsTab() {
             placeholder="Søk på kode, kjøper, e-post eller mottaker..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-white/[0.07] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-white/[0.07] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/35"
           />
         </div>
 
@@ -394,7 +394,7 @@ export default function AdminGiftCardsTab() {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center text-zinc-400">
-                    <Loader2 className="animate-spin w-6 h-6 mx-auto mb-2 text-[#9C39FF]" />
+                    <Loader2 className="animate-spin w-6 h-6 mx-auto mb-2 text-zinc-300" />
                     Laster gavekort...
                   </td>
                 </tr>
@@ -415,7 +415,7 @@ export default function AdminGiftCardsTab() {
                       {/* Code */}
                       <td className="px-4 py-3.5 font-mono font-bold text-white whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span className="text-[#c084fc]">{card.code}</span>
+                          <span className="text-white font-medium">{card.code}</span>
                           <button
                             onClick={() => handleCopyCode(card.code)}
                             title="Kopier kode"
@@ -458,7 +458,7 @@ export default function AdminGiftCardsTab() {
                               Vipps-salg
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-white/[0.08] text-zinc-200 border border-white/[0.14]">
                               Manuelt salg
                             </span>
                           )}
@@ -606,7 +606,7 @@ export default function AdminGiftCardsTab() {
             </button>
 
             <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-              <CreditCard size={20} className="text-[#a855f7]" />
+              <CreditCard size={20} className="text-zinc-300" />
               Innløs gavekort over disk
             </h3>
             <p className="text-xs text-zinc-400 mb-5">
@@ -622,7 +622,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. KRS-7X29-M4PQ"
                   value={redeemCode}
                   onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-mono font-bold text-white uppercase focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-mono font-bold text-white uppercase focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -635,7 +635,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. 460"
                   value={redeemAmount}
                   onChange={(e) => setRedeemAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -646,7 +646,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Drop-in 1 person eller Kiosk"
                   value={redeemNote}
                   onChange={(e) => setRedeemNote(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -661,7 +661,7 @@ export default function AdminGiftCardsTab() {
                 <button
                   type="submit"
                   disabled={redeemLoading}
-                  className="px-5 py-2 rounded-xl bg-[#9C39FF] hover:bg-[#8A30E0] text-xs font-bold text-white shadow-[0_0_15px_rgba(156,57,255,0.4)] disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-black shadow-sm disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {redeemLoading ? <Loader2 size={14} className="animate-spin" /> : 'Fullfør trekk'}
                 </button>
@@ -683,7 +683,7 @@ export default function AdminGiftCardsTab() {
             </button>
 
             <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-              <Plus size={20} className="text-[#a855f7]" />
+              <Plus size={20} className="text-zinc-300" />
               Opprett manuelt gavekort
             </h3>
             <p className="text-xs text-zinc-400 mb-5">
@@ -713,11 +713,11 @@ export default function AdminGiftCardsTab() {
                     onClick={() => setCreatePaymentType('manual')}
                     className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
                       createPaymentType === 'manual'
-                        ? 'bg-purple-950/30 border-purple-500/60 text-white'
+                        ? 'bg-white/[0.12] border-white/35 text-white'
                         : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700'
                     }`}
                   >
-                    <div className="text-xs font-bold text-purple-300">Manuelt salg (Faktura / Kasse)</div>
+                    <div className="text-xs font-bold text-zinc-200">Manuelt salg (Faktura / Kasse)</div>
                     <div className="text-[11px] text-zinc-400 mt-0.5">
                       Betalt utenom Vipps (inngår i salgsstatistikk)
                     </div>
@@ -735,7 +735,7 @@ export default function AdminGiftCardsTab() {
                       setCreatePersons(p);
                       setCreateCustomAmount(calculateTotalPriceForPersons(p).toString());
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
                   >
                     {[2, 3, 4, 5, 6, 8, 10].map((num) => (
                       <option key={num} value={num}>
@@ -752,7 +752,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="Auto eller valgfritt"
                     value={createCustomAmount}
                     onChange={(e) => setCreateCustomAmount(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -765,7 +765,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Vinner av julekalender"
                   value={createBuyerName}
                   onChange={(e) => setCreateBuyerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -777,7 +777,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="mottaker@eksempel.no"
                     value={createBuyerEmail}
                     onChange={(e) => setCreateBuyerEmail(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -787,7 +787,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="+47 900 00 000"
                     value={createBuyerPhone}
                     onChange={(e) => setCreateBuyerPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF]"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -799,7 +799,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Gratulerer med seieren i konkurransen!"
                   value={createGreeting}
                   onChange={(e) => setCreateGreeting(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-[#9C39FF] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35 resize-none"
                 />
               </div>
 
@@ -814,7 +814,7 @@ export default function AdminGiftCardsTab() {
                 <button
                   type="submit"
                   disabled={createLoading}
-                  className="px-5 py-2 rounded-xl bg-[#9C39FF] hover:bg-[#8A30E0] text-xs font-bold text-white shadow-[0_0_15px_rgba(156,57,255,0.4)] disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-black shadow-sm disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {createLoading ? <Loader2 size={14} className="animate-spin" /> : 'Opprett gavekort'}
                 </button>
@@ -836,7 +836,7 @@ export default function AdminGiftCardsTab() {
             </button>
 
             <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-              <History size={20} className="text-[#a855f7]" />
+              <History size={20} className="text-zinc-300" />
               Innløsningslogg: {selectedCardForLog.code}
             </h3>
             <p className="text-xs text-zinc-400 mb-4">
@@ -864,7 +864,7 @@ export default function AdminGiftCardsTab() {
                     </div>
                     {red.note && <div className="text-xs text-zinc-400 italic mt-1">&ldquo;{red.note}&rdquo;</div>}
                     {red.booking && (
-                      <div className="text-[11px] text-[#c084fc] pt-1">
+                      <div className="text-[11px] text-zinc-300 pt-1">
                         Knyttet til booking: {red.booking.firstName} {red.booking.lastName} ({red.booking.date} kl. {red.booking.time})
                       </div>
                     )}

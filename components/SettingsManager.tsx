@@ -930,7 +930,7 @@ export default function SettingsManager({
   };
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-zinc-300" /></div>;
   }
 
   const specialDates = Object.keys(settings.specialHours || {}).sort();
@@ -985,7 +985,7 @@ export default function SettingsManager({
               <button 
                 onClick={() => handleSave()}
                 disabled={saving}
-                className="flex items-center gap-2 bg-[#9C39FF] text-white px-4 py-2 rounded-xl hover:bg-[#8b32e6] transition-colors disabled:opacity-50 text-sm font-medium"
+                className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 text-sm font-medium"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 Lagre Endringer
@@ -994,8 +994,8 @@ export default function SettingsManager({
               <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs shadow-sm">
                 {saving ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9C39FF]" />
-                    <span className="text-[#9C39FF] font-medium">Lagrer endringer...</span>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-300" />
+                    <span className="text-zinc-200 font-medium">Lagrer endringer...</span>
                   </>
                 ) : (
                   <>
@@ -1055,7 +1055,7 @@ export default function SettingsManager({
             value={settings.adminEmail || "post@krsvr.no"} 
             onChange={(e) => setSettings({...settings, adminEmail: e.target.value})} 
             placeholder="post@krsvr.no"
-            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
           />
         </div>
 
@@ -1069,7 +1069,7 @@ export default function SettingsManager({
               value={voucherEmail}
               onChange={(e) => setVoucherEmail(e.target.value)}
               placeholder="krs-vr-arena-as@bilag.fiken.no"
-              className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-[#9C39FF]"
+              className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
             />
             <button
               type="button"
@@ -1091,7 +1091,7 @@ export default function SettingsManager({
             max="30"
             value={settings.nameListReminderDays ?? 3} 
             onChange={(e) => setSettings({...settings, nameListReminderDays: parseInt(e.target.value, 10) || 3})} 
-            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
           />
         </div>
 
@@ -1102,7 +1102,7 @@ export default function SettingsManager({
             value={settings.bookingConfirmationText || ""} 
             onChange={(e) => setSettings({...settings, bookingConfirmationText: e.target.value})} 
             placeholder="Skriv eventuell tilleggstekst til bestillingsbekreftelsen..."
-            className="w-full h-32 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full h-32 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
           />
         </div>
 
@@ -1112,7 +1112,7 @@ export default function SettingsManager({
             value={settings.termsContent || ""} 
             onChange={(e) => setSettings({...settings, termsContent: e.target.value})} 
             placeholder="Skriv vilkår og betingelser her..."
-            className="w-full h-64 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full h-64 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
           />
         </div>
               </>
@@ -1145,7 +1145,7 @@ export default function SettingsManager({
                         onClick={() => setActiveSeasonTab("high")}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                           activeSeasonTab === "high"
-                            ? "bg-[#9C39FF]/20 text-[#d8b4fe] border border-[#9C39FF]/40"
+                            ? "bg-white/[0.14] text-white border border-white/35"
                             : "text-zinc-400 hover:text-zinc-200"
                         }`}
                       >
@@ -1219,7 +1219,7 @@ export default function SettingsManager({
         <div className="mt-10 p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-5">
           <div>
             <h3 className="text-lg font-medium text-white flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-[#9C39FF]" />
+              <CalendarIcon className="w-4 h-4 text-zinc-300" />
               Sesongperioder
             </h3>
             <p className="text-xs text-zinc-400 mt-1">
@@ -1237,7 +1237,7 @@ export default function SettingsManager({
                   setNewPeriodStart(e.target.value);
                   setPeriodError(null);
                 }}
-                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <div>
@@ -1249,7 +1249,7 @@ export default function SettingsManager({
                   setNewPeriodEnd(e.target.value);
                   setPeriodError(null);
                 }}
-                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <div>
@@ -1257,7 +1257,7 @@ export default function SettingsManager({
               <select
                 value={newPeriodSeason}
                 onChange={(e) => setNewPeriodSeason(e.target.value as SeasonKey)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/35"
               >
                 <option value="high">Høysesong</option>
                 <option value="low">Lavsesong</option>
@@ -1270,14 +1270,14 @@ export default function SettingsManager({
                 value={newPeriodLabel}
                 onChange={(e) => setNewPeriodLabel(e.target.value)}
                 placeholder="F.eks. Høstferie"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <button
               type="button"
               onClick={handleAddSeasonalPeriod}
               disabled={!newPeriodStart || !newPeriodEnd || saving}
-              className="flex items-center justify-center gap-2 bg-[#9C39FF] hover:bg-[#8b32e6] text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 h-[40px]"
+              className="flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 h-[40px]"
             >
               <Plus className="w-4 h-4" /> Legg til periode
             </button>
@@ -1306,7 +1306,7 @@ export default function SettingsManager({
                   return (
                     <div
                       key={period.id}
-                      className="p-4 bg-zinc-950 border border-[#9C39FF]/40 rounded-xl space-y-3"
+                      className="p-4 bg-zinc-950 border border-white/30 rounded-xl space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
@@ -1318,7 +1318,7 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, startDate: e.target.value });
                               setEditPeriodError(null);
                             }}
-                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
                         <div>
@@ -1330,7 +1330,7 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, endDate: e.target.value });
                               setEditPeriodError(null);
                             }}
-                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                            className="w-full box-border bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
                         <div>
@@ -1343,7 +1343,7 @@ export default function SettingsManager({
                                 season: e.target.value as SeasonKey,
                               })
                             }
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
                           >
                             <option value="high">Høysesong</option>
                             <option value="low">Lavsesong</option>
@@ -1358,7 +1358,7 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, label: e.target.value })
                             }
                             placeholder="Valgfritt navn"
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[#9C39FF]"
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -1383,7 +1383,7 @@ export default function SettingsManager({
                           type="button"
                           onClick={handleSaveEditedPeriod}
                           disabled={saving}
-                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#9C39FF] hover:bg-[#8b32e6] text-white disabled:opacity-50"
+                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-zinc-200 text-black disabled:opacity-50"
                         >
                           <Save className="w-3.5 h-3.5" /> Lagre endring
                         </button>
@@ -1397,7 +1397,7 @@ export default function SettingsManager({
                     key={period.id}
                     className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${
                       isActiveNow
-                        ? "bg-zinc-950/90 border-[#9C39FF]/40"
+                        ? "bg-zinc-950/90 border-white/30"
                         : isExpired
                         ? "bg-zinc-950/40 border-zinc-800/60 opacity-75"
                         : "bg-zinc-950/70 border-zinc-800"
@@ -1407,7 +1407,7 @@ export default function SettingsManager({
                       <span
                         className={`px-2.5 py-1 rounded-md text-xs font-medium ${
                           period.season === "high"
-                            ? "bg-[#9C39FF]/20 text-[#d8b4fe] border border-[#9C39FF]/30"
+                            ? "bg-white/[0.14] text-white border border-white/35"
                             : "bg-zinc-800 text-zinc-300 border border-zinc-700"
                         }`}
                       >
@@ -1465,7 +1465,7 @@ export default function SettingsManager({
             type="date" 
             value={newOverrideDate}
             onChange={(e) => setNewOverrideDate(e.target.value)}
-            className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+            className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
           />
           <button 
             onClick={addOverrideDate}
@@ -1478,7 +1478,7 @@ export default function SettingsManager({
 
         <div className="mb-8 p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl">
           <h4 className="text-md font-medium text-zinc-200 mb-2 flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#9C39FF]" /> Feriemodus (steng datointervall)
+            <CalendarIcon className="w-4 h-4 text-zinc-300" /> Feriemodus (steng datointervall)
           </h4>
           <p className="text-sm text-zinc-400 mb-4">Steng alle bookingtider mellom to datoer.</p>
           
@@ -1489,7 +1489,7 @@ export default function SettingsManager({
                 type="date" 
                 value={vacationStart}
                 onChange={(e) => setVacationStart(e.target.value)}
-                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <div className="w-full sm:w-auto">
@@ -1498,7 +1498,7 @@ export default function SettingsManager({
                 type="date" 
                 value={vacationEnd}
                 onChange={(e) => setVacationEnd(e.target.value)}
-                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-[#9C39FF]"
+                className="w-full sm:w-auto max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-white/35"
               />
             </div>
             <div className="w-full sm:flex-1 sm:min-w-[200px]">
@@ -1509,7 +1509,7 @@ export default function SettingsManager({
                 onChange={(e) => setVacationReason(e.target.value)}
                 maxLength={240}
                 placeholder="F.eks. Juleferie"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
               />
             </div>
             <button 
@@ -1571,12 +1571,12 @@ export default function SettingsManager({
               const availableTimes = times.filter((t: string) => !blockedTimes.includes(t) && !customerBookedTimes.includes(t));
 
               return (
-                <div key={date} className="p-5 bg-zinc-950/60 rounded-2xl border border-zinc-800 hover:border-[#9C39FF]/30 transition-all space-y-4">
+                <div key={date} className="p-5 bg-zinc-950/60 rounded-2xl border border-zinc-800 hover:border-white/25 transition-all space-y-4">
                   {/* Date Header & Quick Actions */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800/80 pb-3.5">
                     <div>
                       <div className="flex items-center gap-2">
-                        <CalendarIcon className="w-4 h-4 text-[#9C39FF]" />
+                        <CalendarIcon className="w-4 h-4 text-zinc-300" />
                         <span className="font-semibold text-white text-base capitalize">{formattedDate}</span>
                         <span className="text-xs text-zinc-500 font-mono">({date})</span>
                       </div>
@@ -1598,7 +1598,7 @@ export default function SettingsManager({
                         <button
                           type="button"
                           onClick={() => openDuplicateModal(date)}
-                          className="text-xs bg-[#9C39FF]/15 hover:bg-[#9C39FF]/30 text-purple-200 hover:text-white border border-[#9C39FF]/30 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 font-medium shadow-sm cursor-pointer"
+                          className="text-xs bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 hover:text-white border border-white/[0.14] px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 font-medium shadow-sm cursor-pointer"
                           title="Dupliser disse klokkeslettene til en annen dato eller flere datoer"
                         >
                           <Copy className="w-3.5 h-3.5" /> Dupliser tider
@@ -1674,7 +1674,7 @@ export default function SettingsManager({
                             }
                             maxLength={240}
                             placeholder="Årsak (valgfritt, f.eks. Julaften)"
-                            className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                            className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                           />
                           <button
                             type="button"
@@ -1752,7 +1752,7 @@ export default function SettingsManager({
                                 <button
                                   type="button"
                                   onClick={() => setEditingSlot({ date, timeIndex: tIndex, oldTime: time, newTime: time })}
-                                  className="p-1 text-zinc-500 hover:text-purple-300 hover:bg-purple-500/10 rounded transition-colors"
+                                  className="p-1 text-zinc-500 hover:text-white hover:bg-white/10 rounded transition-colors"
                                   title="Endre dette klokkeslettet"
                                 >
                                   <Pencil className="w-3 h-3" />
@@ -1795,7 +1795,7 @@ export default function SettingsManager({
                               <button
                                 type="button"
                                 onClick={() => setEditingSlot({ date, timeIndex: tIndex, oldTime: time, newTime: time })}
-                                className="p-1 text-zinc-500 hover:text-purple-300 hover:bg-purple-500/10 rounded transition-colors"
+                                className="p-1 text-zinc-500 hover:text-white hover:bg-white/10 rounded transition-colors"
                                 title="Endre dette klokkeslettet"
                               >
                                 <Pencil className="w-3 h-3" />
@@ -1816,7 +1816,7 @@ export default function SettingsManager({
                         <button
                           type="button"
                           onClick={() => openAddTimeModal(date)}
-                          className="flex items-center gap-1.5 text-xs bg-[#9C39FF]/15 hover:bg-[#9C39FF]/30 text-purple-200 hover:text-white px-3.5 py-1.5 rounded-xl transition-all border border-dashed border-[#9C39FF]/40 hover:border-[#9C39FF] h-[34px] font-medium shadow-sm cursor-pointer"
+                          className="flex items-center gap-1.5 text-xs bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 hover:text-white px-3.5 py-1.5 rounded-xl transition-all border border-dashed border-white/25 hover:border-white/40 h-[34px] font-medium shadow-sm cursor-pointer"
                           title="Åpne pop-up for å legge til nye klokkeslett"
                         >
                           <Plus className="w-3.5 h-3.5" /> Legg til tid
@@ -1850,7 +1850,7 @@ export default function SettingsManager({
           <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5 my-8 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#9C39FF]/15 border border-[#9C39FF]/30 flex items-center justify-center text-[#9C39FF]">
+                <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
@@ -1890,7 +1890,7 @@ export default function SettingsManager({
                 <button
                   type="button"
                   onClick={handleFill90MinIntervals}
-                  className="text-xs text-[#9C39FF] hover:text-purple-300 font-medium transition-colors cursor-pointer"
+                  className="text-xs text-zinc-200 hover:text-white font-medium transition-colors cursor-pointer"
                   title="Auto-fyll 90 minutters intervaller fra første felt (eller 10:30)"
                 >
                   ⚡ Fyll 90 min intervaller
@@ -1911,7 +1911,7 @@ export default function SettingsManager({
                           updated[idx] = e.target.value;
                           setNewTimeSlots(updated);
                         }}
-                        className="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#9C39FF] transition-colors"
+                        className="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35 transition-colors"
                       />
                     </div>
                     {time && (
@@ -1965,7 +1965,7 @@ export default function SettingsManager({
                 type="button"
                 disabled={saving}
                 onClick={handleSaveNewTimes}
-                className="px-5 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-lg shadow-[#9C39FF]/20"
+                className="px-5 py-2 bg-white hover:bg-zinc-200 disabled:opacity-50 text-black rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
               >
                 {saving ? (
                   <>
@@ -1990,7 +1990,7 @@ export default function SettingsManager({
           <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#9C39FF]/15 border border-[#9C39FF]/30 flex items-center justify-center text-[#9C39FF]">
+                <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
                   <Pencil className="w-4 h-4" />
                 </div>
                 <div>
@@ -2012,13 +2012,13 @@ export default function SettingsManager({
 
             <div className="space-y-2">
               <label className="text-xs text-zinc-300 font-medium block">
-                Nytt tidspunkt (erstatter <span className="font-mono text-[#9C39FF]">{editingSlot.oldTime}</span>):
+                Nytt tidspunkt (erstatter <span className="font-mono text-white">{editingSlot.oldTime}</span>):
               </label>
               <input
                 type="time"
                 value={editingSlot.newTime}
                 onChange={(e) => setEditingSlot({ ...editingSlot, newTime: e.target.value })}
-                className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-white text-base focus:outline-none focus:border-[#9C39FF]"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-white text-base focus:outline-none focus:border-white/35"
                 autoFocus
               />
             </div>
@@ -2036,7 +2036,7 @@ export default function SettingsManager({
                 type="button"
                 disabled={saving}
                 onClick={handleSaveEditSlot}
-                className="px-5 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-lg shadow-[#9C39FF]/20"
+                className="px-5 py-2 bg-white hover:bg-zinc-200 disabled:opacity-50 text-black rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
               >
                 {saving ? (
                   <>
@@ -2062,7 +2062,7 @@ export default function SettingsManager({
             {/* Header */}
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#9C39FF]/15 border border-[#9C39FF]/30 flex items-center justify-center text-[#9C39FF]">
+                <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
                   <Copy className="w-5 h-5" />
                 </div>
                 <div>
@@ -2089,7 +2089,7 @@ export default function SettingsManager({
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {(settings.specialHours?.[duplicateSourceDate] || []).map((t: string) => (
-                  <span key={t} className="px-2 py-0.5 bg-zinc-800 text-purple-200 border border-purple-500/20 rounded font-mono text-[11px]">
+                  <span key={t} className="px-2 py-0.5 bg-zinc-800 text-zinc-200 border border-white/[0.14] rounded font-mono text-[11px]">
                     {t}
                   </span>
                 ))}
@@ -2103,7 +2103,7 @@ export default function SettingsManager({
                 onClick={() => setDuplicateMode("specific")}
                 className={`flex-1 py-1.5 rounded-lg font-medium transition-all ${
                   duplicateMode === "specific"
-                    ? "bg-[#9C39FF] text-white shadow"
+                    ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -2114,7 +2114,7 @@ export default function SettingsManager({
                 onClick={() => setDuplicateMode("range")}
                 className={`flex-1 py-1.5 rounded-lg font-medium transition-all ${
                   duplicateMode === "range"
-                    ? "bg-[#9C39FF] text-white shadow"
+                    ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -2132,7 +2132,7 @@ export default function SettingsManager({
                     type="date"
                     value={targetDateInput}
                     onChange={(e) => setTargetDateInput(e.target.value)}
-                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#9C39FF]"
+                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
                   />
                   <button
                     type="button"
@@ -2207,7 +2207,7 @@ export default function SettingsManager({
                       type="date"
                       value={targetRangeStart}
                       onChange={(e) => setTargetRangeStart(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div>
@@ -2216,7 +2216,7 @@ export default function SettingsManager({
                       type="date"
                       value={targetRangeEnd}
                       onChange={(e) => setTargetRangeEnd(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-[#9C39FF]"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
@@ -2234,7 +2234,7 @@ export default function SettingsManager({
                     value="overwrite"
                     checked={duplicateMergeStrategy === "overwrite"}
                     onChange={() => setDuplicateMergeStrategy("overwrite")}
-                    className="text-[#9C39FF] focus:ring-[#9C39FF] bg-zinc-900 border-zinc-700"
+                    className="accent-white text-white focus:ring-white/30 bg-zinc-900 border-zinc-700"
                   />
                   <span>Overskriv (erstatt tider)</span>
                 </label>
@@ -2245,7 +2245,7 @@ export default function SettingsManager({
                     value="merge"
                     checked={duplicateMergeStrategy === "merge"}
                     onChange={() => setDuplicateMergeStrategy("merge")}
-                    className="text-[#9C39FF] focus:ring-[#9C39FF] bg-zinc-900 border-zinc-700"
+                    className="accent-white text-white focus:ring-white/30 bg-zinc-900 border-zinc-700"
                   />
                   <span>Slå sammen med eksisterende</span>
                 </label>
@@ -2266,7 +2266,7 @@ export default function SettingsManager({
                 type="button"
                 disabled={saving || (duplicateMode === "specific" && targetDates.length === 0 && !targetDateInput) || (duplicateMode === "range" && (!targetRangeStart || !targetRangeEnd))}
                 onClick={handleExecuteDuplicate}
-                className="px-5 py-2 bg-[#9C39FF] hover:bg-[#8A2BE2] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-lg shadow-[#9C39FF]/20"
+                className="px-5 py-2 bg-white hover:bg-zinc-200 disabled:opacity-50 text-black rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
               >
                 {saving ? (
                   <>

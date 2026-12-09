@@ -89,7 +89,7 @@ export default function ReviewRequestModal({
         {/* Header */}
         <div className="apple-chrome p-5 sm:p-6 border-b border-white/[0.08] flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/[0.07] flex items-center justify-center text-[#9C39FF]">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.07] flex items-center justify-center text-zinc-300">
               <Star className="w-4 h-4" />
             </div>
             <div>
@@ -193,16 +193,16 @@ export default function ReviewRequestModal({
                 onClick={() => setPlatform("both")}
                 className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
                   platform === "both"
-                    ? "bg-[#9C39FF]/15 border-[#9C39FF] text-white shadow-[0_0_15px_rgba(156,57,255,0.2)]"
+                    ? "bg-white/[0.14] border-white/35 text-white"
                     : "bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-semibold text-sm text-[#9C39FF] flex items-center gap-1">
+                    <span className="font-semibold text-sm text-white flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 inline" /> Begge to
                     </span>
-                    {platform === "both" && <Check className="w-4 h-4 text-[#9C39FF]" />}
+                    {platform === "both" && <Check className="w-4 h-4 text-white" />}
                   </div>
                   <p className="text-[11px] text-zinc-400 leading-snug">
                     Viser begge knapper slik at kunden kan velge plattform selv.
@@ -223,24 +223,24 @@ export default function ReviewRequestModal({
                 onClick={() => setLanguage("no")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
                   language === "no"
-                    ? "bg-zinc-800 border-[#9C39FF] text-white shadow-sm"
+                    ? "bg-zinc-800 border-white/35 text-white shadow-sm"
                     : "bg-zinc-900/40 border-zinc-800 text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 <span>🇳🇴 Norsk (standard)</span>
-                {language === "no" && <Check className="w-3.5 h-3.5 text-[#9C39FF]" />}
+                {language === "no" && <Check className="w-3.5 h-3.5 text-white" />}
               </button>
               <button
                 type="button"
                 onClick={() => setLanguage("en")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
                   language === "en"
-                    ? "bg-zinc-800 border-[#9C39FF] text-white shadow-sm"
+                    ? "bg-zinc-800 border-white/35 text-white shadow-sm"
                     : "bg-zinc-900/40 border-zinc-800 text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 <span>🇬🇧 English (for tourists)</span>
-                {language === "en" && <Check className="w-3.5 h-3.5 text-[#9C39FF]" />}
+                {language === "en" && <Check className="w-3.5 h-3.5 text-white" />}
               </button>
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function ReviewRequestModal({
                   ? "Optional personal line placed right before «We hope you had a great experience...»"
                   : "Valgfri personlig linje som settes rett over «Vi håper dere hadde en fin opplevelse...»"
               }
-              className="w-full bg-black/50 border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF] resize-y"
+              className="w-full bg-black/50 border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35 resize-y"
             />
           </div>
 
@@ -359,7 +359,7 @@ export default function ReviewRequestModal({
             type="button"
             onClick={handleSend}
             disabled={sending}
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#9C39FF] hover:bg-[#8A2BE2] text-white transition-all inline-flex items-center gap-2 shadow-[0_0_15px_rgba(156,57,255,0.3)] disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-zinc-200 text-black transition-all inline-flex items-center gap-2 shadow-sm disabled:opacity-50"
           >
             {sending ? (
               <>

@@ -154,7 +154,7 @@ export default function DiscountCodesManager() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium text-zinc-200 flex items-center gap-2">
-          <Ticket className="w-5 h-5 text-[#9C39FF]" />
+          <Ticket className="w-5 h-5 text-zinc-300" />
           Rabattkoder
         </h2>
         
@@ -162,7 +162,7 @@ export default function DiscountCodesManager() {
           setIsOpen(open);
           if (!open) resetForm();
         }}>
-          <DialogTrigger className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors bg-[#9C39FF] hover:bg-[#8A2BE2] text-white">
+          <DialogTrigger className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors bg-white hover:bg-zinc-200 text-black">
             <Plus className="w-4 h-4 mr-2" /> Ny kode
           </DialogTrigger>
           <DialogContent className="bg-zinc-950 border-zinc-800 text-zinc-200">
@@ -177,7 +177,7 @@ export default function DiscountCodesManager() {
                 </div>
                 <div className="space-y-2 flex flex-col justify-end">
                   <div className="flex items-center space-x-2 h-10">
-                    <input type="checkbox" id="active-mode" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-4 h-4 rounded border-zinc-800 bg-zinc-900 text-[#9C39FF]" />
+                    <input type="checkbox" id="active-mode" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-4 h-4 rounded border-zinc-800 bg-zinc-900 accent-white text-white" />
                     <Label htmlFor="active-mode">Aktiv</Label>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function DiscountCodesManager() {
               </div>
 
               <div className="pt-4 flex justify-end">
-                <Button onClick={handleSave} className="bg-[#9C39FF] hover:bg-[#8A2BE2] text-white">
+                <Button onClick={handleSave} className="bg-white hover:bg-zinc-200 text-black">
                   Lagre kode
                 </Button>
               </div>
@@ -247,7 +247,7 @@ export default function DiscountCodesManager() {
                   <tr key={c.id} className="hover:bg-zinc-800/30 transition-colors">
                     <td className="px-6 py-4 font-medium text-white">{c.code}</td>
                     <td className="px-6 py-4">
-                      <span className="bg-[#9C39FF]/20 text-[#9C39FF] px-2 py-1 rounded text-xs font-semibold">
+                      <span className="bg-white/[0.08] text-zinc-200 border border-white/[0.12] px-2 py-1 rounded text-xs font-semibold">
                         {c.type === 'percentage' ? `${c.discount}%` : c.type === 'fixed_per_person' ? `${c.discount} NOK/pers` : `${c.discount} NOK`}
                       </span>
                     </td>

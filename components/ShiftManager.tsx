@@ -219,7 +219,7 @@ export default function ShiftManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#9C39FF]" />
+        <Loader2 className="w-8 h-8 animate-spin text-zinc-300" />
       </div>
     );
   }
@@ -231,13 +231,13 @@ export default function ShiftManager() {
       <div className="flex bg-zinc-900 rounded-lg p-1 w-fit border border-zinc-800">
         <button 
           onClick={() => setView('availability')} 
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${view === 'availability' ? 'bg-[#9C39FF] text-white shadow-sm' : 'text-zinc-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${view === 'availability' ? 'bg-white text-black shadow-sm' : 'text-zinc-400 hover:text-white'}`}
         >
           Tilgjengelighet
         </button>
         <button 
           onClick={() => setView('timetracking')} 
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${view === 'timetracking' ? 'bg-[#9C39FF] text-white shadow-sm' : 'text-zinc-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${view === 'timetracking' ? 'bg-white text-black shadow-sm' : 'text-zinc-400 hover:text-white'}`}
         >
           Timeføring
         </button>
@@ -257,7 +257,7 @@ export default function ShiftManager() {
                     required 
                     value={date} 
                     onChange={(e) => setDate(e.target.value)} 
-                    className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                    className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                   />
                 </div>
               </div>
@@ -271,7 +271,7 @@ export default function ShiftManager() {
                       required 
                       value={startTime} 
                       onChange={(e) => setStartTime(e.target.value)} 
-                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                     />
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export default function ShiftManager() {
                       required 
                       value={endTime} 
                       onChange={(e) => setEndTime(e.target.value)} 
-                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                     />
                   </div>
                 </div>
@@ -292,7 +292,7 @@ export default function ShiftManager() {
               <button 
                 type="submit" 
                 disabled={submitting} 
-                className="w-full md:w-auto px-6 py-2.5 bg-[#9C39FF] text-white text-sm font-medium rounded-lg hover:bg-[#8A2BE2] transition-colors disabled:opacity-50 flex-shrink-0"
+                className="w-full md:w-auto px-6 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-zinc-200 transition-colors disabled:opacity-50 flex-shrink-0"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : <span className="flex items-center justify-center gap-2"><Plus className="w-4 h-4"/> Legg til</span>}
               </button>
@@ -330,7 +330,7 @@ export default function ShiftManager() {
                               <div className="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">
                                 {shift.employee?.name?.charAt(0).toUpperCase()}
                               </div>
-                              <span className={isMine ? "text-[#9C39FF] font-medium" : "text-zinc-300"}>
+                              <span className={isMine ? "text-white font-semibold" : "text-zinc-300"}>
                                 {shift.employee?.name} {isMine && "(Deg)"}
                               </span>
                             </div>
@@ -375,7 +375,7 @@ export default function ShiftManager() {
                       required 
                       value={date} 
                       onChange={(e) => setDate(e.target.value)} 
-                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                     />
                   </div>
                 </div>
@@ -389,7 +389,7 @@ export default function ShiftManager() {
                         required 
                         value={startTime} 
                         onChange={(e) => setStartTime(e.target.value)} 
-                        className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                        className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                       />
                     </div>
                   </div>
@@ -402,7 +402,7 @@ export default function ShiftManager() {
                         required 
                         value={endTime} 
                         onChange={(e) => setEndTime(e.target.value)} 
-                        className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                        className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                       />
                     </div>
                   </div>
@@ -418,14 +418,14 @@ export default function ShiftManager() {
                       placeholder="F.eks. Låsevakt, ryddet opp etter event..." 
                       value={timeNote} 
                       onChange={(e) => setTimeNote(e.target.value)} 
-                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-[#9C39FF]" 
+                      className="w-full box-border block bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" 
                     />
                   </div>
                 </div>
                 <button 
                   type="submit" 
                   disabled={submitting} 
-                  className="w-full md:w-auto px-6 py-2.5 bg-[#9C39FF] text-white text-sm font-medium rounded-lg hover:bg-[#8A2BE2] transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-full md:w-auto px-6 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-zinc-200 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : <span className="flex items-center justify-center gap-2"><Plus className="w-4 h-4"/> Lagre Timer</span>}
                 </button>
@@ -470,7 +470,7 @@ export default function ShiftManager() {
                             )}
                           </td>
                           <td className="px-3 sm:px-6 py-3 sm:py-4">
-                            <span className={isMine ? "text-[#9C39FF] font-medium" : "text-zinc-300"}>
+                            <span className={isMine ? "text-white font-semibold" : "text-zinc-300"}>
                               {entry.employee?.name}
                             </span>
                           </td>
