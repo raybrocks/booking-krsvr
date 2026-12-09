@@ -432,21 +432,21 @@ export default function ExperiencesManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-light">Globale prisregler</h2>
-          <p className="text-zinc-400 text-sm">Angi pris per person basert på gruppestørrelse. Dette gjelder for alle opplevelser.</p>
+          <h2 className="text-xl sm:text-2xl font-light text-white">Globale prisregler</h2>
+          <p className="text-zinc-400 text-xs sm:text-sm">Angi pris per person basert på gruppestørrelse. Dette gjelder for alle opplevelser.</p>
         </div>
         <button 
           onClick={() => setShowPricing(!showPricing)}
-          className="bg-zinc-800 text-white px-4 py-2 rounded-xl hover:bg-zinc-700 transition-colors"
+          className="apple-press self-start sm:self-auto bg-white/[0.08] hover:bg-white/[0.14] text-white px-4 py-2 rounded-xl transition-colors text-xs sm:text-sm font-medium shrink-0 cursor-pointer"
         >
           {showPricing ? 'Skjul prisstruktur' : 'Endre prisstruktur'}
         </button>
       </div>
 
       {showPricing && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-sm">
+        <div className="apple-surface rounded-2xl p-4 sm:p-6 shadow-sm">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[2, 3, 4, 5, 6, 7, 8].map(size => (
               <div key={size} className="flex flex-col gap-1">
@@ -485,21 +485,21 @@ export default function ExperiencesManager() {
         </div>
       )}
 
-      <div className="flex justify-between items-center mt-12">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-10">
         <div>
-          <h2 className="text-2xl font-light">VR-opplevelser</h2>
-          <p className="text-zinc-400 text-sm">Administrer spillene og opplevelsene som er tilgjengelige for booking.</p>
+          <h2 className="text-xl sm:text-2xl font-light text-white">VR-opplevelser</h2>
+          <p className="text-zinc-400 text-xs sm:text-sm">Administrer spillene og opplevelsene som er tilgjengelige for booking.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto shrink-0">
           <button 
             onClick={() => setShowTypesModal(true)}
-            className="flex items-center gap-2 bg-zinc-800 text-white px-4 py-2 rounded-xl hover:bg-zinc-700 transition-colors"
+            className="apple-press flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.14] text-white px-4 py-2 rounded-xl transition-colors text-xs sm:text-sm font-medium cursor-pointer"
           >
             <Settings className="w-4 h-4" /> Spilltyper
           </button>
           <button 
             onClick={handleAddNew}
-            className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl hover:bg-zinc-200 transition-colors"
+            className="apple-press flex items-center justify-center gap-2 bg-white text-black px-4 py-2 rounded-xl hover:bg-zinc-200 transition-colors text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Legg til ny
           </button>
@@ -507,7 +507,7 @@ export default function ExperiencesManager() {
       </div>
 
       {editingId && (
-        <div className="bg-zinc-900 border border-white/25 rounded-2xl p-6">
+        <div className="apple-surface border border-white/25 rounded-2xl p-4 sm:p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-medium">{editForm.id.startsWith('exp_') ? 'Legg til nytt spill' : 'Rediger spill'}</h3>
             <button onClick={() => setEditingId(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>

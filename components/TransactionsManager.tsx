@@ -505,43 +505,50 @@ export default function TransactionsManager() {
       </div>
 
       {/* View Mode Tabs & CSV Exports */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex bg-white/[0.05] p-1 rounded-xl">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Velg regnskapsvisning"
+          className="grid grid-cols-3 sm:inline-flex rounded-2xl sm:rounded-full bg-[#111114] border border-white/[0.1] p-1 w-full sm:w-auto gap-1"
+        >
           <button
             type="button"
             onClick={() => setViewMode("receipts")}
-            className={`apple-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+            className={`apple-press inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs sm:text-sm transition-all cursor-pointer ${
               viewMode === "receipts"
-                ? "bg-white/[0.14] text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-white text-black font-semibold shadow-sm"
+                : "text-zinc-400 hover:text-zinc-200 font-medium"
             }`}
           >
-            <Receipt className="w-4 h-4" />
-            Enkeltkvitteringer ({transactions.length})
+            <Receipt className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="truncate">Kvitteringer</span>
+            <span className="tabular-nums opacity-75 text-[11px]">({transactions.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode("daily")}
-            className={`apple-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+            className={`apple-press inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs sm:text-sm transition-all cursor-pointer ${
               viewMode === "daily"
-                ? "bg-white/[0.14] text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-white text-black font-semibold shadow-sm"
+                : "text-zinc-400 hover:text-zinc-200 font-medium"
             }`}
           >
-            <CalendarDays className="w-4 h-4" />
-            Dagsoppgjør ({dailyReport?.days?.length || 0} dager)
+            <CalendarDays className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="truncate">Dagsoppgjør</span>
+            <span className="tabular-nums opacity-75 text-[11px]">({dailyReport?.days?.length || 0})</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode("giftcard_monthly")}
-            className={`apple-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+            className={`apple-press inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs sm:text-sm transition-all cursor-pointer ${
               viewMode === "giftcard_monthly"
-                ? "bg-white/[0.14] text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-white text-black font-semibold shadow-sm"
+                : "text-zinc-400 hover:text-zinc-200 font-medium"
             }`}
           >
-            <Gift className="w-4 h-4" />
-            Gavekort (måned) ({giftCardMonthlyReport?.months?.length || 0})
+            <Gift className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="truncate">Gavekort</span>
+            <span className="tabular-nums opacity-75 text-[11px]">({giftCardMonthlyReport?.months?.length || 0})</span>
           </button>
         </div>
 
@@ -637,7 +644,190 @@ export default function TransactionsManager() {
             </div>
           </div>
 
-          <div className="apple-surface rounded-2xl flex flex-col w-full max-w-full">
+          {/* Mobile/Tablet Cards for Daily Settlement */}
+          <div className="xl:hidden space-y-3">
+            {!dailyReport?.days || dailyReport.days.length === 0 ? (
+              <div className="apple-surface rounded-2xl p-8 text-center text-sm text-zinc-400">
+                Ingen godkjente Vipps-kvitteringer funnet.
+              </div>
+            ) : (
+              dailyReport.days.map((day: any) => {
+                const isExpanded = expandedDay === day.date;
+                const dispatch = (dailyReport.dispatches || []).find(
+                  (d: any) => d.settlementDate === day.date
+                );
+                const isSent = dispatch?.status === "sent";
+                const isFailed = dispatch?.status === "failed";
+
+                return (
+                  <div key={day.date} className="apple-surface-card rounded-2xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-semibold text-sm text-white">
+                            {day.settlementCode || `DO-${day.settlementNumber}`}
+                          </span>
+                          <span className="font-mono text-xs text-zinc-400 tabular-nums">
+                            {day.date}
+                          </span>
+                          {isSent ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
+                              <CheckCircle2 className="w-2.5 h-2.5" />
+                              Sendt
+                            </span>
+                          ) : isFailed ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 text-[10px] font-semibold">
+                              <AlertCircle className="w-2.5 h-2.5" />
+                              Feilet
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="text-[11px] font-mono text-zinc-400 mt-0.5 tabular-nums">
+                          {day.firstReceiptNumber === day.lastReceiptNumber
+                            ? day.firstReceiptNumber
+                            : `${day.firstReceiptNumber} → ${day.lastReceiptNumber}`}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div
+                          className={`text-base font-semibold tabular-nums ${
+                            day.netTurnover < 0 ? "text-red-400" : "text-emerald-400"
+                          }`}
+                        >
+                          {Number(day.netTurnover).toLocaleString("nb-NO", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          kr
+                        </div>
+                        <div className="text-[11px] text-zinc-400 tabular-nums">
+                          {day.receiptCount} salg
+                          {day.refundCount > 0 ? ` (${day.refundCount} ref.)` : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-black/35 rounded-xl p-2.5 border border-white/[0.06] tabular-nums">
+                      <div>
+                        <div className="text-[10px] text-zinc-500">Utgående MVA</div>
+                        <div className="font-mono text-amber-300 font-medium">
+                          {Number(day.outgoingVat || 0).toLocaleString("nb-NO", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          kr
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[10px] text-zinc-500">Vipps-gebyr (7770)</div>
+                        <div className="font-mono text-zinc-200">
+                          {Number(day.vippsFee || 0).toLocaleString("nb-NO", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          kr
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedDay(isExpanded ? null : day.date)}
+                        className="apple-press px-2.5 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs rounded-lg font-medium"
+                      >
+                        {isExpanded ? "Skjul" : `Kvitteringer (${day.receiptCount})`}
+                      </button>
+                      <a
+                        href={`/api/admin/receipts/daily-summary?format=pdf&date=${day.date}`}
+                        download
+                        className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 text-xs rounded-lg font-medium"
+                      >
+                        <FileText className="w-3 h-3" />
+                        Bilag PDF
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleDispatchToFiken(day, isSent)}
+                        disabled={dispatchingDate === day.date}
+                        className={`apple-press inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg border font-medium disabled:opacity-50 ${
+                          isSent
+                            ? "bg-white/[0.05] text-emerald-300 border-emerald-500/30"
+                            : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.14]"
+                        }`}
+                      >
+                        {dispatchingDate === day.date ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Send className="w-3 h-3" />
+                        )}
+                        {isSent ? "Sendt" : "Send"}
+                      </button>
+                      <a
+                        href={`/api/admin/receipts/daily-summary?format=csv&date=${day.date}`}
+                        download
+                        className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs rounded-lg font-medium"
+                      >
+                        <Download className="w-3 h-3" />
+                        CSV
+                      </a>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="pt-2 border-t border-white/[0.08] space-y-2">
+                        {(day.receipts || []).map((r: any) => {
+                          const matchedTx = transactions.find((t) => t.id === r.id);
+                          return (
+                            <div
+                              key={r.id}
+                              className="p-2.5 rounded-xl bg-black/40 border border-white/[0.06] flex items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono font-semibold text-white">
+                                    {r.receiptNumber}
+                                  </span>
+                                  <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+                                    {r.osloTime}
+                                  </span>
+                                </div>
+                                <div className="text-zinc-300 truncate">{r.customerName}</div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span
+                                  className={`font-mono font-semibold tabular-nums ${
+                                    r.amount < 0 ? "text-red-400" : "text-emerald-400"
+                                  }`}
+                                >
+                                  {Number(r.amount).toLocaleString("nb-NO", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}{" "}
+                                  kr
+                                </span>
+                                {matchedTx && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleViewReceipt(matchedTx)}
+                                    className="apple-press px-2 py-1 rounded-lg bg-white/[0.08] text-zinc-200 text-[11px] font-medium"
+                                  >
+                                    Åpne
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden xl:flex apple-surface rounded-2xl flex-col w-full max-w-full">
             <div className="overflow-x-auto max-h-[70vh] rounded-2xl relative w-full">
               <table className="w-full text-left text-sm whitespace-nowrap min-w-[1380px]">
                 <thead className="bg-zinc-900 shadow-[0_1px_0_0_#27272a] text-zinc-400 sticky top-0 z-20">
@@ -934,10 +1124,10 @@ export default function TransactionsManager() {
                       <td className="px-4 py-3.5 text-right">{dailyReport.summary.totalReceipts}</td>
                       <td className="px-4 py-3.5 text-right">{Number(dailyReport.summary.totalGrossSales || 0).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
                       <td className="px-4 py-3.5 text-right font-mono">{Number(dailyReport.summary.totalRevenue0Vat || 0).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
-                      <td className="px-4 py-3.5 text-right font-mono">{Number(dailyReport.summary.totalRevenue25VatBasis || 0).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
+                      <td className="px-4 py-3.5 text-right font-mono">{Number((dailyReport.summary.totalRevenue12VatBasis || 0) + (dailyReport.summary.totalRevenue25VatBasis || 0)).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
                       <td className="px-4 py-3.5 text-right font-mono text-amber-300">{Number(dailyReport.summary.totalOutgoingVat || 0).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
                       <td className="px-4 py-3.5 text-right text-emerald-400">{Number(dailyReport.summary.totalNetTurnover || 0).toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr</td>
-                      <td className="px-4 py-3.5" colSpan={2}></td>
+                      <td className="px-4 py-3.5" colSpan={3}></td>
                     </tr>
                   </tfoot>
                 )}
@@ -981,7 +1171,150 @@ export default function TransactionsManager() {
             </div>
           </div>
 
-          <div className="apple-surface rounded-2xl flex flex-col w-full max-w-full">
+          {/* Mobile/Tablet Cards for Monthly Gift Card Report */}
+          <div className="xl:hidden space-y-3">
+            {!giftCardMonthlyReport?.months || giftCardMonthlyReport.months.length === 0 ? (
+              <div className="apple-surface rounded-2xl p-8 text-center text-sm text-zinc-400">
+                Ingen gavekorttransaksjoner eller innløsninger funnet enda.
+              </div>
+            ) : (
+              giftCardMonthlyReport.months.map((m: any) => {
+                const isExpanded = expandedMonth === m.month;
+                const hasPaidRedemptions = m.paidRedemptionCount > 0;
+                const dispatch = (giftCardMonthlyReport.dispatches || []).find(
+                  (d: any) => d.month === m.month
+                );
+                const isSent = dispatch?.status === "sent";
+                const isFailed = dispatch?.status === "failed";
+
+                return (
+                  <div key={m.month} className="apple-surface-card rounded-2xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`font-mono font-semibold text-sm ${hasPaidRedemptions ? "text-white" : "text-zinc-400"}`}>
+                            {m.reportCode || "Kun info"}
+                          </span>
+                          <span className="font-mono text-xs text-zinc-400 tabular-nums">{m.month}</span>
+                          {isSent ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
+                              <CheckCircle2 className="w-2.5 h-2.5" />
+                              Sendt
+                            </span>
+                          ) : isFailed ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 text-[10px] font-semibold">
+                              <AlertCircle className="w-2.5 h-2.5" />
+                              Feilet
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
+                          {m.paidRedemptionCount} innløsninger · {m.soldPaidCount} solgt ({formatNok(m.soldPaidAmount)} kr)
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="text-base font-semibold text-emerald-400 tabular-nums">
+                          {formatNok(m.paidTotalAmount)} kr
+                        </div>
+                        <div className="text-[11px] font-mono text-amber-300 tabular-nums">
+                          MVA: {formatNok(m.outgoingVat)} kr
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedMonth(isExpanded ? null : m.month)}
+                        className="apple-press px-2.5 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs rounded-lg font-medium"
+                      >
+                        {isExpanded ? "Skjul" : `Detaljer (${m.redemptions?.length || 0})`}
+                      </button>
+                      {hasPaidRedemptions && (
+                        <>
+                          <a
+                            href={`/api/admin/gift-cards/monthly-summary?format=pdf&month=${m.month}`}
+                            download
+                            className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 text-xs rounded-lg font-medium"
+                          >
+                            <FileText className="w-3 h-3" />
+                            Bilag PDF
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleDispatchGiftCardMonthToFiken(m, isSent)}
+                            disabled={dispatchingMonth === m.month}
+                            className={`apple-press inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg border font-medium disabled:opacity-50 ${
+                              isSent
+                                ? "bg-white/[0.05] text-emerald-300 border-emerald-500/30"
+                                : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.14]"
+                            }`}
+                          >
+                            {dispatchingMonth === m.month ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Send className="w-3 h-3" />
+                            )}
+                            {isSent ? "Sendt" : "Send"}
+                          </button>
+                        </>
+                      )}
+                      {(m.redemptions?.length || 0) > 0 && (
+                        <a
+                          href={`/api/admin/gift-cards/monthly-summary?format=csv&month=${m.month}`}
+                          download
+                          className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs rounded-lg font-medium"
+                        >
+                          <Download className="w-3 h-3" />
+                          CSV
+                        </a>
+                      )}
+                    </div>
+
+                    {isExpanded && (
+                      <div className="pt-2 border-t border-white/[0.08] space-y-2">
+                        {!m.redemptions || m.redemptions.length === 0 ? (
+                          <div className="text-xs text-zinc-500 py-1">
+                            Ingen innløsninger denne måneden.
+                          </div>
+                        ) : (
+                          m.redemptions.map((r: any) => (
+                            <div
+                              key={r.id}
+                              className="p-2.5 rounded-xl bg-black/40 border border-white/[0.06] flex items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="min-w-0">
+                                <div className="font-mono font-semibold text-white">
+                                  {r.giftCardCode}
+                                </div>
+                                <div className="text-zinc-300 truncate">
+                                  {r.customerName} · {r.experienceName}
+                                </div>
+                                <div className="text-[11px] text-zinc-500 tabular-nums">
+                                  {r.osloDate} {r.osloTime} · {r.vatRatePercent} % MVA
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <div className="font-mono font-semibold text-white tabular-nums">
+                                  {formatNok(r.amount)} kr
+                                </div>
+                                <div className="text-[10px] font-mono text-amber-300 tabular-nums">
+                                  MVA {formatNok(r.vatAmount)} kr
+                                </div>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden xl:flex apple-surface rounded-2xl flex-col w-full max-w-full">
             <div className="overflow-x-auto max-h-[70vh] rounded-2xl relative w-full">
               <table className="w-full text-left text-sm whitespace-nowrap min-w-[1260px]">
                 <thead className="bg-zinc-900 shadow-[0_1px_0_0_#27272a] text-zinc-400 sticky top-0 z-20">
@@ -1212,46 +1545,154 @@ export default function TransactionsManager() {
       ) : (
         <>
           {/* Search */}
-          <div className="flex bg-zinc-900/50 p-4 rounded-xl border border-zinc-800 gap-4">
-            <div className="flex-1 relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <div className="apple-surface p-3 rounded-2xl">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Søk etter kvitteringsnr (KV-1001), navn, booking ref..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+                className="w-full bg-black/50 border border-white/[0.07] rounded-xl pl-9 pr-3 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
               />
             </div>
           </div>
 
-          <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl flex flex-col w-full max-w-full">
-            <div className="overflow-x-auto max-h-[70vh] rounded-2xl relative w-full">
-              <table className="w-full text-left text-sm whitespace-nowrap table-fixed min-w-[1160px]">
-                <colgroup>
-                  <col className="w-[12%]" />
-                  <col className="w-[15%]" />
-                  <col className="w-[18%]" />
-                  <col className="w-[17%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[12%]" />
-                </colgroup>
+          {/* Mobile Receipt Cards (lg:hidden) */}
+          <div className="lg:hidden space-y-3">
+            {filteredTransactions.length === 0 ? (
+              <div className="apple-surface rounded-2xl px-4 py-10 text-center text-sm text-zinc-400">
+                Ingen kvitteringer eller transaksjoner funnet.
+              </div>
+            ) : (
+              filteredTransactions.map((tx) => {
+                const isRefund = tx.type === 'refund' || tx.amount < 0 || tx.status === 'REFUNDED';
+                const absAmount = Math.abs(tx.amount || 0);
+                const receiptCode = getReceiptDisplayCode(tx);
+                const shortDate = tx.createdAtDate.toLocaleString("no-NO", {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+
+                return (
+                  <div key={tx.id} className="apple-surface-card rounded-2xl p-4 space-y-2.5">
+                    {/* Top: Receipt code + Date | Amount + Status */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-mono font-semibold text-sm text-white">
+                          {receiptCode}
+                        </div>
+                        <div className="text-[11px] text-zinc-400 tabular-nums mt-0.5">
+                          {shortDate}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div
+                          className={`text-base font-semibold tabular-nums ${
+                            isRefund ? 'text-red-400' : 'text-emerald-400'
+                          }`}
+                        >
+                          {isRefund ? '-' : '+'}{absAmount.toFixed(2)} kr
+                        </div>
+                        <span
+                          className={`mt-0.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            isRefund
+                              ? 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          }`}
+                        >
+                          {isRefund ? 'Refundert' : 'Innbetalt'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Customer + VAT + Badges */}
+                    <div className="space-y-1">
+                      <div className="text-sm font-medium text-zinc-100 truncate">
+                        {tx.firstName} {tx.lastName}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 tabular-nums">
+                        {isRefund ? 'Kreditnota' : 'Salgskvittering'}
+                        {Number(tx.vatRate || 0) > 0
+                          ? ` · ${tx.vatRate}% MVA (${Math.abs(Number(tx.vatAmount || 0)).toFixed(2)} kr)`
+                          : ' · 0% MVA'}
+                      </div>
+                      {(tx.discountCode || tx.giftCardCode) && (
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {tx.discountCode && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-200 border border-white/[0.16] font-mono text-[10px] font-semibold">
+                              Rabattkode: {tx.discountCode}
+                            </span>
+                          )}
+                          {tx.giftCardCode && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-semibold">
+                              Gavekort: {tx.giftCardCode}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
+                      <button
+                        type="button"
+                        onClick={() => handleViewReceipt(tx)}
+                        className={`apple-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border font-medium cursor-pointer ${
+                          isRefund
+                            ? 'bg-red-500/10 hover:bg-red-500/20 text-red-300 border-red-500/30'
+                            : 'bg-white/[0.08] hover:bg-white/[0.14] text-zinc-100 border-white/[0.12]'
+                        }`}
+                      >
+                        <Receipt className="w-3.5 h-3.5" />
+                        <span>{isRefund ? 'Kreditnota' : 'Kvittering'}</span>
+                      </button>
+
+                      {!isRefund &&
+                        tx.booking &&
+                        (tx.booking.amountPaid > 0 || tx.amount > 0) &&
+                        tx.status !== 'REFUNDED' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRefund(tx)}
+                            disabled={refundingId === tx.id}
+                            className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 text-xs rounded-lg border border-orange-500/30 disabled:opacity-50 font-medium cursor-pointer"
+                          >
+                            {refundingId === tx.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : null}
+                            <span>Refunder (Vipps)</span>
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Receipt Table (hidden lg:block) */}
+          <div className="hidden lg:flex apple-surface rounded-2xl flex-col w-full max-w-full overflow-hidden">
+            <div className="overflow-x-auto max-h-[70vh] relative w-full">
+              <table className="w-full text-left text-sm">
                 <thead className="bg-zinc-900 shadow-[0_1px_0_0_#27272a] text-zinc-400 sticky top-0 z-20">
                   <tr>
-                    <th className="px-6 py-4 font-medium">Kvitteringsnr.</th>
-                    <th className="px-6 py-4 font-medium">Dato</th>
-                    <th className="px-6 py-4 font-medium">Kunde</th>
-                    <th className="px-6 py-4 font-medium">Booking / Ref</th>
-                    <th className="px-6 py-4 font-medium">Beløp</th>
-                    <th className="px-6 py-4 font-medium">Status / Type</th>
-                    <th className="px-6 py-4 font-medium text-right">Handlinger</th>
+                    <th className="px-4 py-3.5 font-medium whitespace-nowrap">Kvittering</th>
+                    <th className="px-4 py-3.5 font-medium whitespace-nowrap">Kunde</th>
+                    <th className="px-4 py-3.5 font-medium whitespace-nowrap">Ref / Detaljer</th>
+                    <th className="px-4 py-3.5 font-medium whitespace-nowrap">Beløp</th>
+                    <th className="px-4 py-3.5 font-medium whitespace-nowrap">Status</th>
+                    <th className="px-4 py-3.5 font-medium text-right whitespace-nowrap">Handlinger</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/50">
                   {filteredTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 sm:px-6 py-8 sm:py-12 text-left sm:text-center text-zinc-400 font-medium">
+                      <td colSpan={6} className="px-6 py-12 text-center text-zinc-400 font-medium">
                         Ingen kvitteringer eller transaksjoner funnet.
                       </td>
                     </tr>
@@ -1263,26 +1704,35 @@ export default function TransactionsManager() {
 
                       return (
                         <tr key={tx.id} className="hover:bg-zinc-800/20 transition-colors">
-                          <td className="px-6 py-4">
+                          <td className="px-4 py-3.5 whitespace-nowrap align-top">
                             <div className="font-mono font-semibold text-white text-xs">{receiptCode}</div>
-                            <div className="text-[10px] font-mono text-zinc-500 mt-0.5">ID: {tx.id.substring(0, 8).toUpperCase()}</div>
+                            <div className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
+                              {tx.createdAtDate.toLocaleString("no-NO", {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </div>
                           </td>
-                          <td className="px-6 py-4 text-zinc-400 text-xs">
-                            {tx.createdAtDate.toLocaleString("no-NO", { 
-                              day: '2-digit', 
-                              month: '2-digit', 
-                              year: 'numeric', 
-                              hour: '2-digit', 
-                              minute: '2-digit', 
-                              second: '2-digit' 
-                            })}
+                          <td className="px-4 py-3.5 align-top">
+                            <div className="font-medium text-zinc-200 max-w-[200px] truncate" title={`${tx.firstName} ${tx.lastName}`}>
+                              {tx.firstName} {tx.lastName}
+                            </div>
+                            {tx.email && (
+                              <div className="text-xs text-zinc-500 max-w-[200px] truncate" title={tx.email}>
+                                {tx.email}
+                              </div>
+                            )}
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="font-medium text-zinc-200">{tx.firstName} {tx.lastName}</div>
-                            {tx.email && <div className="text-xs text-zinc-500">{tx.email}</div>}
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="font-mono text-zinc-300 text-xs">{tx.bookingId || tx.paymentRef || 'N/A'}</div>
+                          <td className="px-4 py-3.5 align-top">
+                            <div
+                              className="font-mono text-zinc-300 text-xs max-w-[155px] truncate"
+                              title={tx.bookingId || tx.paymentRef || 'N/A'}
+                            >
+                              {tx.bookingId || tx.paymentRef || 'N/A'}
+                            </div>
                             {(tx.discountCode || tx.giftCardCode) && (
                               <div className="flex flex-wrap gap-1 mt-1">
                                 {tx.discountCode && (
@@ -1298,61 +1748,55 @@ export default function TransactionsManager() {
                               </div>
                             )}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-4 py-3.5 whitespace-nowrap align-top">
                             {isRefund ? (
                               <div>
-                                <div className="font-bold text-red-400 text-sm">-{absAmount.toFixed(2)} NOK</div>
-                                <div className="text-[11px] text-zinc-500">
-                                  Refusjon (Kreditnota){Number(tx.vatRate || 0) > 0 ? ` · ${tx.vatRate}% MVA (${Math.abs(Number(tx.vatAmount || 0)).toFixed(2)} kr)` : ' · 0% MVA'}
+                                <div className="font-bold text-red-400 text-sm tabular-nums">-{absAmount.toFixed(2)} NOK</div>
+                                <div className="text-[11px] text-zinc-500 tabular-nums">
+                                  Kreditnota{Number(tx.vatRate || 0) > 0 ? ` · ${tx.vatRate}% MVA (${Math.abs(Number(tx.vatAmount || 0)).toFixed(2)} kr)` : ' · 0% MVA'}
                                 </div>
                               </div>
                             ) : (
                               <div>
-                                <div className="font-bold text-emerald-400 text-sm">+{absAmount.toFixed(2)} NOK</div>
-                                <div className="text-[11px] text-zinc-500">
-                                  Innbetalt (Salgskvittering){Number(tx.vatRate || 0) > 0 ? ` · ${tx.vatRate}% MVA (${Number(tx.vatAmount || 0).toFixed(2)} kr)` : ' · 0% MVA'}
+                                <div className="font-bold text-emerald-400 text-sm tabular-nums">+{absAmount.toFixed(2)} NOK</div>
+                                <div className="text-[11px] text-zinc-500 tabular-nums">
+                                  Salgskvittering{Number(tx.vatRate || 0) > 0 ? ` · ${tx.vatRate}% MVA (${Number(tx.vatAmount || 0).toFixed(2)} kr)` : ' · 0% MVA'}
                                 </div>
                               </div>
                             )}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-4 py-3.5 whitespace-nowrap align-top">
                             {isRefund ? (
-                              <div className="flex flex-col gap-1">
-                                <span className="text-blue-400 font-medium text-xs">refundert</span>
-                                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-md inline-flex items-center bg-blue-500/20 text-blue-300 border border-blue-500/30 shadow-sm w-fit">
-                                  REFUNDERT (VIPPS)
-                                </span>
-                              </div>
+                              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                                Refundert
+                              </span>
                             ) : (
-                              <div className="flex flex-col gap-1">
-                                <span className="text-emerald-400 font-medium text-xs">betalt</span>
-                                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-md inline-flex items-center bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm w-fit">
-                                  INNBETALT (VIPPS)
-                                </span>
-                              </div>
+                              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Innbetalt
+                              </span>
                             )}
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap align-top">
                             <div className="flex items-center justify-end gap-2">
                               {!isRefund && tx.booking && (tx.booking.amountPaid > 0 || tx.amount > 0) && tx.status !== 'REFUNDED' && (
                                 <button
                                   onClick={() => handleRefund(tx)}
                                   disabled={refundingId === tx.id}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 text-xs rounded-md transition-colors border border-orange-500/30 disabled:opacity-50 font-medium"
+                                  className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 text-xs rounded-lg transition-colors border border-orange-500/30 disabled:opacity-50 font-medium cursor-pointer"
                                   title="Refunder via Vipps og opprett kreditnota"
                                 >
                                   {refundingId === tx.id ? (
                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                   ) : null}
-                                  Refunder (Vipps)
+                                  Refunder
                                 </button>
                               )}
 
                               <button
                                 onClick={() => handleViewReceipt(tx)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors border font-medium ${
-                                  isRefund 
-                                    ? 'bg-red-500/10 hover:bg-red-500/20 text-red-300 border-red-500/30' 
+                                className={`apple-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors border font-medium cursor-pointer ${
+                                  isRefund
+                                    ? 'bg-red-500/10 hover:bg-red-500/20 text-red-300 border-red-500/30'
                                     : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'
                                 }`}
                                 title={isRefund ? "Åpne Kreditnota / Refusjonskvittering" : "Åpne Salgskvittering"}

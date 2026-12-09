@@ -111,7 +111,7 @@ export default function EmailPreviewClient() {
   return (
     <div className="space-y-6">
       {/* Top Header & Controls Bar */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <div className="apple-surface rounded-2xl p-4 sm:p-6 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Template Selector with OptGroups */}
           <div className="flex-1 max-w-xl">
@@ -122,7 +122,7 @@ export default function EmailPreviewClient() {
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-700 hover:border-white/25 rounded-xl px-4 py-3 text-sm text-white font-medium focus:outline-none focus:border-white/35 focus:ring-1 focus:ring-white/25 transition-all appearance-none cursor-pointer pr-10"
+                className="w-full bg-black/50 border border-white/[0.1] hover:border-white/25 rounded-xl px-4 py-3 text-base sm:text-sm text-white font-medium focus:outline-none focus:border-white/35 focus:ring-1 focus:ring-white/25 transition-all appearance-none cursor-pointer pr-10"
               >
                 {EMAIL_CATEGORIES.map((cat) => {
                   const categoryTemplates = templates.filter((t) => t.category === cat.id);
@@ -263,7 +263,7 @@ export default function EmailPreviewClient() {
       </div>
 
       {/* Main Preview Container */}
-      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 sm:p-8 min-h-[650px] flex justify-center items-start overflow-hidden">
+      <div className="apple-surface rounded-2xl p-3 sm:p-6 min-h-[650px] flex justify-center items-start overflow-hidden">
         {activeTab === 'preview' && (
           <div
             className={`transition-all duration-300 w-full flex justify-center ${

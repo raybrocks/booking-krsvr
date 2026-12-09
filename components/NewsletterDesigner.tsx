@@ -474,7 +474,7 @@ export default function NewsletterDesigner() {
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Presets Bar */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 md:p-6 shadow-xl space-y-4">
+      <div className="apple-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -592,7 +592,7 @@ export default function NewsletterDesigner() {
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 placeholder="F.eks: Nyheter og høsttilbud fra KRS VR Arena"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
               />
             </div>
 
@@ -606,7 +606,7 @@ export default function NewsletterDesigner() {
                 value={form.preheader}
                 onChange={(e) => setForm({ ...form, preheader: e.target.value })}
                 placeholder="Vises ved siden av emnefeltet i innboksen..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
               />
             </div>
           </div>
@@ -624,7 +624,7 @@ export default function NewsletterDesigner() {
                 value={form.headline}
                 onChange={(e) => setForm({ ...form, headline: e.target.value })}
                 placeholder="Overskrift i e-posten..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors font-medium"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors font-medium"
               />
             </div>
 
@@ -635,7 +635,7 @@ export default function NewsletterDesigner() {
                 onChange={(e) => setForm({ ...form, teaser: e.target.value })}
                 rows={2}
                 placeholder="Kort introduksjon..."
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors resize-y"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors resize-y"
               />
             </div>
 
@@ -659,7 +659,7 @@ export default function NewsletterDesigner() {
                     value={para}
                     onChange={(e) => handleParagraphChange(idx, e.target.value)}
                     rows={3}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-white/35 transition-colors resize-y leading-relaxed"
+                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-base sm:text-xs focus:outline-none focus:border-white/35 transition-colors resize-y leading-relaxed"
                   />
                   {form.bodyParagraphs.length > 1 && (
                     <button
@@ -701,7 +701,7 @@ export default function NewsletterDesigner() {
                     disabled={loadingExperiences}
                     onChange={(e) => handleSelectExperience(e.target.value)}
                     defaultValue=""
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35 transition-colors cursor-pointer"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors cursor-pointer"
                   >
                     <option value="" disabled>Velg et spill fra listen...</option>
                     {experiences.map((exp) => (
@@ -722,7 +722,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, name: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div className="space-y-1">
@@ -734,7 +734,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, type: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
@@ -748,7 +748,7 @@ export default function NewsletterDesigner() {
                       featuredExperience: { ...form.featuredExperience, shortDescription: e.target.value }
                     })}
                     rows={2}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35 resize-y"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35 resize-y"
                   />
                 </div>
 
@@ -762,7 +762,7 @@ export default function NewsletterDesigner() {
                       featuredExperience: { ...form.featuredExperience, picture: e.target.value }
                     })}
                     placeholder="https://..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35"
                   />
                 </div>
 
@@ -776,7 +776,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, buttonText: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div className="space-y-1">
@@ -788,7 +788,7 @@ export default function NewsletterDesigner() {
                         ...form,
                         featuredExperience: { ...form.featuredExperience, buttonUrl: e.target.value }
                       })}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-white text-base sm:text-xs focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>
@@ -853,7 +853,7 @@ export default function NewsletterDesigner() {
                     value={form.ctaButtonText}
                     onChange={(e) => setForm({ ...form, ctaButtonText: e.target.value })}
                     placeholder="Bestill tid på nett"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div className="space-y-1">
@@ -863,7 +863,7 @@ export default function NewsletterDesigner() {
                     value={form.ctaButtonUrl}
                     onChange={(e) => setForm({ ...form, ctaButtonUrl: e.target.value })}
                     placeholder="https://krsvr.no/booking"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-white text-xs sm:text-sm focus:outline-none focus:border-white/35"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>

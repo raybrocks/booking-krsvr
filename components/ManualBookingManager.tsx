@@ -352,7 +352,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   }
 
   return (
-    <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">
+    <div className="apple-surface rounded-2xl p-4 sm:p-6">
       {initialData?.inquiryId && (
         <div className="mb-6 p-4 bg-white/[0.06] border border-white/[0.14] rounded-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm text-zinc-200">
@@ -644,13 +644,13 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               </div>
             )}
 
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
                <div className="flex-1">
                  <label className="text-sm text-zinc-400 mb-1 block">Fornavn</label>
                  <input
                    type="text"
                    required
-                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                   className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                    value={firstName}
                    onChange={(e) => setFirstName(e.target.value)}
                  />
@@ -660,7 +660,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                  <input
                    type="text"
                    required
-                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                   className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                    value={lastName}
                    onChange={(e) => setLastName(e.target.value)}
                  />
@@ -672,7 +672,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="email"
                 required
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -683,7 +683,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
               <input
                 type="tel"
                 required
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35"
+                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -692,7 +692,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
             <div>
               <label className="text-sm text-zinc-400 mb-1 block">Interne Notater (Valgfritt)</label>
               <textarea
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-white outline-none focus:border-white/35 min-h-[100px] resize-y"
+                className="w-full bg-black/50 border border-white/[0.08] rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35 min-h-[100px] resize-y"
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 placeholder="Spesielle detaljer, diett for catering, faktura-info etc."
@@ -739,7 +739,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-xl font-medium transition-all disabled:opacity-50"
+            className="apple-press w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-xl font-semibold transition-all disabled:opacity-50 cursor-pointer"
           >
             {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
             Opprett Booking

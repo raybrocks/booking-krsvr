@@ -216,46 +216,46 @@ export default function ClientsManager() {
   return (
     <div className="space-y-6">
       {/* Top Header & Actions */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-zinc-900/60 p-5 rounded-2xl border border-zinc-800">
+      <div className="apple-surface flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 sm:p-5 rounded-2xl">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Building2 className="w-5 h-5 text-zinc-300" />
-            <h2 className="text-xl font-medium text-white">Bedriftskunder, Logoer & Omtaler</h2>
+            <h2 className="text-lg sm:text-xl font-medium text-white">Bedriftskunder, Logoer & Omtaler</h2>
           </div>
-          <p className="text-sm text-zinc-400 font-light max-w-2xl">
+          <p className="text-xs sm:text-sm text-zinc-400 font-light max-w-2xl">
             Styr bedrifter som vises i den horisontale logo-stripen på teambuilding-siden, og teambilder som vises i forside-karusellen.
           </p>
         </div>
         <button
           onClick={handleAddNew}
-          className="flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-sm"
+          className="apple-press w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-all shadow-sm shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Legg til bedrift
         </button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setFilterMode("all")}
-          className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-            filterMode === "all" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${
+            filterMode === "all" ? "bg-white text-black font-semibold" : "bg-white/[0.06] text-zinc-400 hover:text-zinc-200 font-medium"
           }`}
         >
           Alle bedrifter ({clients.length})
         </button>
         <button
           onClick={() => setFilterMode("slider")}
-          className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-            filterMode === "slider" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${
+            filterMode === "slider" ? "bg-white text-black font-semibold" : "bg-white/[0.06] text-zinc-400 hover:text-zinc-200 font-medium"
           }`}
         >
           I Logo-slider ({clients.filter(c => c.showInLogoSlider && c.logoImage).length})
         </button>
         <button
           onClick={() => setFilterMode("testimonials")}
-          className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-            filterMode === "testimonials" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${
+            filterMode === "testimonials" ? "bg-white text-black font-semibold" : "bg-white/[0.06] text-zinc-400 hover:text-zinc-200 font-medium"
           }`}
         >
           I Forsidekarusell ({clients.filter(c => c.showInTestimonials && c.mainImage).length})
@@ -527,15 +527,13 @@ export default function ClientsManager() {
           {filteredClients.map((client, index) => (
             <div
               key={client.id}
-              className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl border transition-all ${
-                client.isActive 
-                  ? "bg-zinc-900/40 border-zinc-800/80 hover:border-zinc-700" 
-                  : "bg-zinc-950/40 border-zinc-900 opacity-60"
+              className={`apple-surface-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-2xl transition-all ${
+                client.isActive ? "" : "opacity-60"
               }`}
             >
-              {/* Left: Reorder buttons + Thumbnails */}
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col gap-1">
+              {/* Left: Reorder buttons + Thumbnails + Info */}
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="flex flex-col gap-1 shrink-0">
                   <button
                     onClick={() => handleMoveOrder(index, "up")}
                     disabled={index === 0}
@@ -555,7 +553,7 @@ export default function ClientsManager() {
                 </div>
 
                 {/* Logo Thumbnail */}
-                <div className="relative w-16 h-12 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-center p-1 overflow-hidden flex-shrink-0">
+                <div className="relative w-14 h-11 sm:w-16 sm:h-12 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-center p-1 overflow-hidden flex-shrink-0">
                   {client.logoImage ? (
                     <Image
                       src={client.logoImage}
@@ -570,7 +568,7 @@ export default function ClientsManager() {
                 </div>
 
                 {/* Team Photo Thumbnail */}
-                <div className="relative w-16 h-12 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div className="relative w-14 h-11 sm:w-16 sm:h-12 bg-zinc-950 rounded-xl border border-zinc-800 hidden xs:flex sm:flex items-center justify-center overflow-hidden flex-shrink-0">
                   {client.mainImage ? (
                     <Image
                       src={client.mainImage}
@@ -585,9 +583,9 @@ export default function ClientsManager() {
                 </div>
 
                 {/* Info */}
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-base font-medium text-white">{client.companyName}</h4>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h4 className="text-sm sm:text-base font-medium text-white truncate">{client.companyName}</h4>
                     {client.websiteUrl && (
                       <a
                         href={client.websiteUrl}

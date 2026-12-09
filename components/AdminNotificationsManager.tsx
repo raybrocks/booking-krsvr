@@ -344,7 +344,7 @@ export default function AdminNotificationsManager({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        <div className="flex items-center gap-1.5 pt-1 overflow-x-auto pb-1">
           {filterButtons.map((btn) => {
             const active = filter === btn.id;
             return (
@@ -352,10 +352,10 @@ export default function AdminNotificationsManager({
                 key={btn.id}
                 type="button"
                 onClick={() => setFilter(btn.id)}
-                className={`apple-press px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`apple-press px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                   active
-                    ? "bg-white text-black"
-                    : "bg-black/40 text-zinc-400 hover:text-white border border-white/[0.07]"
+                    ? "bg-white text-black font-semibold"
+                    : "bg-black/40 text-zinc-400 hover:text-white border border-white/[0.07] font-medium"
                 }`}
               >
                 {btn.label}

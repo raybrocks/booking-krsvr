@@ -276,13 +276,13 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
     return (
       <div 
         key={item.id} 
-        className="bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700/80 rounded-2xl p-5 md:p-6 transition-all shadow-sm space-y-4"
+        className="apple-surface-card rounded-2xl p-4 sm:p-6 space-y-4"
       >
         {/* Top Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800/80 pb-4">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-white/[0.06] pb-4">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h3 className="text-lg font-semibold text-white">
+              <h3 className="text-base sm:text-lg font-semibold text-white">
                 {item.companyName ? `${item.companyName} (${item.name})` : item.name}
               </h3>
               {item.groupType === "bedrift" || item.companyName ? (
@@ -294,29 +294,29 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                 {isArrangement ? "Arrangement" : "Generell"}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
-              <a href={`mailto:${item.email}`} className="flex items-center gap-1.5 hover:text-white transition-colors">
-                <Mail className="w-3.5 h-3.5 text-zinc-500" />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400">
+              <a href={`mailto:${item.email}`} className="flex items-center gap-1.5 hover:text-white transition-colors break-all">
+                <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                 {item.email}
               </a>
               {item.phone && (
-                <a href={`tel:${item.phone}`} className="flex items-center gap-1.5 hover:text-white transition-colors">
-                  <Phone className="w-3.5 h-3.5 text-zinc-500" />
+                <a href={`tel:${item.phone}`} className="flex items-center gap-1.5 hover:text-white transition-colors tabular-nums">
+                  <Phone className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                   {item.phone}
                 </a>
               )}
-              <span className="text-zinc-500">
+              <span className="text-zinc-500 tabular-nums">
                 Mottatt: {new Intl.DateTimeFormat("no-NO", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.createdAt))}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {getStatusBadge(item.status)}
             <select
               value={item.status}
               onChange={(e) => handleUpdateStatus(item.id, e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-white/35 cursor-pointer"
+              className="bg-black/50 border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-base sm:text-xs text-zinc-200 focus:outline-none focus:border-white/35 cursor-pointer"
             >
               <option value="new">Ny</option>
               <option value="contacted">Kontaktet</option>
@@ -439,7 +439,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
                 onChange={(e) => setNoteDraft(e.target.value)}
                 placeholder="Skriv internt notat..."
                 rows={2}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs text-zinc-200 focus:outline-none focus:border-white/35"
+                className="w-full bg-black/50 border border-white/[0.08] rounded-xl p-2.5 text-base sm:text-xs text-zinc-200 focus:outline-none focus:border-white/35"
               />
               <div className="flex items-center gap-2">
                 <button
@@ -547,7 +547,7 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
   return (
     <div className="space-y-6">
       {/* Top filter toolbar */}
-      <div className="flex flex-col md:flex-row gap-3 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800 w-full">
+      <div className="apple-surface flex flex-col md:flex-row gap-3 p-3 sm:p-4 rounded-2xl w-full">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
           <input
@@ -555,15 +555,15 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
             placeholder="Søk i henvendelser (navn, e-post, bedrift, type)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full box-border bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+            className="w-full box-border bg-black/50 border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+            className="bg-black/50 border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
           >
             <option value="all">Alle statuser</option>
             <option value="new">Kun Nye</option>
@@ -572,24 +572,26 @@ export default function InquiriesManager({ onCreateBooking, onInquiriesUpdated }
             <option value="rejected">Avslått</option>
           </select>
 
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
-          >
-            <option value="all">Alle typer</option>
-            <option value="arrangement">Arrangement / Gruppe</option>
-            <option value="annet">Generell henvendelse</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="flex-1 min-w-0 bg-black/50 border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
+            >
+              <option value="all">Alle typer</option>
+              <option value="arrangement">Arrangement / Gruppe</option>
+              <option value="annet">Generell henvendelse</option>
+            </select>
 
-          <button
-            onClick={() => fetchInquiries(true)}
-            disabled={refreshing}
-            className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors"
-            title="Oppdater henvendelser"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-zinc-300" : ""}`} />
-          </button>
+            <button
+              onClick={() => fetchInquiries(true)}
+              disabled={refreshing}
+              className="apple-press p-2.5 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 rounded-xl transition-colors shrink-0"
+              title="Oppdater henvendelser"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-zinc-300" : ""}`} />
+            </button>
+          </div>
         </div>
       </div>
 

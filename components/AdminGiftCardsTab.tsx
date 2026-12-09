@@ -275,7 +275,7 @@ export default function AdminGiftCardsTab() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
           <button
             onClick={() => {
               setRedeemCode('');
@@ -283,18 +283,18 @@ export default function AdminGiftCardsTab() {
               setRedeemNote('');
               setShowRedeemModal(true);
             }}
-            className="apple-press px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
+            className="apple-press justify-center px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <CreditCard size={15} className="text-zinc-300" />
-            Trekk over disk
+            <CreditCard size={15} className="text-zinc-300 shrink-0" />
+            <span>Trekk over disk</span>
           </button>
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="apple-press px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            className="apple-press justify-center px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <Plus size={15} />
-            Opprett manuelt
+            <Plus size={15} className="shrink-0" />
+            <span>Opprett manuelt</span>
           </button>
         </div>
       </div>
@@ -348,11 +348,11 @@ export default function AdminGiftCardsTab() {
             placeholder="Søk på kode, kjøper, e-post eller mottaker..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-white/[0.07] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/35"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-white/[0.07] text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/35"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-black/40 overflow-x-auto pb-1 sm:pb-1">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-[#111114] border border-white/[0.08] overflow-x-auto">
           {[
             { id: 'all', label: 'Alle' },
             { id: 'active', label: 'Aktive' },
@@ -363,10 +363,10 @@ export default function AdminGiftCardsTab() {
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id)}
-              className={`apple-press px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`apple-press px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer ${
                 statusFilter === tab.id
-                  ? 'bg-white/[0.14] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-white text-black font-semibold shadow-sm'
+                  : 'text-zinc-400 hover:text-zinc-200 font-medium'
               }`}
             >
               {tab.label}
@@ -375,8 +375,209 @@ export default function AdminGiftCardsTab() {
         </div>
       </div>
 
-      {/* Gift Cards Table */}
-      <div className="apple-surface rounded-2xl overflow-hidden">
+      {/* Gift Cards Mobile Cards (md:hidden) */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="apple-surface rounded-2xl px-4 py-10 text-center text-zinc-400 text-sm">
+            <Loader2 className="animate-spin w-6 h-6 mx-auto mb-2 text-zinc-300" />
+            Laster gavekort...
+          </div>
+        ) : filteredCards.length === 0 ? (
+          <div className="apple-surface rounded-2xl px-4 py-10 text-center text-zinc-400 text-sm">
+            Ingen gavekort matcher søket.
+          </div>
+        ) : (
+          filteredCards.map((card) => {
+            const isExpired = new Date(card.expiresAt) < new Date();
+            const effectiveStatus = isExpired ? 'expired' : card.status;
+            const expiryStr = new Date(card.expiresAt).toLocaleDateString('no-NO');
+
+            return (
+              <div key={card.id} className="apple-surface-card rounded-2xl p-4 space-y-3">
+                {/* Top row: Code + Status */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono font-semibold text-sm text-white truncate">
+                      {card.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCode(card.code)}
+                      title="Kopier kode"
+                      className="apple-press p-1.5 rounded-lg bg-white/[0.06] text-zinc-300 hover:text-white cursor-pointer shrink-0"
+                    >
+                      {copiedCode === card.code ? (
+                        <Check size={13} className="text-emerald-400" />
+                      ) : (
+                        <Copy size={13} />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="shrink-0">
+                    {effectiveStatus === 'active' && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        Aktiv
+                      </span>
+                    )}
+                    {effectiveStatus === 'exhausted' && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-400">
+                        Oppbrukt
+                      </span>
+                    )}
+                    {effectiveStatus === 'expired' && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30">
+                        Utløpt
+                      </span>
+                    )}
+                    {effectiveStatus === 'pending_payment' && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        Venter betaling
+                      </span>
+                    )}
+                    {effectiveStatus === 'cancelled' && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-500">
+                        Kansellert
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Middle row: Balance + Type */}
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`text-lg font-semibold tabular-nums ${
+                        card.balance > 0 ? 'text-emerald-400' : 'text-zinc-500'
+                      }`}
+                    >
+                      {card.balance} kr
+                    </span>
+                    <span className="text-xs text-zinc-400 tabular-nums">
+                      av {card.initialAmount} kr · {card.targetPersons} pers
+                    </span>
+                  </div>
+
+                  {card.paymentType === 'goodwill' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                      Goodwill · 0 kr
+                    </span>
+                  ) : card.paymentType === 'vipps' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      Vipps-salg
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-white/[0.08] text-zinc-200 border border-white/[0.14]">
+                      Manuelt salg
+                    </span>
+                  )}
+                </div>
+
+                {/* Buyer / Recipient summary */}
+                <div className="text-xs text-zinc-300 space-y-0.5">
+                  <div className="font-medium text-white">
+                    {card.buyerName}
+                    {card.recipientName && (
+                      <span className="text-zinc-400 font-normal"> → {card.recipientName}</span>
+                    )}
+                  </div>
+                  {card.deliveryMode === 'recipient_email' &&
+                    card.scheduledSendAt &&
+                    new Date(card.scheduledSendAt) > new Date() && (
+                      <div className="text-[11px] text-amber-300/90">
+                        Planlagt utsendelse: {formatOsloDateTime(card.scheduledSendAt, 'no')}
+                      </div>
+                    )}
+                  <div className="text-[11px] text-zinc-500 tabular-nums">
+                    Utløper {expiryStr}
+                    {card.redemptions && card.redemptions.length > 0
+                      ? ` · ${card.redemptions.length} trekk`
+                      : ''}
+                  </div>
+                </div>
+
+                {/* Action buttons */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/[0.06]">
+                  {card.status === 'active' && card.balance > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRedeemCode(card.code);
+                        setRedeemAmount(card.balance.toString());
+                        setRedeemNote('');
+                        setShowRedeemModal(true);
+                      }}
+                      className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium cursor-pointer"
+                    >
+                      <CreditCard size={13} />
+                      <span>Trekk</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCardForLog(card)}
+                    className="apple-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-zinc-200 text-xs font-medium cursor-pointer"
+                  >
+                    <History size={13} />
+                    <span>Historikk</span>
+                  </button>
+
+                  {card.paymentType !== 'vipps' && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleGoodwill(card)}
+                      className="apple-press px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs font-medium cursor-pointer"
+                    >
+                      {card.paymentType === 'goodwill' ? 'Til salg' : 'Til goodwill'}
+                    </button>
+                  )}
+
+                  {card.isPaid && card.status !== 'cancelled' && (
+                    <a
+                      href={`/api/gift-cards/image/${card.code}?download=1`}
+                      download={`KRS-VR-Arena-Gavekort-${card.code}-10x15cm-300dpi.png`}
+                      className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 text-xs font-medium"
+                    >
+                      <Download size={13} />
+                      <span>PNG</span>
+                    </a>
+                  )}
+
+                  {card.deliveryMode === 'recipient_email' &&
+                    card.recipientEmail &&
+                    card.recipientEmail.includes('@') && (
+                      <button
+                        type="button"
+                        onClick={() => handleResendEmail(card.id, card.code, 'recipient')}
+                        title={`Send gavekort til mottaker (${card.recipientEmail})`}
+                        className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-sky-300 text-xs font-medium cursor-pointer"
+                      >
+                        <Send size={13} />
+                        <span>Mottaker</span>
+                      </button>
+                    )}
+
+                  {card.buyerEmail && card.buyerEmail.includes('@') && (
+                    <button
+                      type="button"
+                      onClick={() => handleResendEmail(card.id, card.code, 'buyer')}
+                      title={`Send kopi/kvittering på nytt til kjøper (${card.buyerEmail})`}
+                      className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs font-medium cursor-pointer"
+                    >
+                      <Mail size={13} />
+                      <span>Kjøper</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Gift Cards Table (Desktop) */}
+      <div className="hidden md:block apple-surface rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-zinc-950/80 text-zinc-400 uppercase text-[11px] tracking-wider border-b border-zinc-800">
@@ -429,7 +630,7 @@ export default function AdminGiftCardsTab() {
                       {/* Buyer / Recipient */}
                       <td className="px-4 py-3.5">
                         <div className="font-semibold text-white">{card.buyerName}</div>
-                        <div className="text-xs text-zinc-400">{card.buyerEmail}</div>
+                        <div className="text-xs text-zinc-400 max-w-[220px] truncate" title={card.buyerEmail}>{card.buyerEmail}</div>
                         {card.recipientName && (
                           <div className="text-[11px] text-zinc-500 mt-0.5">
                             Til: <span className="text-zinc-300">{card.recipientName}</span>
@@ -446,8 +647,8 @@ export default function AdminGiftCardsTab() {
 
                       {/* Initial Amount & Persons */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="font-semibold text-white">{card.initialAmount} kr</div>
-                        <div className="text-xs text-zinc-400">{card.targetPersons} personer</div>
+                        <div className="font-semibold text-white tabular-nums">{card.initialAmount} kr</div>
+                        <div className="text-xs text-zinc-400 tabular-nums">{card.targetPersons} personer</div>
                         <div className="mt-1">
                           {card.paymentType === 'goodwill' ? (
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
@@ -467,7 +668,7 @@ export default function AdminGiftCardsTab() {
 
                       {/* Remaining Balance */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className={`font-bold ${card.balance > 0 ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                        <div className={`font-bold tabular-nums ${card.balance > 0 ? 'text-emerald-400' : 'text-zinc-500'}`}>
                           {card.balance} kr
                         </div>
                         {card.redemptions && card.redemptions.length > 0 && (
@@ -597,7 +798,7 @@ export default function AdminGiftCardsTab() {
       {/* Modal 1: Trekk over disk */}
       {showRedeemModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl relative">
+          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setShowRedeemModal(false)}
               className="absolute top-4 right-4 text-zinc-400 hover:text-white cursor-pointer"
@@ -605,7 +806,7 @@ export default function AdminGiftCardsTab() {
               <X size={18} />
             </button>
 
-            <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1 pr-6">
               <CreditCard size={20} className="text-zinc-300" />
               Innløs gavekort over disk
             </h3>
@@ -622,7 +823,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. KRS-7X29-M4PQ"
                   value={redeemCode}
                   onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-mono font-bold text-white uppercase focus:outline-none focus:border-white/35"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm font-mono font-bold text-white uppercase focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -635,7 +836,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. 460"
                   value={redeemAmount}
                   onChange={(e) => setRedeemAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold text-white focus:outline-none focus:border-white/35"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm font-bold text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -646,7 +847,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Drop-in 1 person eller Kiosk"
                   value={redeemNote}
                   onChange={(e) => setRedeemNote(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-white/35"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
@@ -725,7 +926,7 @@ export default function AdminGiftCardsTab() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-zinc-300 mb-1 font-medium">Antall personer</label>
                   <select
@@ -735,7 +936,7 @@ export default function AdminGiftCardsTab() {
                       setCreatePersons(p);
                       setCreateCustomAmount(calculateTotalPriceForPersons(p).toString());
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   >
                     {[2, 3, 4, 5, 6, 8, 10].map((num) => (
                       <option key={num} value={num}>
@@ -752,7 +953,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="Auto eller valgfritt"
                     value={createCustomAmount}
                     onChange={(e) => setCreateCustomAmount(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -765,11 +966,11 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Vinner av julekalender"
                   value={createBuyerName}
                   onChange={(e) => setCreateBuyerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-zinc-300 mb-1 font-medium">E-post (sendes hit)</label>
                   <input
@@ -777,7 +978,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="mottaker@eksempel.no"
                     value={createBuyerEmail}
                     onChange={(e) => setCreateBuyerEmail(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
                 <div>
@@ -787,7 +988,7 @@ export default function AdminGiftCardsTab() {
                     placeholder="+47 900 00 000"
                     value={createBuyerPhone}
                     onChange={(e) => setCreateBuyerPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35"
+                    className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                   />
                 </div>
               </div>
@@ -799,7 +1000,7 @@ export default function AdminGiftCardsTab() {
                   placeholder="f.eks. Gratulerer med seieren i konkurransen!"
                   value={createGreeting}
                   onChange={(e) => setCreateGreeting(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-white/35 resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 resize-none"
                 />
               </div>
 
@@ -835,14 +1036,29 @@ export default function AdminGiftCardsTab() {
               <X size={18} />
             </button>
 
-            <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1 pr-6">
               <History size={20} className="text-zinc-300" />
               Innløsningslogg: {selectedCardForLog.code}
             </h3>
-            <p className="text-xs text-zinc-400 mb-4">
+            <p className="text-xs text-zinc-400 mb-3 tabular-nums">
               Opprinnelig: {selectedCardForLog.initialAmount} kr &bull; Nåværende saldo:{' '}
               <strong className="text-emerald-400">{selectedCardForLog.balance} kr</strong>
+              {' '}&bull; Utløper: {new Date(selectedCardForLog.expiresAt).toLocaleDateString('no-NO')}
             </p>
+            <div className="mb-4 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs space-y-1">
+              <div className="text-zinc-300 break-words">
+                <span className="text-zinc-500">Kjøper:</span>{' '}
+                <strong className="text-white">{selectedCardForLog.buyerName}</strong>
+                {selectedCardForLog.buyerEmail ? ` · ${selectedCardForLog.buyerEmail}` : ''}
+              </div>
+              {selectedCardForLog.recipientName && (
+                <div className="text-zinc-300 break-words">
+                  <span className="text-zinc-500">Mottaker:</span>{' '}
+                  <strong className="text-white">{selectedCardForLog.recipientName}</strong>
+                  {selectedCardForLog.recipientEmail ? ` · ${selectedCardForLog.recipientEmail}` : ''}
+                </div>
+              )}
+            </div>
 
             <div className="space-y-3">
               {!selectedCardForLog.redemptions || selectedCardForLog.redemptions.length === 0 ? (

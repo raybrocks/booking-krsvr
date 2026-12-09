@@ -937,34 +937,34 @@ export default function SettingsManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-4 mb-6">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 border-b border-white/[0.08]">
         <button 
           onClick={() => setActiveSettingsTab("hours")} 
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeSettingsTab === 'hours' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'hours' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
           Åpningstider
         </button>
         <button 
           onClick={() => setActiveSettingsTab("general")} 
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeSettingsTab === 'general' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'general' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
           Generelle Innstillinger
         </button>
         <button 
           onClick={() => setActiveSettingsTab("push")} 
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeSettingsTab === 'push' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'push' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
           Push-varsler
         </button>
         <button 
           onClick={() => setActiveSettingsTab("discounts")} 
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeSettingsTab === 'discounts' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'discounts' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
           Rabattkoder
         </button>
         <button 
           onClick={() => setActiveSettingsTab("emails")} 
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeSettingsTab === 'emails' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'emails' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
           E-postmaler
         </button>
@@ -972,12 +972,12 @@ export default function SettingsManager({
 
       {(activeSettingsTab === "general" || activeSettingsTab === "hours") && (
         <div className="space-y-8">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-light">
+              <h2 className="text-xl sm:text-2xl font-light text-white">
                 {activeSettingsTab === "hours" ? "Åpningstider" : "Generelle Innstillinger"}
               </h2>
-              <p className="text-zinc-400 text-sm">
+              <p className="text-zinc-400 text-xs sm:text-sm">
                 {activeSettingsTab === "hours" ? "Administrer faste og spesielle åpningstider for arenaen." : "Administrer kontaktinfo, vilkår og sikkerhetsfunksjoner."}
               </p>
             </div>
@@ -985,13 +985,13 @@ export default function SettingsManager({
               <button 
                 onClick={() => handleSave()}
                 disabled={saving}
-                className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 text-sm font-medium"
+                className="apple-press self-start sm:self-auto flex items-center gap-2 bg-white text-black px-4 py-2 rounded-full hover:bg-zinc-200 transition-colors disabled:opacity-50 text-xs sm:text-sm font-semibold shrink-0 cursor-pointer"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 Lagre Endringer
               </button>
             ) : (
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs shadow-sm">
+              <div className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs shadow-sm shrink-0">
                 {saving ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-300" />
@@ -1007,7 +1007,7 @@ export default function SettingsManager({
             )}
           </div>
 
-          <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">
+          <div className="apple-surface rounded-2xl p-4 sm:p-6">
             {activeSettingsTab === "general" && (
               <>
                 <VatSettingsControl />
@@ -1847,7 +1847,7 @@ export default function SettingsManager({
       {/* Modal for adding multiple time slots */}
       {addingTimeToDate && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5 my-8 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-md p-4 sm:p-6 shadow-2xl space-y-5 my-4 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
@@ -1911,7 +1911,7 @@ export default function SettingsManager({
                           updated[idx] = e.target.value;
                           setNewTimeSlots(updated);
                         }}
-                        className="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35 transition-colors"
+                        className="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35 transition-colors"
                       />
                     </div>
                     {time && (
@@ -1987,7 +1987,7 @@ export default function SettingsManager({
       {/* Modal for editing a single slot */}
       {editingSlot && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-sm p-4 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-zinc-200">
@@ -2058,7 +2058,7 @@ export default function SettingsManager({
       {/* Modal for duplicating times to other date(s) */}
       {duplicateSourceDate && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-5 my-8 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg p-4 sm:p-6 shadow-2xl space-y-5 my-4 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-start justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-3">
@@ -2127,12 +2127,12 @@ export default function SettingsManager({
                 <label className="text-xs text-zinc-300 font-medium block">
                   Velg måldato(er) som skal få disse tidene:
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="date"
                     value={targetDateInput}
                     onChange={(e) => setTargetDateInput(e.target.value)}
-                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
+                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                   />
                   <button
                     type="button"
@@ -2200,14 +2200,14 @@ export default function SettingsManager({
                 <label className="text-xs text-zinc-300 font-medium block">
                   Velg datointervall:
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <span className="text-[11px] text-zinc-500 block mb-1">Fra og med:</span>
                     <input
                       type="date"
                       value={targetRangeStart}
                       onChange={(e) => setTargetRangeStart(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
                   <div>
@@ -2216,7 +2216,7 @@ export default function SettingsManager({
                       type="date"
                       value={targetRangeEnd}
                       onChange={(e) => setTargetRangeEnd(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-white/35"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white text-base sm:text-sm focus:outline-none focus:border-white/35"
                     />
                   </div>
                 </div>

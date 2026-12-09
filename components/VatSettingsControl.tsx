@@ -200,7 +200,7 @@ export default function VatSettingsControl({
             aria-label="Dato MVA-grense på 50 000 kr passeres"
             value={thresholdDateInput}
             onChange={(e) => setThresholdDateInput(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/35"
+            className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-white/35"
           />
           <button
             type="button"
@@ -217,12 +217,12 @@ export default function VatSettingsControl({
 
   return (
     <div
-      className={`mb-6 border p-6 rounded-2xl transition-colors ${
+      className={`mb-6 border p-4 sm:p-6 rounded-2xl transition-colors ${
         isRegistered
           ? "bg-emerald-950/15 border-emerald-800/50"
           : isScheduledFuture
           ? "bg-amber-950/15 border-amber-700/40"
-          : "bg-zinc-950/60 border-zinc-800"
+          : "apple-surface"
       }`}
     >
       <div className="flex flex-col gap-4">
@@ -262,7 +262,7 @@ export default function VatSettingsControl({
               type="date"
               value={thresholdDateInput}
               onChange={(e) => setThresholdDateInput(e.target.value)}
-              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
             />
           </div>
 
@@ -302,7 +302,7 @@ export default function VatSettingsControl({
           max="100"
           value={vatRateInput}
           onChange={(e) => setVatRateInput(e.target.value)}
-          className="w-24 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
+          className="w-24 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
         />
         <button
           type="button"
