@@ -14,7 +14,7 @@ function formatDateShort(dateStr: string | Date) {
 }
 
 export default function ShiftManager() {
-  const [view, setView] = useState<'availability' | 'timetracking'>('availability');
+  const [view, setView] = useState<'availability' | 'timetracking'>('timetracking');
   
   const [shifts, setShifts] = useState<any[]>([]);
   const [timeEntries, setTimeEntries] = useState<any[]>([]);
