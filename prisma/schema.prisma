@@ -153,25 +153,6 @@ model DailySettlementDispatch {
   updatedAt          DateTime @updatedAt
 }
 
-model GiftCardMonthlyDispatch {
-  id                  String   @id @default(cuid())
-  month               String   @unique // YYYY-MM (Europe/Oslo)
-  reportNumber        Int
-  reportCode          String   // GK-101, GK-102, ...
-  redemptionCount     Int
-  totalRedeemedAmount Float
-  revenue0VatBasis    Float    @default(0)
-  revenue12VatBasis   Float    @default(0)
-  outgoingVat         Float    @default(0)
-  recipientEmail      String
-  resendEmailId       String?
-  status              String   @default("sent") // 'sent' | 'failed'
-  errorMessage        String?
-  sentAt              DateTime @default(now())
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-}
-
 model GiftCard {
   id              String               @id @default(cuid())
   code            String               @unique

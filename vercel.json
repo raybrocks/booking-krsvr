@@ -11,10 +11,6 @@
     {
       "path": "/api/cron/daily-settlement",
       "schedule": "0 1 * * *"
-    },
-    {
-      "path": "/api/cron/gift-card-monthly",
-      "schedule": "15 1 1 * *"
     }
   ]
 }

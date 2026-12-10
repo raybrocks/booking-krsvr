@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Loader2, Receipt, Search, Printer, Download, CalendarDays, ChevronDown, ChevronRight, FileText, Send, CheckCircle2, AlertCircle, Gift } from "lucide-react";
+import { Loader2, Receipt, Search, Printer, Download, CalendarDays, ChevronDown, ChevronRight, FileText, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -103,10 +103,8 @@ function printHtmlDocument(title: string, bodyHtml: string, landscape = false) {
 export default function TransactionsManager() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [dailyReport, setDailyReport] = useState<any | null>(null);
-  const [giftCardMonthlyReport, setGiftCardMonthlyReport] = useState<any | null>(null);
-  const [viewMode, setViewMode] = useState<"receipts" | "daily" | "giftcard_monthly">("receipts");
+  const [viewMode, setViewMode] = useState<"receipts" | "daily">("receipts");
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
-  const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [experiencesMap, setExperiencesMap] = useState<Record<string, string>>({});
@@ -119,37 +117,6 @@ export default function TransactionsManager() {
 
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [dispatchingDate, setDispatchingDate] = useState<string | null>(null);
-  const [dispatchingMonth, setDispatchingMonth] = useState<string | null>(null);
-
-  const handleDispatchGiftCardMonthToFiken = async (monthData: any, forceResend: boolean = false) => {
-    const code = monthData.reportCode || monthData.month;
-    const targetEmail = giftCardMonthlyReport?.voucherEmail || dailyReport?.voucherEmail || "bilags-e-post";
-    if (forceResend) {
-      const ok = window.confirm(
-        `${code} (${monthData.month}) er allerede sendt til ${targetEmail}.\n\nVil du sende det på nytt?`
-      );
-      if (!ok) return;
-    }
-
-    setDispatchingMonth(monthData.month);
-    try {
-      const res = await fetch('/api/admin/gift-cards/monthly-summary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ month: monthData.month, forceResend }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || `Kunne ikke sende ${code}`);
-      }
-      toast.success(`${code} (${monthData.month}) sendt som PDF til ${data.result?.recipientEmail || targetEmail}`);
-      await fetchTransactions();
-    } catch (err: any) {
-      toast.error(err?.message || `Feil ved utsending av ${code}`);
-    } finally {
-      setDispatchingMonth(null);
-    }
-  };
 
   const handleDispatchToFiken = async (day: any, forceResend: boolean = false) => {
     const code = day.settlementCode || `DO-${day.settlementNumber}`;
@@ -183,11 +150,10 @@ export default function TransactionsManager() {
 
   const fetchTransactions = async () => {
     try {
-      const [receiptsRes, experiencesRes, dailyRes, gcMonthlyRes] = await Promise.all([
+      const [receiptsRes, experiencesRes, dailyRes] = await Promise.all([
         fetch('/api/admin/receipts'),
         fetch('/api/experiences?include_test=true'),
         fetch('/api/admin/receipts/daily-summary'),
-        fetch('/api/admin/gift-cards/monthly-summary'),
       ]);
 
       if (experiencesRes.ok) {
@@ -202,11 +168,6 @@ export default function TransactionsManager() {
       if (dailyRes.ok) {
         const reportData = await dailyRes.json();
         setDailyReport(reportData);
-      }
-
-      if (gcMonthlyRes.ok) {
-        const gcData = await gcMonthlyRes.json();
-        setGiftCardMonthlyReport(gcData);
       }
 
       if (receiptsRes.ok) {
@@ -537,75 +498,37 @@ export default function TransactionsManager() {
             <span className="truncate">Dagsoppgjør</span>
             <span className="tabular-nums opacity-75 text-[11px]">({dailyReport?.days?.length || 0})</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("giftcard_monthly")}
-            className={`apple-press inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-xs sm:text-sm transition-all cursor-pointer ${
-              viewMode === "giftcard_monthly"
-                ? "bg-white text-black font-semibold shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200 font-medium"
-            }`}
-          >
-            <Gift className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
-            <span className="truncate">Gavekort</span>
-            <span className="tabular-nums opacity-75 text-[11px]">({giftCardMonthlyReport?.months?.length || 0})</span>
-          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {viewMode === "giftcard_monthly" ? (
-            <>
-              <a
-                href="/api/admin/gift-cards/monthly-summary?format=csv"
-                download
-                className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
-                title="Last ned månedlig gavekortrapport (semikolon-separert CSV for norsk Excel)"
-              >
-                <Download className="w-3.5 h-3.5 text-zinc-300" />
-                Last ned Månedsrapport (.csv)
-              </a>
-              <a
-                href="/api/admin/gift-cards/monthly-summary?format=csv&scope=redemptions"
-                download
-                className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
-                title="Last ned alle enkeltinnløsninger av gavekort (.csv)"
-              >
-                <Download className="w-3.5 h-3.5 text-zinc-300" />
-                Last ned Innløsninger (.csv)
-              </a>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setDailyPrintTarget({ mode: "all" })}
-                disabled={!dailyReport?.days || dailyReport.days.length === 0}
-                className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] disabled:opacity-40 text-zinc-100 rounded-xl text-xs font-medium transition-colors"
-                title="Vis og skriv ut / lagre samlet dagsoppgjørsoversikt (DO-101..DO-xxx) som PDF"
-              >
-                <Printer className="w-3.5 h-3.5 text-zinc-300" />
-                Dagsoppgjør (PDF)
-              </button>
-              <a
-                href="/api/admin/receipts/daily-summary?format=csv"
-                download
-                className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
-                title="Last ned dagsoppgjør gruppert per dato (semikolon-separert CSV for norsk Excel)"
-              >
-                <Download className="w-3.5 h-3.5 text-zinc-300" />
-                Last ned Dagsoppgjør (.csv)
-              </a>
-              <a
-                href="/api/admin/receipts/daily-summary?format=csv&scope=receipts"
-                download
-                className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
-                title="Last ned alle enkeltkvitteringer med dato, klokkeslett og løpende total (.csv)"
-              >
-                <Download className="w-3.5 h-3.5 text-zinc-300" />
-                Last ned Enkeltkvitteringer (.csv)
-              </a>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => setDailyPrintTarget({ mode: "all" })}
+            disabled={!dailyReport?.days || dailyReport.days.length === 0}
+            className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] disabled:opacity-40 text-zinc-100 rounded-xl text-xs font-medium transition-colors"
+            title="Vis og skriv ut / lagre samlet dagsoppgjørsoversikt (DO-101..DO-xxx) som PDF"
+          >
+            <Printer className="w-3.5 h-3.5 text-zinc-300" />
+            Dagsoppgjør (PDF)
+          </button>
+          <a
+            href="/api/admin/receipts/daily-summary?format=csv"
+            download
+            className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
+            title="Last ned dagsoppgjør gruppert per dato (semikolon-separert CSV for norsk Excel)"
+          >
+            <Download className="w-3.5 h-3.5 text-zinc-300" />
+            Last ned Dagsoppgjør (.csv)
+          </a>
+          <a
+            href="/api/admin/receipts/daily-summary?format=csv&scope=receipts"
+            download
+            className="apple-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 rounded-xl text-xs font-medium transition-colors"
+            title="Last ned alle enkeltkvitteringer med dato, klokkeslett og løpende total (.csv)"
+          >
+            <Download className="w-3.5 h-3.5 text-zinc-300" />
+            Last ned Enkeltkvitteringer (.csv)
+          </a>
         </div>
       </div>
 
@@ -1131,413 +1054,6 @@ export default function TransactionsManager() {
                     </tr>
                   </tfoot>
                 )}
-              </table>
-            </div>
-          </div>
-        </div>
-      ) : viewMode === "giftcard_monthly" ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="apple-surface rounded-2xl p-4">
-              <div className="text-xs text-zinc-400">
-                Innløste betalte gavekort ({giftCardMonthlyReport?.summary?.totalPaidRedemptionCount || 0} innløsninger)
-              </div>
-              <div className="apple-display text-2xl font-semibold text-white mt-1 tabular-nums">
-                {formatNok(giftCardMonthlyReport?.summary?.totalPaidRedeemedAmount || 0)} kr
-              </div>
-              <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-                {giftCardMonthlyReport?.summary?.totalMonthsWithPaidRedemptions || 0} måneder med avgiftspliktig innløsning (sendes automatisk til Fiken ved månedslutt)
-              </div>
-            </div>
-
-            <div className="apple-surface rounded-2xl p-4">
-              <div className="text-xs text-zinc-400">Inntektsføring &amp; MVA ved innløsning</div>
-              <div className="apple-display text-2xl font-semibold text-amber-300 mt-1 tabular-nums">
-                {formatNok(giftCardMonthlyReport?.summary?.totalOutgoingVat || 0)} kr MVA
-              </div>
-              <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-                0 %: {formatNok(giftCardMonthlyReport?.summary?.totalRevenue0VatBasis || 0)} kr · 12 % gr.l.: {formatNok(giftCardMonthlyReport?.summary?.totalRevenue12VatBasis || 0)} kr
-              </div>
-            </div>
-
-            <div className="apple-surface rounded-2xl p-4">
-              <div className="text-xs text-zinc-400">Avstemming: Solgt (0 % MVA) &amp; Goodwill</div>
-              <div className="apple-display text-2xl font-semibold text-white mt-1 tabular-nums">
-                {formatNok(giftCardMonthlyReport?.summary?.totalSoldPaidAmount || 0)} kr solgt
-              </div>
-              <div className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-                {giftCardMonthlyReport?.summary?.totalSoldPaidCount || 0} betalte kort · Goodwill innløst (utelatt): {formatNok(giftCardMonthlyReport?.summary?.totalGoodwillRedeemedAmount || 0)} kr ({giftCardMonthlyReport?.summary?.totalGoodwillRedemptionCount || 0} stk)
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile/Tablet Cards for Monthly Gift Card Report */}
-          <div className="xl:hidden space-y-3">
-            {!giftCardMonthlyReport?.months || giftCardMonthlyReport.months.length === 0 ? (
-              <div className="apple-surface rounded-2xl p-8 text-center text-sm text-zinc-400">
-                Ingen gavekorttransaksjoner eller innløsninger funnet enda.
-              </div>
-            ) : (
-              giftCardMonthlyReport.months.map((m: any) => {
-                const isExpanded = expandedMonth === m.month;
-                const hasPaidRedemptions = m.paidRedemptionCount > 0;
-                const dispatch = (giftCardMonthlyReport.dispatches || []).find(
-                  (d: any) => d.month === m.month
-                );
-                const isSent = dispatch?.status === "sent";
-                const isFailed = dispatch?.status === "failed";
-
-                return (
-                  <div key={m.month} className="apple-surface-card rounded-2xl p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={`font-mono font-semibold text-sm ${hasPaidRedemptions ? "text-white" : "text-zinc-400"}`}>
-                            {m.reportCode || "Kun info"}
-                          </span>
-                          <span className="font-mono text-xs text-zinc-400 tabular-nums">{m.month}</span>
-                          {isSent ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
-                              <CheckCircle2 className="w-2.5 h-2.5" />
-                              Sendt
-                            </span>
-                          ) : isFailed ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 text-[10px] font-semibold">
-                              <AlertCircle className="w-2.5 h-2.5" />
-                              Feilet
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
-                          {m.paidRedemptionCount} innløsninger · {m.soldPaidCount} solgt ({formatNok(m.soldPaidAmount)} kr)
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <div className="text-base font-semibold text-emerald-400 tabular-nums">
-                          {formatNok(m.paidTotalAmount)} kr
-                        </div>
-                        <div className="text-[11px] font-mono text-amber-300 tabular-nums">
-                          MVA: {formatNok(m.outgoingVat)} kr
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedMonth(isExpanded ? null : m.month)}
-                        className="apple-press px-2.5 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs rounded-lg font-medium"
-                      >
-                        {isExpanded ? "Skjul" : `Detaljer (${m.redemptions?.length || 0})`}
-                      </button>
-                      {hasPaidRedemptions && (
-                        <>
-                          <a
-                            href={`/api/admin/gift-cards/monthly-summary?format=pdf&month=${m.month}`}
-                            download
-                            className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 text-xs rounded-lg font-medium"
-                          >
-                            <FileText className="w-3 h-3" />
-                            Bilag PDF
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleDispatchGiftCardMonthToFiken(m, isSent)}
-                            disabled={dispatchingMonth === m.month}
-                            className={`apple-press inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-lg border font-medium disabled:opacity-50 ${
-                              isSent
-                                ? "bg-white/[0.05] text-emerald-300 border-emerald-500/30"
-                                : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.14]"
-                            }`}
-                          >
-                            {dispatchingMonth === m.month ? (
-                              <Loader2 className="w-3 h-3 animate-spin" />
-                            ) : (
-                              <Send className="w-3 h-3" />
-                            )}
-                            {isSent ? "Sendt" : "Send"}
-                          </button>
-                        </>
-                      )}
-                      {(m.redemptions?.length || 0) > 0 && (
-                        <a
-                          href={`/api/admin/gift-cards/monthly-summary?format=csv&month=${m.month}`}
-                          download
-                          className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs rounded-lg font-medium"
-                        >
-                          <Download className="w-3 h-3" />
-                          CSV
-                        </a>
-                      )}
-                    </div>
-
-                    {isExpanded && (
-                      <div className="pt-2 border-t border-white/[0.08] space-y-2">
-                        {!m.redemptions || m.redemptions.length === 0 ? (
-                          <div className="text-xs text-zinc-500 py-1">
-                            Ingen innløsninger denne måneden.
-                          </div>
-                        ) : (
-                          m.redemptions.map((r: any) => (
-                            <div
-                              key={r.id}
-                              className="p-2.5 rounded-xl bg-black/40 border border-white/[0.06] flex items-center justify-between gap-2 text-xs"
-                            >
-                              <div className="min-w-0">
-                                <div className="font-mono font-semibold text-white">
-                                  {r.giftCardCode}
-                                </div>
-                                <div className="text-zinc-300 truncate">
-                                  {r.customerName} · {r.experienceName}
-                                </div>
-                                <div className="text-[11px] text-zinc-500 tabular-nums">
-                                  {r.osloDate} {r.osloTime} · {r.vatRatePercent} % MVA
-                                </div>
-                              </div>
-                              <div className="text-right shrink-0">
-                                <div className="font-mono font-semibold text-white tabular-nums">
-                                  {formatNok(r.amount)} kr
-                                </div>
-                                <div className="text-[10px] font-mono text-amber-300 tabular-nums">
-                                  MVA {formatNok(r.vatAmount)} kr
-                                </div>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="hidden xl:flex apple-surface rounded-2xl flex-col w-full max-w-full">
-            <div className="overflow-x-auto max-h-[70vh] rounded-2xl relative w-full">
-              <table className="w-full text-left text-sm whitespace-nowrap min-w-[1260px]">
-                <thead className="bg-zinc-900 shadow-[0_1px_0_0_#27272a] text-zinc-400 sticky top-0 z-20">
-                  <tr>
-                    <th className="px-4 py-3.5 font-medium">Rapportnr.</th>
-                    <th className="px-4 py-3.5 font-medium">Måned (Oslo)</th>
-                    <th className="px-4 py-3.5 font-medium">Bilagsdato</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Betalte innløsn.</th>
-                    <th className="px-4 py-3.5 font-medium text-right">0 % MVA</th>
-                    <th className="px-4 py-3.5 font-medium text-right">12 % gr.l.</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Utg. MVA</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Sum innløst</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Solgt i mnd (0 %)</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Goodwill (utelatt)</th>
-                    <th className="px-4 py-3.5 font-medium text-right">Detaljer / PDF / Send</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/50">
-                  {!giftCardMonthlyReport?.months || giftCardMonthlyReport.months.length === 0 ? (
-                    <tr>
-                      <td colSpan={11} className="px-6 py-10 text-center text-zinc-400">
-                        Ingen gavekorttransaksjoner eller innløsninger funnet enda.
-                      </td>
-                    </tr>
-                  ) : (
-                    giftCardMonthlyReport.months.map((m: any) => {
-                      const isExpanded = expandedMonth === m.month;
-                      const hasPaidRedemptions = m.paidRedemptionCount > 0;
-                      const dispatch = (giftCardMonthlyReport.dispatches || []).find(
-                        (d: any) => d.month === m.month
-                      );
-                      const isSent = dispatch?.status === "sent";
-                      const isFailed = dispatch?.status === "failed";
-
-                      return (
-                        <React.Fragment key={m.month}>
-                          <tr
-                            onClick={() => setExpandedMonth(isExpanded ? null : m.month)}
-                            className="cursor-pointer transition-colors hover:bg-zinc-800/30"
-                          >
-                            <td className="px-4 py-3.5 font-mono text-zinc-200">
-                              <div className="flex items-center gap-2">
-                                {isExpanded ? (
-                                  <ChevronDown className="w-4 h-4 text-zinc-400" />
-                                ) : (
-                                  <ChevronRight className="w-4 h-4 text-zinc-400" />
-                                )}
-                                <span className={`font-bold ${hasPaidRedemptions ? "text-white" : "text-zinc-500"}`}>
-                                  {m.reportCode || "Kun info"}
-                                </span>
-                                {isSent ? (
-                                  <span
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-sans text-[10px] font-semibold"
-                                    title={`Sendt til ${dispatch.recipientEmail} (${new Date(dispatch.sentAt).toLocaleString("nb-NO")})`}
-                                  >
-                                    <CheckCircle2 className="w-2.5 h-2.5" />
-                                    Sendt
-                                  </span>
-                                ) : isFailed ? (
-                                  <span
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-sans text-[10px] font-semibold"
-                                    title={dispatch.errorMessage || "Sending feilet"}
-                                  >
-                                    <AlertCircle className="w-2.5 h-2.5" />
-                                    Feilet
-                                  </span>
-                                ) : null}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3.5 font-mono font-semibold text-zinc-200">{m.month}</td>
-                            <td className="px-4 py-3.5 font-mono text-zinc-400">{m.periodEndDate}</td>
-                            <td className="px-4 py-3.5 text-right font-semibold text-zinc-200">{m.paidRedemptionCount}</td>
-                            <td className="px-4 py-3.5 text-right font-mono text-zinc-200">{formatNok(m.revenue0VatBasis)} kr</td>
-                            <td className="px-4 py-3.5 text-right font-mono text-zinc-200">{formatNok(m.revenue12VatBasis)} kr</td>
-                            <td className="px-4 py-3.5 text-right font-mono text-amber-300 font-semibold">{formatNok(m.outgoingVat)} kr</td>
-                            <td className="px-4 py-3.5 text-right font-semibold text-emerald-400">{formatNok(m.paidTotalAmount)} kr</td>
-                            <td className="px-4 py-3.5 text-right font-mono text-zinc-300">
-                              {formatNok(m.soldPaidAmount)} kr
-                              <span className="text-[11px] text-zinc-500 ml-1">({m.soldPaidCount})</span>
-                            </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-zinc-400">
-                              {formatNok(m.goodwillTotalAmount)} kr
-                              {m.goodwillRedemptionCount > 0 && (
-                                <span className="text-[11px] text-zinc-500 ml-1">({m.goodwillRedemptionCount})</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedMonth(isExpanded ? null : m.month)}
-                                  className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs rounded-md border border-zinc-700 transition-colors"
-                                >
-                                  {isExpanded ? "Skjul" : `Detaljer (${m.redemptions?.length || 0})`}
-                                </button>
-                                {hasPaidRedemptions && (
-                                  <>
-                                    <a
-                                      href={`/api/admin/gift-cards/monthly-summary?format=pdf&month=${m.month}`}
-                                      download
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 text-amber-300 text-xs rounded-md border border-zinc-700 transition-colors"
-                                      title={`Last ned bilag for ${m.reportCode} (${m.month}) som PDF`}
-                                    >
-                                      <FileText className="w-3 h-3" />
-                                      Bilag PDF
-                                    </a>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDispatchGiftCardMonthToFiken(m, isSent)}
-                                      disabled={dispatchingMonth === m.month}
-                                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border transition-colors disabled:opacity-50 ${
-                                        isSent
-                                          ? "bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border-emerald-500/30"
-                                          : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.18]"
-                                      }`}
-                                      title={
-                                        isSent
-                                          ? `Allerede sendt til ${dispatch.recipientEmail}. Klikk for å sende på nytt.`
-                                          : `Send ${m.reportCode} (${m.month}) som PDF til ${giftCardMonthlyReport?.voucherEmail || "bilags-e-post"}`
-                                      }
-                                    >
-                                      {dispatchingMonth === m.month ? (
-                                        <Loader2 className="w-3 h-3 animate-spin" />
-                                      ) : (
-                                        <Send className="w-3 h-3" />
-                                      )}
-                                      {isSent ? "Sendt" : "Send"}
-                                    </button>
-                                  </>
-                                )}
-                                {(m.redemptions?.length || 0) > 0 && (
-                                  <a
-                                    href={`/api/admin/gift-cards/monthly-summary?format=csv&month=${m.month}`}
-                                    download
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs rounded-md border border-zinc-700 transition-colors"
-                                    title={`Last ned innløsninger for ${m.month} som CSV`}
-                                  >
-                                    <Download className="w-3 h-3" />
-                                    CSV
-                                  </a>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-
-                          {isExpanded && (
-                            <tr className="bg-zinc-950/80">
-                              <td colSpan={11} className="px-6 py-4">
-                                <div className="text-xs font-medium text-zinc-400 mb-2">
-                                  Innløsninger for {m.month} (Europe/Oslo):
-                                </div>
-                                {!m.redemptions || m.redemptions.length === 0 ? (
-                                  <div className="text-xs text-zinc-500 py-2">
-                                    Ingen innløsninger denne måneden (kun salg av gavekort: {m.soldPaidCount} stk · {formatNok(m.soldPaidAmount)} kr).
-                                  </div>
-                                ) : (
-                                  <div className="border border-zinc-800 rounded-xl overflow-hidden">
-                                    <table className="w-full text-left text-xs">
-                                      <thead className="bg-zinc-900/90 text-zinc-400">
-                                        <tr>
-                                          <th className="px-3 py-2 font-medium">Dato / Kl.</th>
-                                          <th className="px-3 py-2 font-medium">Gavekortkode</th>
-                                          <th className="px-3 py-2 font-medium">Kunde / Opplevelse</th>
-                                          <th className="px-3 py-2 font-medium">Type</th>
-                                          <th className="px-3 py-2 font-medium text-right">MVA</th>
-                                          <th className="px-3 py-2 font-medium text-right">Grunnlag</th>
-                                          <th className="px-3 py-2 font-medium text-right">Utg. MVA</th>
-                                          <th className="px-3 py-2 font-medium text-right">Innløst beløp</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-zinc-800/60">
-                                        {m.redemptions.map((r: any) => (
-                                          <tr key={r.id} className="hover:bg-zinc-900/40">
-                                            <td className="px-3 py-2 font-mono text-zinc-200">
-                                              {r.osloDate} {r.osloTime}
-                                            </td>
-                                            <td className="px-3 py-2 font-mono text-white font-semibold">
-                                              {r.giftCardCode}
-                                            </td>
-                                            <td className="px-3 py-2 text-zinc-200">
-                                              <span className="font-medium">{r.customerName}</span>
-                                              <span className="text-zinc-500"> · {r.experienceName}</span>
-                                              {r.note && (
-                                                <span className="text-zinc-500"> ({r.note})</span>
-                                              )}
-                                            </td>
-                                            <td className="px-3 py-2">
-                                              {r.isPaidGiftCard ? (
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">
-                                                  Betalt ({r.giftCardPaymentType})
-                                                </span>
-                                              ) : (
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-zinc-700/60 text-zinc-300">
-                                                  Goodwill (ikke inntekt)
-                                                </span>
-                                              )}
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono text-zinc-300">
-                                              {r.vatRatePercent} %
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono text-zinc-300">
-                                              {formatNok(r.netAmount)} kr
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono text-amber-300">
-                                              {formatNok(r.vatAmount)} kr
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono font-semibold text-white">
-                                              {formatNok(r.amount)} kr
-                                            </td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                )}
-                              </td>
-                            </tr>
-                          )}
-                        </React.Fragment>
-                      );
-                    })
-                  )}
-                </tbody>
               </table>
             </div>
           </div>
