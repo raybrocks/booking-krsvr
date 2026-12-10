@@ -1199,6 +1199,8 @@ export async function sendDailySettlementVoucherEmail(params: {
     count: 0,
     netTurnover: 0,
   };
+  const isVatDay = day.outgoingVat > 0 || taxableBasis > 0;
+  const accountLabel = isVatDay ? 'KTO 3050, 12 % MVA' : 'KTO 3220, 0 % MVA';
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; max-width: 600px; line-height: 1.5;">
@@ -1214,8 +1216,8 @@ export async function sendDailySettlementVoucherEmail(params: {
         <tr><td style="padding: 4px 0; color: #4b5563;">Utgående MVA:</td><td style="padding: 4px 0; text-align: right;">${fmt(day.outgoingVat)} kr</td></tr>
         <tr style="border-top: 1px solid #d1d5db;"><td style="padding: 6px 0; font-weight: 700;">Dagens sum netto (inkl. MVA):</td><td style="padding: 6px 0; text-align: right; font-weight: 700;">${fmt(day.netTurnover)} kr</td></tr>
         <tr><td style="padding: 8px 0 4px 0; font-weight: 600; color: #111827;" colspan="2">Konteringsoppsummering (Fiken):</td></tr>
-        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; VR-opplevelser / Bookinger (KTO 3050, ${bSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(bSum.netTurnover)} kr</td></tr>
-        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; Salg av gavekort (KTO 2900/2970, 0 % MVA, ${gSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(gSum.netTurnover)} kr</td></tr>
+        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; VR-opplevelser / Bookinger (${accountLabel}, ${bSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(bSum.netTurnover)} kr</td></tr>
+        <tr><td style="padding: 3px 0; color: #4b5563;">&bull; Salg av gavekort (${accountLabel}, ${gSum.count} stk):</td><td style="padding: 3px 0; text-align: right; font-weight: 600;">${fmt(gSum.netTurnover)} kr</td></tr>
         <tr style="border-top: 1px solid #e5e7eb;"><td style="padding: 6px 0 4px 0; color: #4b5563;">Støttelinje Vipps-gebyr (KTO 7770):</td><td style="padding: 6px 0 4px 0; text-align: right;">${fmt(day.vippsFee)} kr</td></tr>
         <tr><td style="padding: 4px 0; color: #4b5563;">Estimert netto utbetaling fra Vipps:</td><td style="padding: 4px 0; text-align: right;">${fmt(day.estimatedVippsPayout)} kr</td></tr>
       </table>

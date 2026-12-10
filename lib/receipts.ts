@@ -643,7 +643,7 @@ export function generateDailySettlementCsv(report: DailySettlementReport): strin
     'Omsetning annen MVA (grunnlag) (NOK)',
     'Utgående MVA (NOK)',
     'Bookinger KTO 3050 inkl. MVA (NOK)',
-    'Salg av gavekort KTO 2900/2970 (NOK)',
+    'Salg av gavekort KTO 3050 inkl. MVA (NOK)',
     'Vipps-gebyr KTO 7770 (NOK)',
     'Estimert nettoutbetaling Vipps (NOK)',
     'Akkumulert brutto Vipps (NOK)',

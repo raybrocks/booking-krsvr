@@ -1497,7 +1497,7 @@ export default function TransactionsManager() {
                         KONTERINGSOPPSUMMERING FOR FIKEN
                       </h4>
                       <span className="text-[11px] text-zinc-500">
-                        Bookinger (KTO 3050) vs. Gavekort (KTO 2900/2970)
+                        Bookinger og gavekort (KTO 3050 · 12 % MVA)
                       </span>
                     </div>
                     <table className="w-full text-xs border-collapse border border-zinc-300">
@@ -1525,52 +1525,58 @@ export default function TransactionsManager() {
                           const gSum = day.giftCardSummary || {
                             count: 0,
                             vat0Basis: 0,
+                            vat12Basis: 0,
+                            vat25Basis: 0,
+                            vatOtherBasis: 0,
+                            outgoingVat: 0,
                             netTurnover: 0,
                           };
-                          const bTaxableBasis = Number(bSum.vat12Basis || 0) + Number(bSum.vat25Basis || 0) + Number(bSum.vatOtherBasis || 0);
-                          const hasZeroBookings = Math.abs(bSum.vat0Basis || 0) > 0.005;
-                          const hasTaxableBookings = Math.abs(bTaxableBasis) > 0.005 || Math.abs(bSum.outgoingVat || 0) > 0.005;
-                          return (
-                            <>
-                              {hasTaxableBookings && hasZeroBookings ? (
+                          const renderCategoryRows = (categoryLabel: string, sum: any, fallbackZeroWhenEmpty: boolean) => {
+                            const taxableBasis = Number(sum.vat12Basis || 0) + Number(sum.vat25Basis || 0) + Number(sum.vatOtherBasis || 0);
+                            const hasZero = Math.abs(sum.vat0Basis || 0) > 0.005;
+                            const hasTaxable = Math.abs(taxableBasis) > 0.005 || Math.abs(sum.outgoingVat || 0) > 0.005;
+
+                            if (hasTaxable && hasZero) {
+                              return (
                                 <>
                                   <tr>
-                                    <td className="py-1.5 px-2 font-medium">VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)</td>
+                                    <td className="py-1.5 px-2 font-medium">{categoryLabel} (KTO 3050 · 12 % MVA)</td>
                                     <td className="py-1.5 px-2 text-right font-mono">-</td>
                                     <td className="py-1.5 px-2 text-right font-mono">12 %</td>
-                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bTaxableBasis)} kr</td>
-                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.outgoingVat)} kr</td>
-                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bTaxableBasis + Number(bSum.outgoingVat || 0))} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(taxableBasis)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(sum.outgoingVat)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(taxableBasis + Number(sum.outgoingVat || 0))} kr</td>
                                   </tr>
                                   <tr>
-                                    <td className="py-1.5 px-2 font-medium">VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)</td>
-                                    <td className="py-1.5 px-2 text-right font-mono">{bSum.count} stk</td>
+                                    <td className="py-1.5 px-2 font-medium">{categoryLabel} (KTO 3220 · 0 % MVA)</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{sum.count} stk</td>
                                     <td className="py-1.5 px-2 text-right font-mono">0 %</td>
-                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.vat0Basis)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono">{formatNok(sum.vat0Basis)} kr</td>
                                     <td className="py-1.5 px-2 text-right font-mono">{formatNok(0)} kr</td>
-                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bSum.vat0Basis)} kr</td>
+                                    <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(sum.vat0Basis)} kr</td>
                                   </tr>
                                 </>
-                              ) : (
-                                <tr>
-                                  <td className="py-1.5 px-2 font-medium">
-                                    VR-opplevelser / Bookinger (KTO 3050 · {!hasTaxableBookings && hasZeroBookings ? "0 %" : "12 %"} MVA)
-                                  </td>
-                                  <td className="py-1.5 px-2 text-right font-mono">{bSum.count} stk</td>
-                                  <td className="py-1.5 px-2 text-right font-mono">{!hasTaxableBookings && hasZeroBookings ? "0 %" : "12 %"}</td>
-                                  <td className="py-1.5 px-2 text-right font-mono">{formatNok(hasTaxableBookings ? bTaxableBasis : bSum.vat0Basis)} kr</td>
-                                  <td className="py-1.5 px-2 text-right font-mono">{formatNok(bSum.outgoingVat)} kr</td>
-                                  <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(bSum.netTurnover)} kr</td>
-                                </tr>
-                              )}
+                              );
+                            }
+
+                            const onlyZero = !hasTaxable && (hasZero || (fallbackZeroWhenEmpty && Math.abs(day.outgoingVat || 0) < 0.005));
+                            return (
                               <tr>
-                                <td className="py-1.5 px-2 font-medium">Salg av gavekort (KTO 2900/2970 Gavekortgjeld)</td>
-                                <td className="py-1.5 px-2 text-right font-mono">{gSum.count} stk</td>
-                                <td className="py-1.5 px-2 text-right font-mono">0 %</td>
-                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(gSum.vat0Basis)} kr</td>
-                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(0)} kr</td>
-                                <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(gSum.netTurnover)} kr</td>
+                                <td className="py-1.5 px-2 font-medium">
+                                  {categoryLabel} ({onlyZero ? "KTO 3220 · 0 %" : "KTO 3050 · 12 %"} MVA)
+                                </td>
+                                <td className="py-1.5 px-2 text-right font-mono">{sum.count} stk</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{onlyZero ? "0 %" : "12 %"}</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(hasTaxable ? taxableBasis : sum.vat0Basis)} kr</td>
+                                <td className="py-1.5 px-2 text-right font-mono">{formatNok(sum.outgoingVat)} kr</td>
+                                <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatNok(sum.netTurnover)} kr</td>
                               </tr>
+                            );
+                          };
+                          return (
+                            <>
+                              {renderCategoryRows("VR-opplevelser / Bookinger", bSum, true)}
+                              {renderCategoryRows("Salg av gavekort", gSum, true)}
                             </>
                           );
                         })()}
@@ -1589,7 +1595,7 @@ export default function TransactionsManager() {
                       </tfoot>
                     </table>
                     <div className="text-[11px] text-zinc-600">
-                      Bookinger føres mot KTO 3050 Salgsinntekt tjenester. Solgte gavekort (0 % MVA) føres mot KTO 2900/2970 Gavekortgjeld og inntektsføres ved innløsning i egen månedlig gavekortrapport.
+                      Både bookinger og enbruksgavekort føres mot KTO 3050 Salgsinntekt tjenester (12 % MVA; KTO 3220 før 04.09.2026). Ingen bokføring ved innløsning av gavekort.
                     </div>
                   </div>
 
@@ -1652,7 +1658,7 @@ export default function TransactionsManager() {
                       <th className="py-2 px-2 text-right">MVA-pliktig gr.l.</th>
                       <th className="py-2 px-2 text-right">Utgående MVA</th>
                       <th className="py-2 px-2 text-right">Booking (3050)</th>
-                      <th className="py-2 px-2 text-right">Gavekort (2900)</th>
+                      <th className="py-2 px-2 text-right">Gavekort (3050)</th>
                       <th className="py-2 px-2 text-right">Dagens sum</th>
                       <th className="py-2 px-2 text-right">Gebyr (7770)</th>
                       <th className="py-2 px-2 text-right">Akkumulert sum</th>

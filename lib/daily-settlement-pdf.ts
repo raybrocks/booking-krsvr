@@ -526,12 +526,6 @@ export async function generateDailySettlementPdfBuffer(
   drawRightText(page, fmtNok(day.vippsFee), feeColRight - 4, totY, fontMonoBold, 7.8, darkText);
 
   // --- FIKEN ACCOUNT SPLIT SECTION ("KONTERINGSOPPSUMMERING FOR FIKEN") ---
-  const bSum = day.bookingSummary;
-  const gSum = day.giftCardSummary;
-  const bTaxableBasis = Number(bSum.vat12Basis || 0) + Number(bSum.vat25Basis || 0) + Number(bSum.vatOtherBasis || 0);
-  const bHasZeroVat = Math.abs(bSum.vat0Basis || 0) > 0.005;
-  const bHasTaxableVat = Math.abs(bTaxableBasis) > 0.005 || Math.abs(bSum.outgoingVat || 0) > 0.005;
-
   const splitRows: Array<{
     label: string;
     countLabel: string;
@@ -541,45 +535,48 @@ export async function generateDailySettlementPdfBuffer(
     gross: number;
   }> = [];
 
-  if (bHasTaxableVat && bHasZeroVat) {
-    splitRows.push({
-      label: 'VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)',
-      countLabel: '-',
-      vatLabel: '12%',
-      basis: bTaxableBasis,
-      vat: bSum.outgoingVat,
-      gross: bTaxableBasis + bSum.outgoingVat,
-    });
-    splitRows.push({
-      label: 'VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)',
-      countLabel: `${bSum.count} stk`,
-      vatLabel: '0%',
-      basis: bSum.vat0Basis,
-      vat: 0,
-      gross: bSum.vat0Basis,
-    });
-  } else {
-    const onlyZeroVat = !bHasTaxableVat && bHasZeroVat;
-    splitRows.push({
-      label: onlyZeroVat
-        ? 'VR-opplevelser / Bookinger (KTO 3050 · 0 % MVA)'
-        : 'VR-opplevelser / Bookinger (KTO 3050 · 12 % MVA)',
-      countLabel: `${bSum.count} stk`,
-      vatLabel: onlyZeroVat ? '0%' : '12%',
-      basis: bHasTaxableVat ? bTaxableBasis : bSum.vat0Basis,
-      vat: bSum.outgoingVat,
-      gross: bSum.netTurnover,
-    });
-  }
+  const pushCategorySplitRows = (
+    categoryLabel: string,
+    sum: typeof day.bookingSummary
+  ) => {
+    const taxableBasis = Number(sum.vat12Basis || 0) + Number(sum.vat25Basis || 0) + Number(sum.vatOtherBasis || 0);
+    const hasZeroVat = Math.abs(sum.vat0Basis || 0) > 0.005;
+    const hasTaxableVat = Math.abs(taxableBasis) > 0.005 || Math.abs(sum.outgoingVat || 0) > 0.005;
 
-  splitRows.push({
-    label: 'Salg av gavekort (KTO 2900/2970 Gavekortgjeld)',
-    countLabel: `${gSum.count} stk`,
-    vatLabel: '0%',
-    basis: gSum.vat0Basis,
-    vat: 0,
-    gross: gSum.netTurnover,
-  });
+    if (hasTaxableVat && hasZeroVat) {
+      splitRows.push({
+        label: `${categoryLabel} (KTO 3050 · 12 % MVA)`,
+        countLabel: '-',
+        vatLabel: '12%',
+        basis: taxableBasis,
+        vat: sum.outgoingVat,
+        gross: taxableBasis + sum.outgoingVat,
+      });
+      splitRows.push({
+        label: `${categoryLabel} (KTO 3220 · 0 % MVA)`,
+        countLabel: `${sum.count} stk`,
+        vatLabel: '0%',
+        basis: sum.vat0Basis,
+        vat: 0,
+        gross: sum.vat0Basis,
+      });
+    } else {
+      const onlyZeroVat = !hasTaxableVat && (hasZeroVat || !hasVatActivity);
+      splitRows.push({
+        label: onlyZeroVat
+          ? `${categoryLabel} (KTO 3220 · 0 % MVA)`
+          : `${categoryLabel} (KTO 3050 · 12 % MVA)`,
+        countLabel: `${sum.count} stk`,
+        vatLabel: onlyZeroVat ? '0%' : '12%',
+        basis: hasTaxableVat ? taxableBasis : sum.vat0Basis,
+        vat: sum.outgoingVat,
+        gross: sum.netTurnover,
+      });
+    }
+  };
+
+  pushCategorySplitRows('VR-opplevelser / Bookinger', day.bookingSummary);
+  pushCategorySplitRows('Salg av gavekort', day.giftCardSummary);
 
   const splitSectionHeight = 16 + 18 + splitRows.length * 18 + 20 + 24;
   y -= 34;
@@ -598,7 +595,7 @@ export async function generateDailySettlementPdfBuffer(
   });
   drawRightText(
     page,
-    'Bookinger (KTO 3050) vs. Gavekort (KTO 2900/2970)',
+    hasVatActivity ? 'Bookinger og gavekort (KTO 3050 · 12 % MVA)' : 'Bookinger og gavekort (KTO 3220 · 0 % MVA)',
     PAGE_WIDTH - MARGIN_X,
     y + 1,
     fontRegular,
@@ -711,7 +708,7 @@ export async function generateDailySettlementPdfBuffer(
   y -= 30;
   page.drawText(
     safePdfText(
-      'Fiken-merknad: Bookinger føres mot KTO 3050 Salgsinntekt tjenester. Solgte gavekort (0 % MVA) føres mot KTO 2900/2970 Gavekortgjeld og inntektsføres ved innløsning.'
+      'Fiken-merknad: Både bookinger og enbruksgavekort føres mot KTO 3050 Salgsinntekt tjenester (12 % MVA; KTO 3220 før 04.09.2026). Ingen bokføring ved innløsning av gavekort.'
     ),
     {
       x: MARGIN_X,
