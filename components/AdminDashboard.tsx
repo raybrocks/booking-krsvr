@@ -42,6 +42,7 @@ import EditBookingModal from "./EditBookingModal";
 import ReviewRequestModal from "./ReviewRequestModal";
 import AdminGiftCardsTab from "./AdminGiftCardsTab";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
+import FikenInvoiceDraftModal from "./FikenInvoiceDraftModal";
 import BookingInspectorSheet from "./BookingInspectorSheet";
 import ClosedScheduleInspectorSheet from "./ClosedScheduleInspectorSheet";
 import AdminNotificationsManager from "./AdminNotificationsManager";
@@ -217,6 +218,7 @@ export default function AdminDashboard() {
   const [editingBooking, setEditingBooking] = useState<any | null>(null);
   const [reviewModalBooking, setReviewModalBooking] = useState<any | null>(null);
   const [redeemGiftCardBooking, setRedeemGiftCardBooking] = useState<any | null>(null);
+  const [fikenInvoiceBooking, setFikenInvoiceBooking] = useState<any | null>(null);
   const [resendingEmailId, setResendingEmailId] = useState<string | null>(null);
   const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null);
   const [copiedNameKey, setCopiedNameKey] = useState<string | null>(null);
@@ -2181,6 +2183,7 @@ export default function AdminDashboard() {
         onSaveNote={handleSaveNote}
         onMarkTerminalPaid={handleMarkTerminalPaid}
         onOpenRedeemGiftCard={(b) => setRedeemGiftCardBooking(b)}
+        onOpenFikenInvoiceDraft={(b) => setFikenInvoiceBooking(b)}
         onVippsAction={handleVippsAction}
         onDeleteBooking={deleteBooking}
       />
@@ -2233,6 +2236,18 @@ export default function AdminDashboard() {
             prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b))
           );
         }}
+      />
+
+      {/* Create Fiken Invoice Draft Modal */}
+      <FikenInvoiceDraftModal
+        booking={fikenInvoiceBooking}
+        experienceName={
+          fikenInvoiceBooking
+            ? experiencesMap[fikenInvoiceBooking.experienceId] || fikenInvoiceBooking.experienceId
+            : ""
+        }
+        isOpen={!!fikenInvoiceBooking}
+        onClose={() => setFikenInvoiceBooking(null)}
       />
     </div>
   );

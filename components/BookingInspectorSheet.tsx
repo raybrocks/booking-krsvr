@@ -17,6 +17,7 @@ import {
   Plus,
   Minus,
   CheckCircle2,
+  FileText,
 } from "lucide-react";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 
@@ -43,6 +44,7 @@ interface BookingInspectorSheetProps {
   onSaveNote: (id: string, note: string) => Promise<boolean>;
   onMarkTerminalPaid: (id: string) => Promise<void>;
   onOpenRedeemGiftCard: (booking: any) => void;
+  onOpenFikenInvoiceDraft: (booking: any) => void;
   onVippsAction: (bookingId: string, action: "capture" | "cancel" | "refund", amount?: number) => Promise<void>;
   onDeleteBooking: (id: string) => Promise<void>;
 }
@@ -84,6 +86,7 @@ function BookingInspectorContent({
   onSaveNote,
   onMarkTerminalPaid,
   onOpenRedeemGiftCard,
+  onOpenFikenInvoiceDraft,
   onVippsAction,
   onDeleteBooking,
 }: Omit<BookingInspectorSheetProps, "booking"> & { booking: any }) {
@@ -600,6 +603,21 @@ function BookingInspectorContent({
                 )}
 
                 <div className="flex flex-wrap gap-2">
+                  {booking.status !== "cancelled" && !isSystem && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenFikenInvoiceDraft(booking)}
+                      className={`apple-press flex-1 py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 ${
+                        booking.bookingType === "corporate"
+                          ? "bg-white/[0.12] hover:bg-white/[0.18] text-white"
+                          : "bg-white/[0.07] hover:bg-white/[0.12] text-zinc-200"
+                      }`}
+                    >
+                      <FileText className="w-3.5 h-3.5 text-zinc-300" />
+                      <span>Lag fakturautkast i Fiken</span>
+                    </button>
+                  )}
+
                   {remaining > 0 && booking.status !== "cancelled" && !isSystem && (
                     <button
                       type="button"

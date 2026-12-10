@@ -8,6 +8,38 @@ const FIKEN_API_BASE = 'https://api.fiken.no/api/v2';
  */
 export const FIKEN_VIPPS_CONTACT_ID = 15438622376;
 export const FIKEN_VIPPS_PAYMENT_ACCOUNT = '1960:10001';
+export const FIKEN_DRIFTSKONTO_BANK_NUMBER = '30007247814';
+
+export interface FikenCustomerOption {
+  contactId: number;
+  name: string;
+  organizationNumber?: string | null;
+  email?: string | null;
+  customerNumber?: number | null;
+}
+
+export interface FikenInvoiceDraftLineInput {
+  description: string;
+  quantity: number;
+  /** Price entered in NOK per unit */
+  unitPriceNok: number;
+  /** Whether unitPriceNok is inclusive of VAT (default true) or exclusive of VAT */
+  priceIncludesVat: boolean;
+  incomeAccount: '3050' | '3006' | '3007' | '3000' | '3220';
+  vatType: 'LOW' | 'HIGH' | 'OUTSIDE';
+  comment?: string;
+}
+
+export interface CreateFikenInvoiceDraftInput {
+  customerId: number;
+  issueDate: string;
+  daysUntilDueDate: number;
+  yourReference?: string;
+  ourReference?: string;
+  orderReference?: string;
+  invoiceText?: string;
+  lines: FikenInvoiceDraftLineInput[];
+}
 
 export function getFikenCompanySlug(): string {
   return process.env.FIKEN_COMPANY_SLUG?.trim() || 'krs-vr-arena-as';
@@ -261,4 +293,201 @@ export async function bookVippsDailySettlementInFiken(params: {
     alreadyExisted: false,
     companySlug,
   };
+}
+
+/**
+ * Fetches all active customers (`customer=true`) from Fiken, sorted alphabetically by name.
+ */
+export async function listFikenCustomers(): Promise<FikenCustomerOption[]> {
+  const slug = getFikenCompanySlug();
+  const customers: FikenCustomerOption[] = [];
+  let page = 0;
+
+  while (true) {
+    const res = await fikenFetch(
+      `/companies/${slug}/contacts?customer=true&inactive=false&pageSize=100&page=${page}`
+    );
+    const batch = (await res.json()) as Array<{
+      contactId: number;
+      name?: string;
+      organizationNumber?: string | null;
+      email?: string | null;
+      customerNumber?: number | null;
+    }>;
+
+    if (Array.isArray(batch)) {
+      for (const c of batch) {
+        if (!c?.contactId || !c?.name) continue;
+        customers.push({
+          contactId: c.contactId,
+          name: c.name,
+          organizationNumber: c.organizationNumber ?? null,
+          email: c.email ?? null,
+          customerNumber: c.customerNumber ?? null,
+        });
+      }
+    }
+
+    const pageCount = Number(res.headers.get('x-request-page-count') || '1');
+    page += 1;
+    if (page >= pageCount || !Array.isArray(batch) || batch.length === 0) {
+      break;
+    }
+  }
+
+  return customers.sort((a, b) => a.name.localeCompare(b.name, 'nb'));
+}
+
+/**
+ * Creates a new customer contact in Fiken and returns its assigned `contactId`.
+ */
+export async function createFikenCustomer(params: {
+  name: string;
+  email?: string;
+  organizationNumber?: string;
+  phoneNumber?: string;
+  address?: {
+    streetAddress?: string;
+    postCode?: string;
+    city?: string;
+    country?: string;
+  };
+}): Promise<FikenCustomerOption> {
+  const slug = getFikenCompanySlug();
+  const name = params.name.trim().slice(0, 200);
+  if (!name) {
+    throw new Error('Kundenavn mangler for opprettelse i Fiken');
+  }
+
+  const orgNr = params.organizationNumber?.replace(/\s+/g, '').trim() || undefined;
+  const email = params.email?.trim() || undefined;
+  const phoneNumber = params.phoneNumber?.trim().slice(0, 20) || undefined;
+
+  const hasAddress =
+    params.address &&
+    (params.address.streetAddress || params.address.postCode || params.address.city);
+
+  const payload: Record<string, unknown> = {
+    name,
+    customer: true,
+    currency: 'NOK',
+    language: 'Norwegian',
+    ...(email ? { email } : {}),
+    ...(orgNr ? { organizationNumber: orgNr } : {}),
+    ...(phoneNumber ? { phoneNumber } : {}),
+    ...(hasAddress
+      ? {
+          address: {
+            streetAddress: params.address?.streetAddress?.trim() || undefined,
+            postCode: params.address?.postCode?.trim() || undefined,
+            city: params.address?.city?.trim() || undefined,
+            country: params.address?.country?.trim() || 'Norge',
+          },
+        }
+      : {}),
+  };
+
+  const res = await fikenFetch(`/companies/${slug}/contacts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const idStr = extractIdFromLocation(res.headers.get('location'));
+  const contactId = idStr ? Number(idStr) : NaN;
+  if (!Number.isFinite(contactId) || contactId <= 0) {
+    throw new Error('Fiken opprettet kunde, men returnerte ikke gyldig contactId');
+  }
+
+  return {
+    contactId,
+    name,
+    email: email ?? null,
+    organizationNumber: orgNr ?? null,
+    customerNumber: null,
+  };
+}
+
+/**
+ * Creates a multi-line invoice draft in Fiken (`POST /invoices/drafts`) without sending it,
+ * ready for review or EHF dispatch inside Fiken.
+ */
+export async function createFikenInvoiceDraft(input: CreateFikenInvoiceDraftInput): Promise<{
+  draftId: string;
+  uuid: string | null;
+  fikenUrl: string;
+  companySlug: string;
+}> {
+  const slug = getFikenCompanySlug();
+
+  const fikenLines = input.lines.map((line) => {
+    const vatRate = line.vatType === 'HIGH' ? 0.25 : line.vatType === 'LOW' ? 0.12 : 0;
+    const netUnitOre = line.priceIncludesVat
+      ? Math.round((line.unitPriceNok * 100) / (1 + vatRate))
+      : Math.round(line.unitPriceNok * 100);
+
+    return {
+      description: line.description.trim().slice(0, 200),
+      quantity: line.quantity,
+      unitPrice: netUnitOre,
+      vatType: line.vatType,
+      incomeAccount: line.incomeAccount,
+      ...(line.comment?.trim() ? { comment: line.comment.trim().slice(0, 200) } : {}),
+    };
+  });
+
+  const payload: Record<string, unknown> = {
+    type: 'invoice',
+    customerId: input.customerId,
+    issueDate: input.issueDate,
+    daysUntilDueDate: input.daysUntilDueDate,
+    currency: 'NOK',
+    bankAccountNumber: FIKEN_DRIFTSKONTO_BANK_NUMBER,
+    lines: fikenLines,
+    ...(input.yourReference?.trim() ? { yourReference: input.yourReference.trim() } : {}),
+    ...(input.ourReference?.trim() ? { ourReference: input.ourReference.trim() } : {}),
+    ...(input.orderReference?.trim() ? { orderReference: input.orderReference.trim() } : {}),
+    ...(input.invoiceText?.trim() ? { invoiceText: input.invoiceText.trim() } : {}),
+  };
+
+  const res = await fikenFetch(`/companies/${slug}/invoices/drafts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const draftId = extractIdFromLocation(res.headers.get('location'));
+  if (!draftId) {
+    throw new Error('Fiken opprettet fakturautkast, men returnerte ikke draftId i Location-header');
+  }
+
+  let uuid: string | null = null;
+  try {
+    const detailRes = await fikenFetch(`/companies/${slug}/invoices/drafts/${draftId}`);
+    const detail = (await detailRes.json()) as { uuid?: string | null };
+    uuid = detail?.uuid || null;
+  } catch {
+    // Non-fatal: fallback URL points to draft list
+  }
+
+  const fikenUrl = uuid
+    ? `https://fiken.no/foretak/${slug}/faktura/utkast/${uuid}`
+    : `https://fiken.no/foretak/${slug}/faktura/utkast`;
+
+  return {
+    draftId,
+    uuid,
+    fikenUrl,
+    companySlug: slug,
+  };
+}
+
+/**
+ * Deletes an unbooked Fiken invoice draft (`DELETE /invoices/drafts/{draftId}`).
+ */
+export async function deleteFikenInvoiceDraft(draftId: string): Promise<void> {
+  const slug = getFikenCompanySlug();
+  await fikenFetch(`/companies/${slug}/invoices/drafts/${draftId}`, {
+    method: 'DELETE',
+  });
 }
