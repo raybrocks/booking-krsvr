@@ -118,12 +118,12 @@ export default function TransactionsManager() {
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [dispatchingDate, setDispatchingDate] = useState<string | null>(null);
 
-  const handleDispatchToFiken = async (day: any, forceResend: boolean = false) => {
+  const handleDispatchToFiken = async (day: any, isAlreadyProcessed: boolean = false) => {
     const code = day.settlementCode || `DO-${day.settlementNumber}`;
     const targetEmail = dailyReport?.voucherEmail || "bilags-e-post";
-    if (forceResend) {
+    if (isAlreadyProcessed) {
       const ok = window.confirm(
-        `${code} (${day.date}) er allerede sendt til ${targetEmail}.\n\nVil du sende det på nytt?`
+        `${code} (${day.date}) er allerede behandlet for Fiken.\n\nVil du kjøre en ny overføring / sjekk?`
       );
       if (!ok) return;
     }
@@ -133,16 +133,25 @@ export default function TransactionsManager() {
       const res = await fetch('/api/admin/receipts/daily-summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date: day.date, forceResend }),
+        body: JSON.stringify({ date: day.date, forceResend: isAlreadyProcessed }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || `Kunne ikke sende ${code}`);
+        throw new Error(data.error || `Kunne ikke bokføre/sende ${code}`);
       }
-      toast.success(`${code} (${day.date}) sendt som PDF til ${data.result?.recipientEmail || targetEmail}`);
+      if (data.result?.mode === 'fiken_api') {
+        const saleIdText = data.result?.fikenSaleId ? ` (saleId ${data.result.fikenSaleId})` : '';
+        toast.success(
+          data.result?.alreadyExistedInFiken
+            ? `${code} (${day.date}) fantes allerede i Fiken${saleIdText}`
+            : `${code} (${day.date}) bokført i Fiken med PDF-vedlegg${saleIdText}`
+        );
+      } else {
+        toast.success(`${code} (${day.date}) sendt som PDF til ${data.result?.recipientEmail || targetEmail}`);
+      }
       await fetchTransactions();
     } catch (err: any) {
-      toast.error(err?.message || `Feil ved utsending av ${code}`);
+      toast.error(err?.message || `Feil ved overføring av ${code}`);
     } finally {
       setDispatchingDate(null);
     }
@@ -580,6 +589,10 @@ export default function TransactionsManager() {
                   (d: any) => d.settlementDate === day.date
                 );
                 const isSent = dispatch?.status === "sent";
+                const isBookedInFiken =
+                  isSent &&
+                  (String(dispatch?.recipientEmail || "").startsWith("fiken-api:") ||
+                    String(dispatch?.resendEmailId || "").startsWith("fiken-sale:"));
                 const isFailed = dispatch?.status === "failed";
 
                 return (
@@ -594,9 +607,16 @@ export default function TransactionsManager() {
                             {day.date}
                           </span>
                           {isSent ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
+                            <span
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold"
+                              title={
+                                isBookedInFiken
+                                  ? `Bokført i Fiken (${dispatch.resendEmailId})`
+                                  : `Sendt til ${dispatch.recipientEmail}`
+                              }
+                            >
                               <CheckCircle2 className="w-2.5 h-2.5" />
-                              Sendt
+                              {isBookedInFiken ? "Bokført" : "Sendt"}
                             </span>
                           ) : isFailed ? (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 text-[10px] font-semibold">
@@ -685,7 +705,7 @@ export default function TransactionsManager() {
                         ) : (
                           <Send className="w-3 h-3" />
                         )}
-                        {isSent ? "Sendt" : "Send"}
+                        {isBookedInFiken ? "Bokført" : isSent ? "Sendt" : "Bokfør"}
                       </button>
                       <a
                         href={`/api/admin/receipts/daily-summary?format=csv&date=${day.date}`}
@@ -783,6 +803,10 @@ export default function TransactionsManager() {
                         (d: any) => d.settlementDate === day.date
                       );
                       const isSent = dispatch?.status === "sent";
+                      const isBookedInFiken =
+                        isSent &&
+                        (String(dispatch?.recipientEmail || "").startsWith("fiken-api:") ||
+                          String(dispatch?.resendEmailId || "").startsWith("fiken-sale:"));
                       const isFailed = dispatch?.status === "failed";
 
                       return (
@@ -802,10 +826,14 @@ export default function TransactionsManager() {
                                 {isSent ? (
                                   <span
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-sans text-[10px] font-semibold"
-                                    title={`Sendt til ${dispatch.recipientEmail} (${new Date(dispatch.sentAt).toLocaleString("nb-NO")})`}
+                                    title={
+                                      isBookedInFiken
+                                        ? `Bokført i Fiken (${dispatch.resendEmailId}, ${new Date(dispatch.sentAt).toLocaleString("nb-NO")})`
+                                        : `Sendt til ${dispatch.recipientEmail} (${new Date(dispatch.sentAt).toLocaleString("nb-NO")})`
+                                    }
                                   >
                                     <CheckCircle2 className="w-2.5 h-2.5" />
-                                    Sendt
+                                    {isBookedInFiken ? "Bokført" : "Sendt"}
                                   </span>
                                 ) : isFailed ? (
                                   <span
@@ -907,9 +935,11 @@ export default function TransactionsManager() {
                                       : "bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 border-white/[0.18]"
                                   }`}
                                   title={
-                                    isSent
-                                      ? `Allerede sendt til ${dispatch.recipientEmail}. Klikk for å sende på nytt.`
-                                      : `Send ${day.settlementCode || day.date} som PDF til ${dailyReport?.voucherEmail || "bilags-e-post"}`
+                                    isBookedInFiken
+                                      ? `Allerede bokført i Fiken (${dispatch.resendEmailId}). Klikk for ny kontroll.`
+                                      : isSent
+                                      ? `Allerede sendt til ${dispatch.recipientEmail}. Klikk for å kjøre på nytt.`
+                                      : `Bokfør ${day.settlementCode || day.date} i Fiken (med PDF-vedlegg)`
                                   }
                                 >
                                   {dispatchingDate === day.date ? (
@@ -917,7 +947,7 @@ export default function TransactionsManager() {
                                   ) : (
                                     <Send className="w-3 h-3" />
                                   )}
-                                  {isSent ? "Sendt" : "Send"}
+                                  {isBookedInFiken ? "Bokført" : isSent ? "Sendt" : "Bokfør"}
                                 </button>
                                 <a
                                   href={`/api/admin/receipts/daily-summary?format=csv&date=${day.date}`}

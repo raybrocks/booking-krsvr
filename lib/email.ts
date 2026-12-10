@@ -1236,4 +1236,94 @@ export async function sendDailySettlementVoucherEmail(params: {
   });
 }
 
+function escapeHtmlBasic(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Sends a calm admin alert to `post@krsvr.no` (via `getAdminEmail()`) ONLY when
+ * automatic Fiken booking needs manual review (<= 0 kr special day) or encounters an error.
+ */
+export async function sendDailySettlementAdminAlertEmail(params: {
+  kind: 'special_day' | 'fiken_error';
+  day: {
+    settlementCode: string;
+    date: string;
+    firstReceiptNumber: string;
+    lastReceiptNumber: string;
+    receiptCount: number;
+    grossSales: number;
+    refunds: number;
+    netTurnover: number;
+    outgoingVat: number;
+  };
+  reason: string;
+  sentToInbox?: boolean;
+  inboxEmail?: string | null;
+  pdfBuffer: Buffer;
+}): Promise<{ id: string | null; error: string | null }> {
+  const { kind, day, reason, sentToInbox = false, inboxEmail, pdfBuffer } = params;
+  const adminEmail = await getAdminEmail();
+  const filename = `Dagsoppgjor_${day.settlementCode}_${day.date}.pdf`;
+  const fmt = (n: number) =>
+    Number(n || 0).toLocaleString('nb-NO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const isSpecialDay = kind === 'special_day';
+  const subject = isSpecialDay
+    ? `Krever manuell håndtering i Fiken: ${day.settlementCode} (${day.date})`
+    : `Feil ved automatisk Fiken-bokføring: ${day.settlementCode} (${day.date})`;
+
+  const heading = isSpecialDay
+    ? `Spesialdag i dagsoppgjøret (${day.settlementCode})`
+    : `Automatisk bokføring i Fiken feilet (${day.settlementCode})`;
+
+  const inboxStatusText = sentToInbox && inboxEmail
+    ? `Dagsoppgjøret er samtidig sendt til Fiken Innboks (${escapeHtmlBasic(inboxEmail)}) slik at du kan behandle det direkte derfra.`
+    : `Bilaget er lagt ved denne e-posten som PDF (${escapeHtmlBasic(filename)}).`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="no">
+    <head><meta charset="utf-8"/></head>
+    <body style="background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 28px 12px;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+        <div style="padding: 24px 28px 18px 28px; border-bottom: 1px solid #f0f0f2;">
+          <img src="https://krsvr.no/krsvrarena_logo_sort.png" alt="KRS VR ARENA" width="140" style="display: block; max-width: 140px; height: auto;" />
+        </div>
+        <div style="padding: 28px; color: #1f2937; font-size: 14px; line-height: 1.55;">
+          <h1 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 12px 0;">${heading}</h1>
+          <p style="margin: 0 0 14px 0; color: #374151;">${escapeHtmlBasic(reason)}</p>
+          <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px;">
+            <p style="margin: 3px 0;"><strong>Dagsoppgjør:</strong> ${escapeHtmlBasic(day.settlementCode)} (${escapeHtmlBasic(day.date)})</p>
+            <p style="margin: 3px 0;"><strong>Kvitteringsserie:</strong> ${escapeHtmlBasic(day.firstReceiptNumber)} – ${escapeHtmlBasic(day.lastReceiptNumber)} (${day.receiptCount} bilag)</p>
+            <p style="margin: 3px 0;"><strong>Brutto salg / Refusjon:</strong> ${fmt(day.grossSales)} kr / ${fmt(day.refunds)} kr</p>
+            <p style="margin: 3px 0;"><strong>Dagens sum netto (inkl. MVA):</strong> ${fmt(day.netTurnover)} kr (MVA: ${fmt(day.outgoingVat)} kr)</p>
+          </div>
+          <p style="margin: 0 0 16px 0; font-size: 13px; color: #4b5563;">${inboxStatusText}</p>
+          <a href="https://krsvr.no/admin" style="display: inline-block; background: #111827; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;">Åpne Admin Dashboard</a>
+        </div>
+        <div style="background-color: #fafbfc; padding: 16px 24px; text-align: center; border-top: 1px solid #f1f2f4; font-size: 12px; color: #6b7280;">
+          <strong>Krs VR Arena AS</strong> &bull; Automatisk regnskapskontroll
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendAccountingVoucherPdfEmail({
+    to: adminEmail,
+    subject,
+    html,
+    filename,
+    pdfBuffer,
+  });
+}
+
 

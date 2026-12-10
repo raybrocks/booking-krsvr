@@ -5,8 +5,9 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Nightly Vercel Cron (`0 1 * * *` UTC = 02:00 CET / 03:00 CEST)
- * Automatically sends PDF daily settlement vouchers for closed Oslo calendar days
- * to the configured accounting voucher email (`StoreSettings.voucherEmail`).
+ * Automatically books closed Oslo calendar days (`DO-xxx`, > 0 kr) directly in Fiken API v2
+ * with the daily settlement PDF attached, falling back to Fiken Innboks + admin alert
+ * on special days (<= 0 kr) or Fiken API errors.
  */
 export async function GET(req: Request) {
   try {
