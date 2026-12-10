@@ -2070,7 +2070,7 @@ export default function AdminDashboard() {
               animate={{ opacity: 1, x: 0 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 48 }}
               transition={{ type: "spring", bounce: 0, duration: 0.32 }}
-              className="relative z-10 w-[320px] max-w-[86vw] h-full bg-[#111114] border-l border-white/10 shadow-2xl flex flex-col overflow-hidden"
+              className="relative z-10 w-full md:w-[360px] md:max-w-[85vw] h-full bg-[#111114] md:border-l border-white/10 shadow-2xl flex flex-col overflow-hidden"
             >
               <div className="apple-chrome px-5 py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
                 <span className="apple-display text-lg font-semibold text-white">Alle seksjoner</span>
