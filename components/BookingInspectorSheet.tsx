@@ -18,7 +18,7 @@ import {
   Minus,
   CheckCircle2,
   FileText,
-  Headphones,
+  RectangleGoggles,
 } from "lucide-react";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
@@ -408,7 +408,7 @@ function BookingInspectorContent({
                     <div className="apple-surface rounded-2xl p-3 space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
                         <span className="flex items-center gap-1.5">
-                          <Headphones className="w-3.5 h-3.5 text-zinc-400" />
+                          <RectangleGoggles className="w-3.5 h-3.5 text-zinc-400" />
                           Headset i drift (trykk for å hoppe over defekte)
                         </span>
                         <span className="tabular-nums text-zinc-300">

@@ -27,7 +27,7 @@ import {
   Search,
   ArrowUpDown,
   Lock,
-  Headphones,
+  RectangleGoggles,
   ChevronDown,
 } from "lucide-react";
 import {
@@ -1949,9 +1949,9 @@ export default function AdminDashboard() {
                     className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Headphones className="w-4 h-4 text-zinc-400 shrink-0" />
+                      <RectangleGoggles className="w-4 h-4 text-zinc-400 shrink-0" />
                       <span className="text-xs font-medium text-zinc-200 truncate">
-                        VR-headset (VR1–VR10):{" "}
+                        VR-headset:{" "}
                         <span className={disabledHeadsets.length > 0 ? "text-amber-300" : "text-zinc-400"}>
                           {ALL_HEADSETS.length - disabledHeadsets.length}/{ALL_HEADSETS.length} aktive
                           {disabledHeadsets.length > 0 ? ` · ${disabledHeadsets.join(", ")} ute` : ""}
