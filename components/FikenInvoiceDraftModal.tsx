@@ -653,7 +653,7 @@ export default function FikenInvoiceDraftModal({
                     addOrIncrementQuickLine({
                       key: "beer-3006",
                       description: "Salg av øl",
-                      unitPriceNok: 69,
+                      unitPriceNok: 89,
                       incomeAccount: "3006",
                       vatType: "HIGH",
                     })
@@ -661,7 +661,7 @@ export default function FikenInvoiceDraftModal({
                   className="apple-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-medium text-zinc-100"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Øl (69 kr)</span>
+                  <span>Øl (89 kr)</span>
                 </button>
                 <button
                   type="button"
@@ -669,7 +669,7 @@ export default function FikenInvoiceDraftModal({
                     addOrIncrementQuickLine({
                       key: "cider-3007",
                       description: "Salg av rusbrus",
-                      unitPriceNok: 79,
+                      unitPriceNok: 99,
                       incomeAccount: "3007",
                       vatType: "HIGH",
                     })
@@ -677,7 +677,7 @@ export default function FikenInvoiceDraftModal({
                   className="apple-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-medium text-zinc-100"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Rusbrus (79 kr)</span>
+                  <span>Rusbrus (99 kr)</span>
                 </button>
                 <button
                   type="button"
