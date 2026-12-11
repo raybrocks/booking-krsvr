@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { cleanupGeneralSettings, CLOSED_DAY_NOTES_SETTING_KEY } from '@/lib/settings';
+import { cleanupGeneralSettings, CLOSED_DAY_NOTES_SETTING_KEY, DISABLED_HEADSETS_SETTING_KEY } from '@/lib/settings';
 import {
   normalizeGeneralSettings,
   normalizeSeasonalPeriods,
@@ -30,7 +30,10 @@ export async function GET(req: NextRequest) {
   try {
     const settings = await prisma.setting.findMany();
     const result = settings.reduce((acc, setting) => {
-      if (setting.key === CLOSED_DAY_NOTES_SETTING_KEY) {
+      if (
+        setting.key === CLOSED_DAY_NOTES_SETTING_KEY ||
+        setting.key === DISABLED_HEADSETS_SETTING_KEY
+      ) {
         return acc;
       }
       acc[setting.key] = setting.key === 'general' 
@@ -51,7 +54,10 @@ export async function PUT(req: NextRequest) {
     
     // Check if it's the { key, value } format used by SettingsManager
     if (data.key !== undefined && data.value !== undefined) {
-      if (data.key === CLOSED_DAY_NOTES_SETTING_KEY) {
+      if (
+        data.key === CLOSED_DAY_NOTES_SETTING_KEY ||
+        data.key === DISABLED_HEADSETS_SETTING_KEY
+      ) {
         return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
       }
       const prepared = prepareSettingValue(data.key, data.value);
@@ -65,7 +71,10 @@ export async function PUT(req: NextRequest) {
       });
     } else {
       // Process top-level keys as individual settings
-      if (Object.prototype.hasOwnProperty.call(data, CLOSED_DAY_NOTES_SETTING_KEY)) {
+      if (
+        Object.prototype.hasOwnProperty.call(data, CLOSED_DAY_NOTES_SETTING_KEY) ||
+        Object.prototype.hasOwnProperty.call(data, DISABLED_HEADSETS_SETTING_KEY)
+      ) {
         return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
       }
       for (const [key, value] of Object.entries(data)) {

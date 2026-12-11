@@ -13,6 +13,15 @@ import {
   getBlockedSlotsForDate,
   normalizeGeneralSettings,
 } from "@/lib/opening-hours";
+import {
+  PlayerTeamsConfig,
+  TACTICAL_ARENA_ONLINE_MAX_PLAYERS,
+  createDefaultPlayerTeams,
+  isTacticalArenaExperience,
+  normalizePlayerTeams,
+  resizePlayerTeams,
+} from "@/lib/tactical-arena";
+import TacticalSquadEditor from "@/components/TacticalSquadEditor";
 
 export default function ManageBookingClient({
   bookingId,
@@ -34,6 +43,7 @@ export default function ManageBookingClient({
   // Player names & participant state
   const [playerCount, setPlayerCount] = useState<number>(1);
   const [namesList, setNamesList] = useState<string[]>([]);
+  const [playerTeams, setPlayerTeams] = useState<PlayerTeamsConfig | null>(null);
   const [isSavingNames, setIsSavingNames] = useState(false);
 
   const [experiences, setExperiences] = useState<any[]>([]);
@@ -75,7 +85,7 @@ export default function ManageBookingClient({
         setBooking(bData);
         setSelectedExperienceId(bData.experienceId);
         
-        // Initialize player names
+        // Initialize player names & Tactical Arena teams
         const pCount = bData.players || 1;
         setPlayerCount(pCount);
         const existingNames = Array.isArray(bData.playerNames) ? [...bData.playerNames] : [];
@@ -83,6 +93,12 @@ export default function ManageBookingClient({
           existingNames.push("");
         }
         setNamesList(existingNames);
+        if (isTacticalArenaExperience(bData.experience, bData.experienceId)) {
+          const normalized = normalizePlayerTeams(bData.playerTeams, pCount);
+          setPlayerTeams(normalized || createDefaultPlayerTeams(pCount, 2));
+        } else {
+          setPlayerTeams(null);
+        }
 
         // Initialize date if it's in the future
         const bDate = new Date(`${bData.date}T00:00:00`);
@@ -233,14 +249,19 @@ export default function ManageBookingClient({
     }
   };
 
+  const isTacticalArena = isTacticalArenaExperience(booking?.experience, booking?.experienceId);
+  const maxSelfServicePlayers = isTacticalArena
+    ? Math.max(TACTICAL_ARENA_ONLINE_MAX_PLAYERS, booking?.players || TACTICAL_ARENA_ONLINE_MAX_PLAYERS)
+    : booking?.experience?.maxPlayers || 10;
+
   const handlePlayerCountChange = (newCount: number) => {
     if (newCount < 1) return;
-    const max = booking?.experience?.maxPlayers || 16;
+    const max = maxSelfServicePlayers;
     if (newCount > max) {
       toast.error(
         isEn
-          ? `Maximum capacity for this game is ${max} players.`
-          : `Maksimal kapasitet for dette spillet er ${max} personer.`
+          ? `Maximum capacity for self-service booking is ${max} players.`
+          : `Maksimal kapasitet for selvbetjent booking er ${max} personer.`
       );
       return;
     }
@@ -252,6 +273,9 @@ export default function ManageBookingClient({
       }
       return updated.slice(0, newCount);
     });
+    if (isTacticalArena) {
+      setPlayerTeams((prev) => resizePlayerTeams(prev, newCount));
+    }
   };
 
   const handleNameChange = (index: number, value: string) => {
@@ -270,7 +294,8 @@ export default function ManageBookingClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           playerNames: namesList,
-          players: playerCount
+          players: playerCount,
+          ...(isTacticalArena ? { playerTeams } : {}),
         })
       });
 
@@ -282,6 +307,17 @@ export default function ManageBookingClient({
       const updated = await res.json();
       setBooking(updated);
       setPlayerCount(updated.players);
+      if (isTacticalArena) {
+        const updatedNames = Array.isArray(updated.playerNames) ? [...updated.playerNames] : [];
+        while (updatedNames.length < updated.players) {
+          updatedNames.push("");
+        }
+        setNamesList(updatedNames);
+        setPlayerTeams(
+          normalizePlayerTeams(updated.playerTeams, updated.players) ||
+            createDefaultPlayerTeams(updated.players, 2)
+        );
+      }
       toast.success(isEn ? "Player names and count saved!" : "Navneliste og spillere er lagret!");
     } catch (e: any) {
       toast.error(e.message);
@@ -369,7 +405,7 @@ export default function ManageBookingClient({
               <button
                 type="button"
                 onClick={() => handlePlayerCountChange(playerCount + 1)}
-                disabled={playerCount >= (booking?.experience?.maxPlayers || 16) || isSavingNames}
+                disabled={playerCount >= maxSelfServicePlayers || isSavingNames}
                 className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 flex items-center justify-center text-white transition-colors"
                 title={isEn ? "Increase players" : "Øk antall"}
               >
@@ -379,34 +415,47 @@ export default function ManageBookingClient({
           </div>
         </div>
 
-        {/* Dynamic Name Inputs Grid */}
+        {/* Dynamic Name Inputs Grid or Tactical Arena Squad Editor */}
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {Array.from({ length: playerCount }).map((_, idx) => (
-              <div key={idx} className="space-y-1">
-                <label className="text-xs text-zinc-400 block font-medium">
-                  {isEn
-                    ? `Player ${idx + 1} ${idx === 0 ? "(Lead Booker)" : ""}`
-                    : `Spiller ${idx + 1} ${idx === 0 ? "(Hovedbestiller)" : ""}`}
-                </label>
-                <input
-                  type="text"
-                  placeholder={
-                    isEn
-                      ? idx === 0
-                        ? `${booking.firstName} (or nickname)`
-                        : `Name of player ${idx + 1}`
-                      : idx === 0
-                      ? `${booking.firstName} (eller kallenavn)`
-                      : `Navn på spiller ${idx + 1}`
-                  }
-                  value={namesList[idx] || ""}
-                  onChange={(e) => handleNameChange(idx, e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#9C39FF] transition-colors"
-                />
-              </div>
-            ))}
-          </div>
+          {isTacticalArena ? (
+            <TacticalSquadEditor
+              variant="public"
+              locale={locale}
+              players={playerCount}
+              playerNames={namesList}
+              onPlayerNamesChange={setNamesList}
+              playerTeams={playerTeams}
+              onPlayerTeamsChange={setPlayerTeams}
+              leadBookerFirstName={booking.firstName}
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {Array.from({ length: playerCount }).map((_, idx) => (
+                <div key={idx} className="space-y-1">
+                  <label className="text-xs text-zinc-400 block font-medium">
+                    {isEn
+                      ? `Player ${idx + 1} ${idx === 0 ? "(Lead Booker)" : ""}`
+                      : `Spiller ${idx + 1} ${idx === 0 ? "(Hovedbestiller)" : ""}`}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={
+                      isEn
+                        ? idx === 0
+                          ? `${booking.firstName} (or nickname)`
+                          : `Name of player ${idx + 1}`
+                        : idx === 0
+                        ? `${booking.firstName} (eller kallenavn)`
+                        : `Navn på spiller ${idx + 1}`
+                    }
+                    value={namesList[idx] || ""}
+                    onChange={(e) => handleNameChange(idx, e.target.value)}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#9C39FF] transition-colors"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zinc-800/80">
             <p className="text-xs text-zinc-500">

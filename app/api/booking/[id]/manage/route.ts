@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { differenceInHours } from 'date-fns';
 import { sendBookingCancellationEmail, sendAdminBookingUpdateNotification, sendAdminBookingCancellationNotification } from '@/lib/email';
 import { sendBookingChangePushNotification } from '@/lib/push';
 import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
+import {
+  compactPlayerNamesAndTeams,
+  isTacticalArenaExperience,
+  resizePlayerTeams,
+  normalizePlayerTeams,
+} from '@/lib/tactical-arena';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -55,10 +62,45 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const data = await req.json();
     const updateData: any = {};
 
-    // 1. Handling Player Names & Players count updates
-    if (data.playerNames !== undefined || data.players !== undefined) {
-      if (Array.isArray(data.playerNames)) {
-        updateData.playerNames = data.playerNames.map((n: any) => typeof n === 'string' ? n.trim() : '').filter(Boolean);
+    const isCurrentlyTactical = isTacticalArenaExperience(booking.experience, booking.experienceId);
+
+    // 1. Handling Player Names, Teams & Players count updates
+    if (
+      data.playerNames !== undefined ||
+      data.players !== undefined ||
+      data.playerTeams !== undefined
+    ) {
+      if (isCurrentlyTactical && data.playerTeams !== undefined) {
+        const rawNames = Array.isArray(data.playerNames)
+          ? data.playerNames
+          : Array.isArray(booking.playerNames)
+          ? booking.playerNames
+          : [];
+        const compacted = compactPlayerNamesAndTeams(rawNames, data.playerTeams);
+        updateData.playerNames = compacted.playerNames;
+        updateData.playerTeams = compacted.playerTeams ?? Prisma.JsonNull;
+      } else if (Array.isArray(data.playerNames)) {
+        const cleanedNames = data.playerNames
+          .map((n: any) => (typeof n === 'string' ? n.trim() : ''))
+          .filter(Boolean);
+        updateData.playerNames = cleanedNames;
+        if (isCurrentlyTactical && booking.playerTeams) {
+          const existingNormalized = normalizePlayerTeams(
+            booking.playerTeams,
+            Math.max(cleanedNames.length, booking.players || 0)
+          );
+          if (existingNormalized) {
+            updateData.playerTeams = resizePlayerTeams(existingNormalized, cleanedNames.length);
+          }
+        }
+      } else if (isCurrentlyTactical && booking.playerTeams && typeof data.players === 'number') {
+        const existingNormalized = normalizePlayerTeams(
+          booking.playerTeams,
+          Math.max(booking.playerNames?.length || 0, data.players)
+        );
+        if (existingNormalized) {
+          updateData.playerTeams = resizePlayerTeams(existingNormalized, data.players);
+        }
       }
 
       if (data.players !== undefined && typeof data.players === 'number' && data.players > 0) {
@@ -141,6 +183,16 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         updateData.date = targetDate;
         updateData.time = targetTime;
         updateData.experienceId = targetExperienceId;
+
+        if (targetExperienceId !== booking.experienceId) {
+          const nextExp = await prisma.experience.findUnique({
+            where: { id: targetExperienceId },
+            select: { id: true, name: true, nameEn: true },
+          });
+          if (!isTacticalArenaExperience(nextExp, targetExperienceId)) {
+            updateData.playerTeams = Prisma.JsonNull;
+          }
+        }
       }
     }
 

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
+import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
 
 export async function GET(req: NextRequest) {
   try {
@@ -206,6 +208,16 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Create the main booking
+    const targetExp = await prisma.experience.findUnique({
+      where: { id: data.experienceId },
+      select: { id: true, name: true, nameEn: true },
+    });
+    const isTactical = isTacticalArenaExperience(targetExp, data.experienceId);
+    const normalizedTeams =
+      isTactical && data.playerTeams
+        ? normalizePlayerTeams(data.playerTeams, Number(data.players) || 1)
+        : null;
+
     const booking = await prisma.booking.create({
       data: {
         experienceId: data.experienceId,
@@ -215,6 +227,7 @@ export async function POST(req: NextRequest) {
         firstName: data.firstName || 'Manuell',
         lastName: data.lastName || 'Booking',
         playerNames: data.playerNames || [],
+        playerTeams: normalizedTeams ?? Prisma.JsonNull,
         email: data.email || 'ingen@epost.no',
         phone: data.phone || '',
         acceptedTerms: true,

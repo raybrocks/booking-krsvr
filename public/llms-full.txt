@@ -27,7 +27,7 @@
   - Team Deathmatch: Taktisk lagkamp der to lag kjemper mot hverandre.
   - Domination: Taktisk erobring og forsvar av strategiske soner.
   - Capture the Flag: Klassisk flaggkapring med koordinert lagspill.
-- **Kapasitet:** 2 til 10 spillere ved ordinær booking, og inntil 50 spillere i turneringsformat.
+- **Kapasitet:** 2 til 12 spillere i selvbetjent nettbooking (opptil 10 spiller samtidig med rullering), og inntil 50+ spillere i turneringsformat via kontaktskjema.
 - **URL:** https://www.krsvr.no/vr-opplevelser/action-strategi/tactical-arena
 
 ### 2.2 Zombie Shooter 18+
@@ -85,12 +85,12 @@
 
 ## 3. Prisstruktur og MVA-regler
 
-### 3.1 Privat Booking og Familiepakker (2–10 spillere, 90 minutter)
+### 3.1 Privat Booking og Familiepakker (2–10 spillere, opptil 12 for Tactical Arena, 90 minutter)
 Prisene gjelder for familiepakker, escape rooms og actionspill, og er oppgitt **inkludert merverdiavgift (mva)** (med veiledende euro-priser basert på 1 EUR ≈ 11,75 NOK):
 - 2 personer: 460 NOK per person (approx. €39)
 - 3–4 personer: 395 NOK per person (approx. €34)
 - 5–7 personer: 385 NOK per person (approx. €33)
-- 8–10 personer: 375 NOK per person (approx. €32)
+- 8–12 personer (8–10 på øvrige spill, 8–12 på Tactical Arena): 375 NOK per person (approx. €32)
 
 ### 3.2 Bedriftsarrangement og Teambuilding
 Prisene er oppgitt **ekskludert merverdiavgift (+ mva)**:

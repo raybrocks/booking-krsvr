@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { cleanupGeneralSettings, CLOSED_DAY_NOTES_SETTING_KEY } from '@/lib/settings';
+import { cleanupGeneralSettings, CLOSED_DAY_NOTES_SETTING_KEY, DISABLED_HEADSETS_SETTING_KEY } from '@/lib/settings';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
-  if (key === CLOSED_DAY_NOTES_SETTING_KEY) {
+  if (key === CLOSED_DAY_NOTES_SETTING_KEY || key === DISABLED_HEADSETS_SETTING_KEY) {
     return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
   }
   try {
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
-  if (key === CLOSED_DAY_NOTES_SETTING_KEY) {
+  if (key === CLOSED_DAY_NOTES_SETTING_KEY || key === DISABLED_HEADSETS_SETTING_KEY) {
     return NextResponse.json({ error: 'Forbidden setting key' }, { status: 403 });
   }
   try {

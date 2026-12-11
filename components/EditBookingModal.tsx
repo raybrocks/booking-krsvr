@@ -23,6 +23,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
+import TacticalSquadEditor from "./TacticalSquadEditor";
+import {
+  PlayerTeamsConfig,
+  buildTacticalArenaExportJson,
+  createDefaultPlayerTeams,
+  isTacticalArenaExperience,
+  normalizePlayerTeams,
+  resizePlayerTeams,
+} from "@/lib/tactical-arena";
 
 export interface ExperienceItem {
   id: string;
@@ -40,6 +49,7 @@ interface EditBookingModalProps {
   onSave: (updatedBooking: any) => Promise<void> | void;
   experiences: ExperienceItem[];
   pricingTiers?: Record<string, number>;
+  disabledHeadsets?: string[];
 }
 
 const DEFAULT_PRICING_TIERS: Record<string, number> = {
@@ -67,6 +77,7 @@ export default function EditBookingModal({
   onSave,
   experiences,
   pricingTiers = DEFAULT_PRICING_TIERS,
+  disabledHeadsets = [],
 }: EditBookingModalProps) {
   const [saving, setSaving] = useState(false);
 
@@ -88,7 +99,11 @@ export default function EditBookingModal({
   // Players & Names State
   const [players, setPlayers] = useState(1);
   const [playerNames, setPlayerNames] = useState<string[]>([]);
+  const [playerTeams, setPlayerTeams] = useState<PlayerTeamsConfig | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
+
+  const selectedExpObj = experiences.find((e) => e.id === experienceId) || booking?.experience;
+  const isTacticalArena = isTacticalArenaExperience(selectedExpObj, experienceId);
 
   const handleCopyPlayerNamesJson = async () => {
     const validNames = (playerNames || [])
@@ -100,11 +115,11 @@ export default function EditBookingModal({
       return;
     }
 
-    const jsonOutput = JSON.stringify(
-      validNames.map((name) => ({ displayName: name })),
-      null,
-      2
-    );
+    const exportData = isTacticalArena
+      ? buildTacticalArenaExportJson(playerNames, playerTeams, disabledHeadsets)
+      : validNames.map((name) => ({ displayName: name }));
+
+    const jsonOutput = JSON.stringify(exportData, null, 2);
 
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -154,7 +169,8 @@ export default function EditBookingModal({
       setCompanyName(booking.companyName || "");
       setInternalNotes(booking.internalNotes || "");
 
-      setExperienceId(booking.experienceId || (experiences[0]?.id || ""));
+      const initExpId = booking.experienceId || (experiences[0]?.id || "");
+      setExperienceId(initExpId);
       setDate(booking.date || "");
       setTime(booking.time || "");
       setDuration(booking.duration || 90);
@@ -168,6 +184,14 @@ export default function EditBookingModal({
         existingNames.push("");
       }
       setPlayerNames(existingNames);
+
+      const initExp = experiences.find((e) => e.id === initExpId) || booking.experience;
+      if (isTacticalArenaExperience(initExp, initExpId)) {
+        const normalized = normalizePlayerTeams(booking.playerTeams, pCount);
+        setPlayerTeams(normalized || createDefaultPlayerTeams(pCount, 2));
+      } else {
+        setPlayerTeams(null);
+      }
 
       setTotalPrice(Number(booking.totalPrice) || 0);
       setAmountPaid(Number(booking.amountPaid) || 0);
@@ -202,6 +226,10 @@ export default function EditBookingModal({
       }
       return next;
     });
+
+    if (isTacticalArena) {
+      setPlayerTeams((prev) => resizePlayerTeams(prev, validCount));
+    }
 
     const prevTierPerPerson = getTierPricePerPerson(previousPlayers, pricingTiers);
     const wasFollowingGlobalTier = totalPrice === 0 || Math.round(totalPrice) === Math.round(prevTierPerPerson * previousPlayers);
@@ -262,6 +290,7 @@ export default function EditBookingModal({
         duration: Number(duration) || 90,
         players: Number(players) || 1,
         playerNames: playerNames.map((n) => n.trim()),
+        playerTeams: isTacticalArena ? playerTeams : null,
         totalPrice: Number(totalPrice) || 0,
         giftCardCode: giftCardCode.trim() ? giftCardCode.trim().toUpperCase() : null,
         giftCardAmount: giftCardCode.trim() ? Math.max(0, Number(giftCardAmount) || 0) : 0,
@@ -460,7 +489,18 @@ export default function EditBookingModal({
                 </label>
                 <select
                   value={experienceId}
-                  onChange={(e) => setExperienceId(e.target.value)}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setExperienceId(nextId);
+                    const nextExp = experiences.find((ex) => ex.id === nextId);
+                    if (isTacticalArenaExperience(nextExp, nextId)) {
+                      setPlayerTeams((prev) =>
+                        prev ? resizePlayerTeams(prev, players) : createDefaultPlayerTeams(players, 2)
+                      );
+                    } else {
+                      setPlayerTeams(null);
+                    }
+                  }}
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35 cursor-pointer"
                 >
                   <optgroup label="Arrangementer & Pakker (Manuell)">
@@ -585,7 +625,7 @@ export default function EditBookingModal({
                 <button
                   type="button"
                   onClick={() => handlePlayerCountChange(players + 1)}
-                  disabled={players >= 20}
+                  disabled={players >= 64}
                   className="w-8 h-8 flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none text-white rounded-lg border border-zinc-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
@@ -596,23 +636,38 @@ export default function EditBookingModal({
               </span>
             </div>
 
-            {/* Player Names Input List */}
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {Array.from({ length: players }).map((_, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-zinc-500 w-16 text-right">
-                    Spiller {idx + 1}:
-                  </span>
-                  <input
-                    type="text"
-                    value={playerNames[idx] || ""}
-                    onChange={(e) => handlePlayerNameChange(idx, e.target.value)}
-                    placeholder={`Fornavn på deltaker ${idx + 1}...`}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/35"
-                  />
-                </div>
-              ))}
-            </div>
+            {/* Player Names Input List or Tactical Squad Editor */}
+            {isTacticalArena ? (
+              <div className="max-h-96 overflow-y-auto pr-1">
+                <TacticalSquadEditor
+                  variant="admin"
+                  locale="no"
+                  players={players}
+                  playerNames={playerNames}
+                  onPlayerNamesChange={setPlayerNames}
+                  playerTeams={playerTeams}
+                  onPlayerTeamsChange={setPlayerTeams}
+                  leadBookerFirstName={firstName}
+                />
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {Array.from({ length: players }).map((_, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-zinc-500 w-16 text-right">
+                      Spiller {idx + 1}:
+                    </span>
+                    <input
+                      type="text"
+                      value={playerNames[idx] || ""}
+                      onChange={(e) => handlePlayerNameChange(idx, e.target.value)}
+                      placeholder={`Fornavn på deltaker ${idx + 1}...`}
+                      className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-white/35"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <hr className="border-zinc-800/80" />

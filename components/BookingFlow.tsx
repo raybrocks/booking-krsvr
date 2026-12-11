@@ -21,6 +21,8 @@ import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock } from "lucide-
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import { getLanguageInfo } from "@/lib/languages";
 import { toApproxEur } from "@/lib/currency";
+import { isTacticalArenaExperience } from "@/lib/tactical-arena";
+import TacticalSquadEditor from "@/components/TacticalSquadEditor";
 
 const ENGLISH_TERMS_SUMMARY = `Terms & Conditions – KRS VR Arena AS
 
@@ -41,7 +43,7 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
   const {
     step, setStep, experiences, settings, loading,
     selectedDate, setSelectedDate, selectedTime, setSelectedTime,
-    players, setPlayers, playerNames, setPlayerNames, selectedExperience, setSelectedExperience,
+    players, setPlayers, playerNames, setPlayerNames, playerTeams, setPlayerTeams, selectedExperience, setSelectedExperience,
     filterType, setFilterType,
     firstName, setFirstName, lastName, setLastName, email, setEmail, phone, setPhone,
     customerNote, setCustomerNote,
@@ -264,12 +266,28 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                 </button>
                 <div className="text-6xl font-light w-24">{players}</div>
                 <button 
-                  onClick={() => setPlayers(Math.min(10, players + 1))}
+                  onClick={() => setPlayers(Math.min(12, players + 1))}
                   className="w-12 h-12 rounded-full border border-zinc-700 flex items-center justify-center hover:bg-zinc-800 transition-colors"
                 >
                   +
                 </button>
               </div>
+
+              {players > 10 && (
+                <div className="bg-zinc-900/80 border border-zinc-700/80 rounded-2xl p-4 text-sm text-zinc-200 max-w-md mx-auto">
+                  {isEn ? (
+                    <p>
+                      <strong>11–12 players:</strong> Self-service online booking for 11–12 players applies exclusively to{" "}
+                      <strong>Tactical Arena</strong> (up to 10 play simultaneously with smooth rotation).
+                    </p>
+                  ) : (
+                    <p>
+                      <strong>11–12 spillere:</strong> Selvbetjent nettbooking for 11–12 personer gjelder kun{" "}
+                      <strong>Tactical Arena</strong> (opptil 10 spiller samtidig med rullering).
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="bg-zinc-900/50 border border-[#9C39FF]/20 rounded-2xl p-6 text-center max-w-sm mx-auto mb-8 shadow-[0_0_15px_rgba(156,57,255,0.05)]">
                 <div className="text-4xl font-medium text-white mb-1">
@@ -290,18 +308,32 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                 </div>
               </div>
               
-              <div className="bg-[#9C39FF]/10 border border-[#9C39FF]/20 rounded-2xl p-4 md:p-5 text-sm text-zinc-300 space-y-3">
+              <div className="bg-[#9C39FF]/10 border border-[#9C39FF]/20 rounded-2xl p-4 md:p-5 text-sm text-zinc-300 space-y-3 text-left">
                 {isEn ? (
                   <>
                     <p>Price per person decreases automatically for larger groups.</p>
                     <p>
                       <strong>Flexible group size:</strong> You can adjust the number of players right up until arrival. Please check the maximum player limit on your chosen game before arrival.
                     </p>
+                    <p className="text-zinc-400">
+                      <strong>Larger group than a game&apos;s max capacity?</strong>{" "}
+                      <Link href="/en/contact" className="text-white underline underline-offset-2 hover:text-[#c48fff]">
+                        Get in touch with us
+                      </Link>{" "}
+                      to arrange a manual booking with tournament-style rotation, where our gamemaster can recommend a duration tailored to the game and your group size.
+                    </p>
                   </>
                 ) : (
                   <>
                     <p>Prisene er per person og synker for større grupper.</p>
                     <p><strong>Merk:</strong> Du kan justere antall personer helt frem til spillet starter. Vennligst sjekk maks kapasitet på spillet dere velger før ankomst.</p>
+                    <p className="text-zinc-400">
+                      <strong>Er dere flere enn maks antall på spillet?</strong>{" "}
+                      <Link href="/kontakt" className="text-white underline underline-offset-2 hover:text-[#c48fff]">
+                        Ta kontakt med oss
+                      </Link>{" "}
+                      for å sette opp en manuell booking med rullering i turneringsformat, så foreslår vår spillvert en varighet som passer spillet og gruppestørrelsen.
+                    </p>
                   </>
                 )}
               </div>
@@ -435,12 +467,32 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                     : `Ingen opplevelser tilgjengelig for ${players} personer med valgt filter.`}
                 </div>
               )}
+
+              <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 md:p-5 text-sm text-zinc-300">
+                {isEn ? (
+                  <p>
+                    <strong>More people than a game&apos;s max capacity?</strong>{" "}
+                    <Link href="/en/contact" className="text-white underline underline-offset-2 hover:text-[#c48fff]">
+                      Contact us
+                    </Link>{" "}
+                    for a manual booking where players rotate in a tournament format and our gamemaster recommends a duration tailored to the game and group size.
+                  </p>
+                ) : (
+                  <p>
+                    <strong>Flere deltakere enn spillets makskapasitet?</strong>{" "}
+                    <Link href="/kontakt" className="text-white underline underline-offset-2 hover:text-[#c48fff]">
+                      Ta kontakt med oss
+                    </Link>{" "}
+                    for å sette opp en manuell booking der dere rullerer i turneringsformat og vår spillvert foreslår en varighet tilpasset spillet og gruppen.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
           {/* STEP 4: Personal Info */}
           {step === 4 && (
-            <div className="space-y-8 max-w-md mx-auto">
+            <div className={`space-y-8 mx-auto ${isTacticalArenaExperience(selectedExperience) ? "max-w-xl" : "max-w-md"}`}>
               <div>
                 <h2 className="text-3xl font-light tracking-tight mb-2">
                   {isEn ? "Your Contact Details" : "Dine opplysninger"}
@@ -514,29 +566,46 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                     {isEn ? "Who will be playing? (Optional)" : "Hvem skal spille?"}
                   </h3>
                   <p className="text-sm text-zinc-400 mb-4">
-                    {isEn
+                    {isTacticalArenaExperience(selectedExperience)
+                      ? isEn
+                        ? "Enter first names and divide players into 2 or 3 teams (or let the computer randomize teams for you). You can also customize team names or update this later."
+                        : "Fyll inn fornavn og fordel spillerne på 2 eller 3 lag – eller la datamaskinen trekke tilfeldige lag. Du kan også endre lagnavn eller oppdatere dette senere."
+                      : isEn
                       ? "For faster equipment setup in the arena, feel free to enter the first names of the players. You can also add or update names later via the link in your confirmation email."
                       : "For raskere kalibrering i arenaen, ber vi deg fylle inn fornavnet på spillerne. Er ikke alle navnene klare enda? Ikke noe problem – du kan gjerne bare skrive inn et tall (f.eks. \"3\")."}
                   </p>
-                  <div className="space-y-3">
-                    {Array.from({ length: players }).map((_, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <Label className="text-zinc-500 w-20">
-                          {isEn ? `Player ${i + 1}` : `Spiller ${i + 1}`}
-                        </Label>
-                        <Input
-                          placeholder={isEn ? "First name" : "Fornavn"}
-                          value={playerNames[i] || ""}
-                          onChange={(e) => {
-                            const newNames = [...playerNames];
-                            newNames[i] = e.target.value;
-                            setPlayerNames(newNames);
-                          }}
-                          className="flex-1 bg-zinc-950 border-zinc-800 focus-visible:ring-zinc-700 text-sm h-9"
-                        />
-                      </div>
-                    ))}
-                  </div>
+                  {isTacticalArenaExperience(selectedExperience) ? (
+                    <TacticalSquadEditor
+                      variant="public"
+                      locale={locale}
+                      players={players}
+                      playerNames={playerNames}
+                      onPlayerNamesChange={setPlayerNames}
+                      playerTeams={playerTeams}
+                      onPlayerTeamsChange={setPlayerTeams}
+                      leadBookerFirstName={firstName}
+                    />
+                  ) : (
+                    <div className="space-y-3">
+                      {Array.from({ length: players }).map((_, i) => (
+                        <div key={i} className="flex items-center gap-3">
+                          <Label className="text-zinc-500 w-20">
+                            {isEn ? `Player ${i + 1}` : `Spiller ${i + 1}`}
+                          </Label>
+                          <Input
+                            placeholder={isEn ? "First name" : "Fornavn"}
+                            value={playerNames[i] || ""}
+                            onChange={(e) => {
+                              const newNames = [...playerNames];
+                              newNames[i] = e.target.value;
+                              setPlayerNames(newNames);
+                            }}
+                            className="flex-1 bg-zinc-950 border-zinc-800 focus-visible:ring-zinc-700 text-base sm:text-sm h-9"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

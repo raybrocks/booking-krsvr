@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { sendBookingCancellationEmail, sendBookingConfirmationEmail } from '@/lib/email';
 import { sendBookingChangePushNotification } from '@/lib/push';
+import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,6 +36,25 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { id: id },
       include: { experience: true }
     });
+
+    const targetExperienceId = data.experienceId || existingBooking?.experienceId;
+    const targetExperience =
+      targetExperienceId && targetExperienceId !== existingBooking?.experienceId
+        ? await prisma.experience.findUnique({
+            where: { id: targetExperienceId },
+            select: { id: true, name: true, nameEn: true },
+          })
+        : existingBooking?.experience;
+    const targetIsTactical = isTacticalArenaExperience(targetExperience, targetExperienceId);
+
+    if (!targetIsTactical) {
+      data.playerTeams = Prisma.JsonNull;
+    } else if (data.playerTeams !== undefined) {
+      const effectivePlayers =
+        data.players ?? existingBooking?.players ?? (Array.isArray(data.playerNames) ? data.playerNames.length : 1);
+      const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
+      data.playerTeams = normalized ?? Prisma.JsonNull;
+    }
 
     const updatedBooking = await prisma.booking.update({
       where: { id: id },

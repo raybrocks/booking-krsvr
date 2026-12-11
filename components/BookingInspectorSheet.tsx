@@ -18,8 +18,14 @@ import {
   Minus,
   CheckCircle2,
   FileText,
+  Headphones,
 } from "lucide-react";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
+import {
+  ALL_HEADSETS,
+  buildTacticalArenaAssignments,
+  isTacticalArenaExperience,
+} from "@/lib/tactical-arena";
 
 interface BookingInspectorSheetProps {
   booking: any | null;
@@ -31,9 +37,11 @@ interface BookingInspectorSheetProps {
   resendingEmail: boolean;
   copiedAll: boolean;
   copiedNameKey: string | null;
+  disabledHeadsets?: string[];
+  onToggleHeadset?: (headsetId: string) => void;
   onClose: () => void;
   onEditFull: (booking: any) => void;
-  onCopyAllNames: (bookingId: string, names: string[]) => void;
+  onCopyAllNames: (bookingId: string, names: string[], booking?: any) => void;
   onCopySingleName: (key: string, name: string) => void;
   onCopyText: (label: string, text: string) => void;
   onResendConfirmation: (booking: any) => void;
@@ -73,6 +81,8 @@ function BookingInspectorContent({
   resendingEmail,
   copiedAll,
   copiedNameKey,
+  disabledHeadsets = [],
+  onToggleHeadset,
   onClose,
   onEditFull,
   onCopyAllNames,
@@ -145,6 +155,29 @@ function BookingInspectorContent({
 
   const isSystem = booking.bookingType === "system" || booking.email?.includes("system@sperret");
   const validNames: string[] = (booking.playerNames || []).filter((n: string) => n && n.trim() !== "");
+  const isTacticalArena = isTacticalArenaExperience(
+    booking.experience || { id: booking.experienceId, name: experienceName },
+    booking.experienceId
+  );
+  const tacticalAssignments =
+    isTacticalArena && validNames.length > 0
+      ? buildTacticalArenaAssignments(
+          booking.playerNames || [],
+          booking.playerTeams,
+          disabledHeadsets
+        )
+      : [];
+  const tacticalSquadGroups: Array<{ squad: string; members: typeof tacticalAssignments }> = [];
+  if (tacticalAssignments.length > 0) {
+    for (const member of tacticalAssignments) {
+      const lastGroup = tacticalSquadGroups[tacticalSquadGroups.length - 1];
+      if (!lastGroup || lastGroup.squad !== member.squad) {
+        tacticalSquadGroups.push({ squad: member.squad, members: [member] });
+      } else {
+        lastGroup.members.push(member);
+      }
+    }
+  }
   const canCaptureOrCancel = isAuthorizedUncaptured;
   const canRefund =
     ["vipps", "reservation", "full"].includes(booking.paymentType) &&
@@ -353,49 +386,128 @@ function BookingInspectorContent({
                     {validNames.length > 0 && (
                       <button
                         type="button"
-                        onClick={() => onCopyAllNames(booking.id, validNames)}
+                        onClick={() => onCopyAllNames(booking.id, booking.playerNames || validNames, booking)}
                         className="apple-press inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-zinc-200"
                       >
                         {copiedAll ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-400" />
-                            <span className="text-emerald-300">Kopiert alle</span>
+                            <span className="text-emerald-300">Kopiert JSON</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                            <span>Kopier alle</span>
+                            <span>{isTacticalArena ? "Kopier JSON" : "Kopier alle"}</span>
                           </>
                         )}
                       </button>
                     )}
                   </div>
 
-                  <div className="apple-surface rounded-2xl p-3.5">
-                    {validNames.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
-                        {validNames.map((name, idx) => {
-                          const key = `insp-${booking.id}-${idx}`;
-                          const isCopied = copiedNameKey === key;
-                          const cleanName = name.trim();
+                  {isTacticalArena && onToggleHeadset && (
+                    <div className="apple-surface rounded-2xl p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                        <span className="flex items-center gap-1.5">
+                          <Headphones className="w-3.5 h-3.5 text-zinc-400" />
+                          Headset i drift (trykk for å hoppe over defekte)
+                        </span>
+                        <span className="tabular-nums text-zinc-300">
+                          {ALL_HEADSETS.length - disabledHeadsets.length}/{ALL_HEADSETS.length}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {ALL_HEADSETS.map((hs) => {
+                          const isDisabled = disabledHeadsets.includes(hs);
                           return (
                             <button
-                              key={key}
+                              key={hs}
                               type="button"
-                              onClick={() => onCopySingleName(key, cleanName)}
-                              title={`Klikk for å kopiere «${cleanName}»`}
-                              className={`apple-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
-                                isCopied
-                                  ? "bg-emerald-500/20 text-emerald-200"
-                                  : "bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100"
+                              onClick={() => onToggleHeadset(hs)}
+                              className={`apple-press px-2 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
+                                isDisabled
+                                  ? "bg-red-500/15 border-red-500/40 text-red-300 line-through"
+                                  : "bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.08] text-zinc-200"
                               }`}
                             >
-                              <span>{cleanName}</span>
-                              {isCopied && <Check className="w-3 h-3 text-emerald-400" />}
+                              {hs}
                             </button>
                           );
                         })}
                       </div>
+                    </div>
+                  )}
+
+                  <div className="apple-surface rounded-2xl p-3.5">
+                    {validNames.length > 0 ? (
+                      isTacticalArena && tacticalSquadGroups.length > 0 ? (
+                        <div className="space-y-3">
+                          {tacticalSquadGroups.map((group) => (
+                            <div key={group.squad} className="space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                                <span className="font-semibold uppercase tracking-wider text-zinc-300">
+                                  {group.squad}
+                                </span>
+                                <span className="tabular-nums">{group.members.length} spillere</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {group.members.map((player, idx) => {
+                                  const key = `insp-tac-${booking.id}-${group.squad}-${idx}`;
+                                  const isCopied = copiedNameKey === key;
+                                  return (
+                                    <button
+                                      key={key}
+                                      type="button"
+                                      onClick={() => onCopySingleName(key, player.displayName)}
+                                      title={`Klikk for å kopiere «${player.displayName}»`}
+                                      className={`apple-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
+                                        isCopied
+                                          ? "bg-emerald-500/20 text-emerald-200"
+                                          : "bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100"
+                                      }`}
+                                    >
+                                      <span>{player.displayName}</span>
+                                      <span
+                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                          player.preferredHeadset
+                                            ? "bg-black/40 text-zinc-300"
+                                            : "bg-amber-500/15 text-amber-300"
+                                        }`}
+                                      >
+                                        {player.preferredHeadset || "Rullerer"}
+                                      </span>
+                                      {isCopied && <Check className="w-3 h-3 text-emerald-400" />}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {validNames.map((name, idx) => {
+                            const key = `insp-${booking.id}-${idx}`;
+                            const isCopied = copiedNameKey === key;
+                            const cleanName = name.trim();
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => onCopySingleName(key, cleanName)}
+                                title={`Klikk for å kopiere «${cleanName}»`}
+                                className={`apple-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
+                                  isCopied
+                                    ? "bg-emerald-500/20 text-emerald-200"
+                                    : "bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100"
+                                }`}
+                              >
+                                <span>{cleanName}</span>
+                                {isCopied && <Check className="w-3 h-3 text-emerald-400" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )
                     ) : (
                       <p className="text-xs text-amber-300">
                         Ingen spillernavn registrert ennå ({booking.reminderCount > 0 ? `${booking.reminderCount}x purret` : "ikke purret"}).

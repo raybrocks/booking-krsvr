@@ -27,7 +27,16 @@ import {
   Search,
   ArrowUpDown,
   Lock,
+  Headphones,
+  ChevronDown,
 } from "lucide-react";
+import {
+  ALL_HEADSETS,
+  buildTacticalArenaAssignments,
+  buildTacticalArenaExportJson,
+  isTacticalArenaExperience,
+  normalizeDisabledHeadsets,
+} from "@/lib/tactical-arena";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
 import SettingsManager from "./SettingsManager";
@@ -210,6 +219,8 @@ export default function AdminDashboard() {
   const [pricingTiers, setPricingTiers] = useState<Record<string, number> | undefined>(undefined);
   const [specialHours, setSpecialHours] = useState<Record<string, string[]>>({});
   const [closedDayNotes, setClosedDayNotes] = useState<Record<string, string>>({});
+  const [disabledHeadsets, setDisabledHeadsets] = useState<string[]>([]);
+  const [headsetPanelOpen, setHeadsetPanelOpen] = useState(false);
   const fetchDataRef = useRef<(() => Promise<void>) | null>(null);
 
   // Modals & Inspector
@@ -279,29 +290,75 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleCopyPlayerNames = async (bookingId: string, names: string[]) => {
+  const handleCopyPlayerNames = async (bookingId: string, names: string[], bookingObj?: any) => {
     const validNames = (names || []).map((n) => (n || "").trim()).filter((n) => n.length > 0);
     if (validNames.length === 0) {
       toast.error("Ingen navn å kopiere");
       return;
     }
 
-    const jsonOutput = JSON.stringify(
-      validNames.map((name) => ({ displayName: name })),
-      null,
-      2
-    );
+    const expObj = bookingObj?.experience || experiencesList.find((e) => e.id === bookingObj?.experienceId);
+    const isTactical = bookingObj
+      ? isTacticalArenaExperience(expObj, bookingObj.experienceId)
+      : false;
+
+    const exportPayload = isTactical
+      ? buildTacticalArenaExportJson(names, bookingObj?.playerTeams, disabledHeadsets)
+      : validNames.map((name) => ({ displayName: name }));
+
+    const jsonOutput = JSON.stringify(exportPayload, null, 2);
 
     try {
       await copyTextToClipboard(jsonOutput);
       setCopiedBookingId(bookingId);
-      toast.success(`Kopierte ${validNames.length} navn i JSON-format`);
+      if (isTactical) {
+        const fixedCount = exportPayload.filter((p: any) => Boolean(p.preferredHeadset)).length;
+        const rotatingCount = exportPayload.length - fixedCount;
+        toast.success(
+          rotatingCount > 0
+            ? `Kopierte ${exportPayload.length} spillere for Tactical Arena (${fixedCount} faste, ${rotatingCount} rullerer)`
+            : `Kopierte ${exportPayload.length} spillere for Tactical Arena`
+        );
+      } else {
+        toast.success(`Kopierte ${validNames.length} navn i JSON-format`);
+      }
       setTimeout(() => {
         setCopiedBookingId((prev) => (prev === bookingId ? null : prev));
       }, 2000);
     } catch (err) {
       console.error("Feil ved kopiering:", err);
       toast.error("Kunne ikke kopiere til utklippstavle");
+    }
+  };
+
+  const handleToggleHeadset = async (headsetId: string) => {
+    const previous = disabledHeadsets;
+    const isCurrentlyDisabled = previous.includes(headsetId);
+    const optimistic = normalizeDisabledHeadsets(
+      isCurrentlyDisabled
+        ? previous.filter((h) => h !== headsetId)
+        : [...previous, headsetId]
+    );
+    setDisabledHeadsets(optimistic);
+
+    try {
+      const res = await fetch("/api/admin/headsets", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ disabledHeadsets: optimistic }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      const data = await res.json();
+      setDisabledHeadsets(normalizeDisabledHeadsets(data?.disabledHeadsets));
+      toast.success(
+        isCurrentlyDisabled
+          ? `${headsetId} satt tilbake i drift`
+          : `${headsetId} markert ute av drift`
+      );
+    } catch (err) {
+      console.error("Failed to toggle headset status:", err);
+      setDisabledHeadsets(previous);
+      toast.error(`Kunne ikke oppdatere status for ${headsetId}`);
     }
   };
 
@@ -439,11 +496,12 @@ export default function AdminDashboard() {
 
     const fetchData = async () => {
       try {
-        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes] = await Promise.all([
+        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes, headsetsRes] = await Promise.all([
           fetch("/api/admin/bookings"),
           fetch("/api/experiences?include_test=true"),
           fetch("/api/settings"),
           fetch("/api/admin/closed-notes"),
+          fetch("/api/admin/headsets"),
         ]);
 
         if (bookingsRes.ok) {
@@ -506,6 +564,11 @@ export default function AdminDashboard() {
               ? notesPayload.notes
               : {}
           );
+        }
+
+        if (headsetsRes.ok) {
+          const headsetsPayload = await headsetsRes.json();
+          setDisabledHeadsets(normalizeDisabledHeadsets(headsetsPayload?.disabledHeadsets));
         }
 
         fetchInquiriesCount();
@@ -1048,6 +1111,18 @@ export default function AdminDashboard() {
     }
 
     const expTitle = experiencesMap[booking.experienceId] || booking.experienceId;
+    const isTacticalBooking = isTacticalArenaExperience(
+      booking.experience || { id: booking.experienceId, name: expTitle },
+      booking.experienceId
+    );
+    const tacticalAssignments =
+      isTacticalBooking && validNames.length > 0
+        ? buildTacticalArenaAssignments(
+            booking.playerNames || [],
+            booking.playerTeams,
+            disabledHeadsets
+          )
+        : [];
     const weekday = getNorwegianWeekday(booking.date);
     const { monthUpper, dayNumber } = getDateBadgeParts(booking.date);
     const timeRange = getBookingTimeRange(booking.time, booking.duration);
@@ -1143,13 +1218,17 @@ export default function AdminDashboard() {
           {/* Quick Arena Name Copy Strip */}
           {validNames.length > 0 ? (
             <div
-              className="flex flex-wrap items-center gap-1.5 pt-1"
+              className="flex flex-wrap items-center gap-1.5 pt-1 min-w-0"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                onClick={() => handleCopyPlayerNames(booking.id, validNames)}
-                title="Kopier alle navn i JSON-format"
+                onClick={() => handleCopyPlayerNames(booking.id, booking.playerNames || validNames, booking)}
+                title={
+                  isTacticalBooking
+                    ? "Kopier spillere, lag og headset (VR1–VR10) i Tactical Arena JSON-format"
+                    : "Kopier alle navn i JSON-format"
+                }
                 className="apple-press inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200"
               >
                 {copiedBookingId === booking.id ? (
@@ -1160,7 +1239,7 @@ export default function AdminDashboard() {
                 ) : (
                   <>
                     <Copy className="w-3 h-3 text-zinc-400" />
-                    <span>Kopier alle</span>
+                    <span>{isTacticalBooking ? "Kopier JSON" : "Kopier alle"}</span>
                   </>
                 )}
               </button>
@@ -1169,27 +1248,55 @@ export default function AdminDashboard() {
                   ({validNames.length}/{booking.players})
                 </span>
               )}
-              {validNames.map((rawName, idx) => {
-                const cleanName = rawName.trim();
-                const key = `${booking.id}-${idx}`;
-                const isCopied = copiedNameKey === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleCopySingleName(key, cleanName)}
-                    title={`Klikk for å kopiere «${cleanName}»`}
-                    className={`apple-press inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md transition-colors ${
-                      isCopied
-                        ? "bg-emerald-500/20 text-emerald-200 font-medium"
-                        : "bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200"
-                    }`}
-                  >
-                    <span>{cleanName}</span>
-                    {isCopied && <Check className="w-2.5 h-2.5 text-emerald-400" />}
-                  </button>
-                );
-              })}
+              {isTacticalBooking && tacticalAssignments.length > 0
+                ? tacticalAssignments.map((player, idx) => {
+                    const key = `${booking.id}-tac-${idx}`;
+                    const isCopied = copiedNameKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleCopySingleName(key, player.displayName)}
+                        title={`Klikk for å kopiere «${player.displayName}» (${player.squad}${player.preferredHeadset ? ` · ${player.preferredHeadset}` : " · Rullerer"})`}
+                        className={`apple-press inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md transition-colors ${
+                          isCopied
+                            ? "bg-emerald-500/20 text-emerald-200 font-medium"
+                            : "bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200"
+                        }`}
+                      >
+                        <span>{player.displayName}</span>
+                        <span
+                          className={`text-[10px] font-mono ${
+                            player.preferredHeadset ? "text-zinc-400" : "text-amber-300"
+                          }`}
+                        >
+                          {player.preferredHeadset ? player.preferredHeadset : "Rull"}
+                        </span>
+                        {isCopied && <Check className="w-2.5 h-2.5 text-emerald-400" />}
+                      </button>
+                    );
+                  })
+                : validNames.map((rawName, idx) => {
+                    const cleanName = rawName.trim();
+                    const key = `${booking.id}-${idx}`;
+                    const isCopied = copiedNameKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleCopySingleName(key, cleanName)}
+                        title={`Klikk for å kopiere «${cleanName}»`}
+                        className={`apple-press inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md transition-colors ${
+                          isCopied
+                            ? "bg-emerald-500/20 text-emerald-200 font-medium"
+                            : "bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200"
+                        }`}
+                      >
+                        <span>{cleanName}</span>
+                        {isCopied && <Check className="w-2.5 h-2.5 text-emerald-400" />}
+                      </button>
+                    );
+                  })}
             </div>
           ) : missingNames ? (
             <div className="text-[11px] font-medium text-amber-300 pt-0.5">
@@ -1834,6 +1941,59 @@ export default function AdminDashboard() {
                 </div>
               )}
 
+              {activeTab === "upcoming" && (
+                <div className="apple-surface rounded-2xl px-4 py-3 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setHeadsetPanelOpen((o) => !o)}
+                    className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Headphones className="w-4 h-4 text-zinc-400 shrink-0" />
+                      <span className="text-xs font-medium text-zinc-200 truncate">
+                        VR-headset (VR1–VR10):{" "}
+                        <span className={disabledHeadsets.length > 0 ? "text-amber-300" : "text-zinc-400"}>
+                          {ALL_HEADSETS.length - disabledHeadsets.length}/{ALL_HEADSETS.length} aktive
+                          {disabledHeadsets.length > 0 ? ` · ${disabledHeadsets.join(", ")} ute` : ""}
+                        </span>
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform ${
+                        headsetPanelOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {headsetPanelOpen && (
+                    <div className="space-y-2 pt-1 border-t border-white/[0.06]">
+                      <p className="text-[11px] text-zinc-400">
+                        Trykk på et headset for å markere det ute av drift. Defekte headset hoppes over automatisk ved «Kopier JSON» for Tactical Arena.
+                      </p>
+                      <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                        {ALL_HEADSETS.map((hs) => {
+                          const isDisabled = disabledHeadsets.includes(hs);
+                          return (
+                            <button
+                              key={hs}
+                              type="button"
+                              onClick={() => handleToggleHeadset(hs)}
+                              className={`apple-press px-2 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                                isDisabled
+                                  ? "bg-red-500/15 border-red-500/40 text-red-300 line-through"
+                                  : "bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.08] text-zinc-200"
+                              }`}
+                            >
+                              {hs}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {(() => {
                 const bookingEntries: ScheduleListEntry[] = filteredAndSortedBookings.map((booking) => ({
                   kind: "booking",
@@ -2170,6 +2330,8 @@ export default function AdminDashboard() {
         resendingEmail={!!inspectedBooking && resendingEmailId === inspectedBooking.id}
         copiedAll={!!inspectedBooking && copiedBookingId === inspectedBooking.id}
         copiedNameKey={copiedNameKey}
+        disabledHeadsets={disabledHeadsets}
+        onToggleHeadset={handleToggleHeadset}
         onClose={() => setInspectedBookingId(null)}
         onEditFull={(b) => setEditingBooking(b)}
         onCopyAllNames={handleCopyPlayerNames}
@@ -2212,6 +2374,7 @@ export default function AdminDashboard() {
         }}
         experiences={experiencesList}
         pricingTiers={pricingTiers}
+        disabledHeadsets={disabledHeadsets}
       />
 
       {/* Review Request Modal */}

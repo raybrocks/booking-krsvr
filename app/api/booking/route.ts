@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
 import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
+import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
 
 export async function POST(req: NextRequest) {
   try {
@@ -78,6 +80,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Time slot is blocked or already booked.' }, { status: 409 });
     }
 
+    const targetExperience = await prisma.experience.findUnique({
+      where: { id: data.experienceId },
+      select: { id: true, name: true, nameEn: true },
+    });
+    const isTactical = isTacticalArenaExperience(targetExperience, data.experienceId);
+    const normalizedTeams =
+      isTactical && data.playerTeams
+        ? normalizePlayerTeams(data.playerTeams, Number(data.players) || 0)
+        : null;
+    const playerTeamsDbValue = normalizedTeams ?? Prisma.JsonNull;
+
     if (existing) {
       // Allow re-booking if previous slot holder was cancelled or terminated
       if (existing.status.toLowerCase() === 'cancelled' || existing.status.toLowerCase() === 'terminated') {
@@ -104,6 +117,7 @@ export async function POST(req: NextRequest) {
               experienceId: data.experienceId,
               players: data.players,
               playerNames: data.playerNames || [],
+              playerTeams: playerTeamsDbValue,
               firstName: data.firstName,
               lastName: data.lastName,
               email: data.email,
@@ -147,6 +161,7 @@ export async function POST(req: NextRequest) {
               experienceId: data.experienceId,
               players: data.players,
               playerNames: data.playerNames || [],
+              playerTeams: playerTeamsDbValue,
               firstName: data.firstName,
               lastName: data.lastName,
               email: data.email,
@@ -185,6 +200,7 @@ export async function POST(req: NextRequest) {
         time: targetTime,
         players: data.players,
         playerNames: data.playerNames || [],
+        playerTeams: playerTeamsDbValue,
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,

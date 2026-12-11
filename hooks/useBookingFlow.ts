@@ -4,6 +4,12 @@ import { toast } from "sonner";
 import { localizeExperience } from "@/lib/i18n";
 import { isVippsTestExperience } from "@/lib/experiences";
 import {
+  PlayerTeamsConfig,
+  createDefaultPlayerTeams,
+  isTacticalArenaExperience,
+  resizePlayerTeams,
+} from "@/lib/tactical-arena";
+import {
   SeasonalPeriod,
   SeasonalSchedules,
   getAvailableTimesForDate,
@@ -64,6 +70,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [players, setPlayers] = useState<number>(5);
   const [playerNames, setPlayerNames] = useState<string[]>(Array(5).fill(""));
+  const [playerTeams, setPlayerTeams] = useState<PlayerTeamsConfig | null>(null);
   const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null);
   const [filterType, setFilterType] = useState<string>("All");
   
@@ -228,6 +235,26 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [step]);
+
+  useEffect(() => {
+    setPlayerNames((prev) => {
+      if (prev.length === players) return prev;
+      if (prev.length < players) {
+        return [...prev, ...Array(players - prev.length).fill("")];
+      }
+      return prev.slice(0, players);
+    });
+    if (isTacticalArenaExperience(selectedExperience)) {
+      setPlayerTeams((prev) =>
+        prev ? resizePlayerTeams(prev, players) : createDefaultPlayerTeams(players, 2)
+      );
+    } else {
+      setPlayerTeams(null);
+    }
+    if (selectedExperience && selectedExperience.maxPlayers < players) {
+      setSelectedExperience(null);
+    }
+  }, [players, selectedExperience]);
 
   const availableTimes = useMemo(() => {
     if (!selectedDate || !settings) return [];
@@ -426,6 +453,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
           time: selectedTime,
           players,
           playerNames: playerNames.slice(0, players),
+          playerTeams: isTacticalArenaExperience(selectedExperience) ? playerTeams : null,
           firstName, lastName, email, phone,
           internalNotes: customerNote.trim() !== '' ? customerNote : undefined,
           acceptedTerms, acceptedNewsletter,
@@ -526,7 +554,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   return {
     step, setStep, experiences, settings, loading,
     selectedDate, setSelectedDate, selectedTime, setSelectedTime,
-    players, setPlayers, playerNames, setPlayerNames, selectedExperience, setSelectedExperience,
+    players, setPlayers, playerNames, setPlayerNames, playerTeams, setPlayerTeams, selectedExperience, setSelectedExperience,
     filterType, setFilterType,
     firstName, setFirstName, lastName, setLastName, email, setEmail, phone, setPhone,
     customerNote, setCustomerNote,
