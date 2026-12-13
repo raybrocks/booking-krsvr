@@ -283,7 +283,7 @@ export default function AdminPushNotificationManager() {
       {isSupported === false && (
         <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-xl text-xs text-red-300 flex items-center gap-3">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>Nettleseren din støtter dessverre ikke Web Push API. Bruk Safari på iOS 16.4+ (som Hjem-skjerm app) eller Chrome/Edge.</span>
+          <span>Nettleseren din støtter dessverre ikke Web Push API. Bruk Chrome/Edge/Firefox på Android, Safari på iOS 16.4+ (som Hjem-skjerm app), eller Chrome/Edge på PC/Mac.</span>
         </div>
       )}
 

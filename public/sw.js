@@ -1,4 +1,4 @@
-// Service Worker for KRS VR Arena Web Push Notifications (iOS PWA & Desktop)
+// Service Worker for KRS VR Arena Web Push Notifications (Android, iOS PWA & Desktop)
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -21,8 +21,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Ny booking – KRS VR Arena';
   const options = {
     body: data.body || 'En ny booking er registrert i systemet.',
-    icon: data.icon || '/krsvrarena_logo_sort.png',
-    badge: data.badge || '/krsvrarena_logo_sort.png',
+    icon: data.icon || '/icon-192.png',
+    badge: data.badge || '/push-badge-96.png',
     data: {
       url: data.url || '/admin',
       bookingId: data.bookingId,
