@@ -13,18 +13,63 @@ export const ALL_HEADSETS = [
 
 export type HeadsetId = (typeof ALL_HEADSETS)[number];
 
-export const DEFAULT_SQUAD_NAMES = ["ALFA", "BRAVO", "CHARLIE"] as const;
+export const DEFAULT_SQUAD_NAMES = [
+  "ALFA",
+  "BRAVO",
+  "CHARLIE",
+  "DELTA",
+  "ECHO",
+  "FOXTROT",
+  "GOLF",
+  "HOTEL",
+  "INDIA",
+  "JULIET",
+  "KILO",
+  "LIMA",
+] as const;
+
 export const DISABLED_HEADSETS_SETTING_KEY = "disabled_headsets";
 export const TACTICAL_ARENA_EXPERIENCE_ID = "ztiASgjjGIQsoUXCdNIk";
 export const TACTICAL_ARENA_ONLINE_MAX_PLAYERS = 12;
 
-export type TacticalSquadCount = 2 | 3;
+export const MANUAL_ARRANGEMENT_IDS = [
+  "teambuilding",
+  "bursdag",
+  "utdrikningslag",
+  "julebord",
+  "vr-on-site",
+  "arrangement",
+] as const;
+
+export const MIN_SQUAD_COUNT = 2;
+export const MAX_SQUAD_COUNT = 20;
+
+export type TacticalSquadCount = number;
+export type PlayerHeadsetOverride = "fixed" | "rotating";
 
 export type PlayerTeamsConfig = {
-  squadCount: TacticalSquadCount;
+  enabled?: boolean;
+  readyForRoster?: boolean;
+  squadCount: number;
   squadNames: string[];
   assignments: number[];
+  headsetOverrides?: Record<string, PlayerHeadsetOverride>;
+  prepReminderDates?: string[];
 };
+
+export function getDefaultSquadName(index: number): string {
+  if (index >= 0 && index < DEFAULT_SQUAD_NAMES.length) {
+    return DEFAULT_SQUAD_NAMES[index];
+  }
+  return `LAG ${index + 1}`;
+}
+
+export function clampSquadCount(raw: unknown, maxCount: number = MAX_SQUAD_COUNT): number {
+  const safeMax = Math.max(MIN_SQUAD_COUNT, Math.min(MAX_SQUAD_COUNT, Math.floor(maxCount) || MAX_SQUAD_COUNT));
+  const num = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(num)) return MIN_SQUAD_COUNT;
+  return Math.max(MIN_SQUAD_COUNT, Math.min(safeMax, Math.floor(num)));
+}
 
 export type TacticalArenaExportPlayer = {
   displayName: string;
@@ -58,6 +103,86 @@ export function isTacticalArenaExperience(
   return candidates.some(
     (c) => typeof c === "string" && c.toLowerCase().includes("tactical arena")
   );
+}
+
+/**
+ * Returns true if the booking or experience is one of the 6 manual arrangement types.
+ */
+export function isManualArrangementExperience(
+  exp?: ExperienceLike | null,
+  experienceId?: string | null
+): boolean {
+  const id = (exp?.id || experienceId || "").trim();
+  return (MANUAL_ARRANGEMENT_IDS as readonly string[]).includes(id);
+}
+
+/**
+ * Single source of truth for whether the Tactical Arena squad & headset module
+ * is active on a booking.
+ * - Always true for Tactical Arena.
+ * - For the 6 manual arrangement types: true only when `rawTeams.enabled === true`
+ *   (legacy rows with `playerTeams === null` return false unless enabled in admin).
+ */
+export function isSquadModuleEnabled(
+  exp?: ExperienceLike | null,
+  experienceId?: string | null,
+  rawTeams?: unknown
+): boolean {
+  if (isTacticalArenaExperience(exp, experienceId)) return true;
+  if (!isManualArrangementExperience(exp, experienceId)) return false;
+  if (!rawTeams || typeof rawTeams !== "object" || Array.isArray(rawTeams)) {
+    return false;
+  }
+  return (rawTeams as Record<string, unknown>).enabled === true;
+}
+
+/**
+ * Returns true when a manual arrangement has squad mode active and is still waiting
+ * for admin to configure squad count and mark it ready for the customer.
+ */
+export function isManualArrangementAwaitingPrep(
+  exp?: ExperienceLike | null,
+  experienceId?: string | null,
+  rawTeams?: unknown
+): boolean {
+  if (!isManualArrangementExperience(exp, experienceId)) return false;
+  if (!isSquadModuleEnabled(exp, experienceId, rawTeams)) return false;
+  return (rawTeams as Record<string, unknown>).readyForRoster !== true;
+}
+
+/**
+ * Returns true when the customer-facing or full squad editor should be shown
+ * for a booking (always true for Tactical Arena; true for manual arrangements once
+ * `enabled === true && readyForRoster === true`).
+ */
+export function isRosterSquadEditorReady(
+  exp?: ExperienceLike | null,
+  experienceId?: string | null,
+  rawTeams?: unknown
+): boolean {
+  if (isTacticalArenaExperience(exp, experienceId)) return true;
+  if (!isManualArrangementExperience(exp, experienceId)) return false;
+  if (!isSquadModuleEnabled(exp, experienceId, rawTeams)) return false;
+  return (rawTeams as Record<string, unknown>).readyForRoster === true;
+}
+
+export function createDefaultManualArrangementTeams(
+  playerCount: number,
+  options?: {
+    enabled?: boolean;
+    readyForRoster?: boolean;
+    squadCount?: number;
+  }
+): PlayerTeamsConfig {
+  const squadCount = clampSquadCount(options?.squadCount ?? 2);
+  const squadNames = Array.from({ length: squadCount }, (_, i) => getDefaultSquadName(i));
+  return {
+    enabled: options?.enabled ?? true,
+    readyForRoster: options?.readyForRoster ?? false,
+    squadCount,
+    squadNames,
+    assignments: getBalancedContiguousAssignments(playerCount, squadCount),
+  };
 }
 
 /**
@@ -114,10 +239,11 @@ export function createDefaultPlayerTeams(
   playerCount: number,
   squadCount: TacticalSquadCount = 2
 ): PlayerTeamsConfig {
+  const safeSquadCount = clampSquadCount(squadCount);
   return {
-    squadCount,
-    squadNames: DEFAULT_SQUAD_NAMES.slice(0, squadCount).map((n) => n),
-    assignments: getBalancedContiguousAssignments(playerCount, squadCount),
+    squadCount: safeSquadCount,
+    squadNames: Array.from({ length: safeSquadCount }, (_, i) => getDefaultSquadName(i)),
+    assignments: getBalancedContiguousAssignments(playerCount, safeSquadCount),
   };
 }
 
@@ -130,7 +256,63 @@ function sanitizeSquadNames(
   for (let i = 0; i < squadCount; i++) {
     const raw = arr[i];
     const trimmed = typeof raw === "string" ? raw.trim().slice(0, 24) : "";
-    result.push(trimmed || DEFAULT_SQUAD_NAMES[i]);
+    result.push(trimmed || getDefaultSquadName(i));
+  }
+  return result;
+}
+
+function sanitizeHeadsetOverrides(
+  rawOverrides: unknown,
+  playerCount: number
+): Record<string, PlayerHeadsetOverride> | undefined {
+  if (!rawOverrides || typeof rawOverrides !== "object" || Array.isArray(rawOverrides)) {
+    return undefined;
+  }
+  const clean: Record<string, PlayerHeadsetOverride> = {};
+  for (const [key, val] of Object.entries(rawOverrides as Record<string, unknown>)) {
+    const idx = Number(key);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= playerCount) continue;
+    if (val === "fixed" || val === "rotating") {
+      clean[String(idx)] = val;
+    }
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined;
+}
+
+function sanitizePrepReminderDates(rawDates: unknown): string[] | undefined {
+  if (!Array.isArray(rawDates)) return undefined;
+  const set = new Set<string>();
+  for (const d of rawDates) {
+    if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) {
+      set.add(d.trim());
+    }
+  }
+  const list = Array.from(set).sort();
+  return list.length > 0 ? list : undefined;
+}
+
+function attachTeamMetadata(
+  base: PlayerTeamsConfig,
+  source: Record<string, unknown> | PlayerTeamsConfig | null | undefined,
+  playerCount: number
+): PlayerTeamsConfig {
+  const result: PlayerTeamsConfig = { ...base };
+  if (source && typeof source === "object") {
+    const src = source as Record<string, unknown>;
+    if (typeof src.enabled === "boolean") {
+      result.enabled = src.enabled;
+    }
+    if (typeof src.readyForRoster === "boolean") {
+      result.readyForRoster = src.readyForRoster;
+    }
+    const overrides = sanitizeHeadsetOverrides(src.headsetOverrides, playerCount);
+    if (overrides) {
+      result.headsetOverrides = overrides;
+    }
+    const prepDates = sanitizePrepReminderDates(src.prepReminderDates);
+    if (prepDates) {
+      result.prepReminderDates = prepDates;
+    }
   }
   return result;
 }
@@ -147,7 +329,7 @@ export function normalizePlayerTeams(
     return null;
   }
   const obj = raw as Record<string, unknown>;
-  const squadCount: TacticalSquadCount = obj.squadCount === 3 ? 3 : 2;
+  const squadCount = clampSquadCount(obj.squadCount);
   const squadNames = sanitizeSquadNames(obj.squadNames, squadCount);
   const safeCount = Math.max(0, playerCount);
 
@@ -163,16 +345,20 @@ export function normalizePlayerTeams(
     }
   }
 
-  return {
-    squadCount,
-    squadNames,
-    assignments,
-  };
+  return attachTeamMetadata(
+    {
+      squadCount,
+      squadNames,
+      assignments,
+    },
+    obj,
+    safeCount
+  );
 }
 
 /**
  * Resizes an existing squad configuration when player count changes,
- * keeping existing squad names and assignments intact and balancing new slots.
+ * keeping existing squad names, metadata, and assignments intact and balancing new slots.
  */
 export function resizePlayerTeams(
   current: PlayerTeamsConfig | null | undefined,
@@ -182,9 +368,9 @@ export function resizePlayerTeams(
   if (!current) {
     return createDefaultPlayerTeams(safeCount, 2);
   }
-  const squadCount: TacticalSquadCount = current.squadCount === 3 ? 3 : 2;
+  const squadCount = clampSquadCount(current.squadCount);
   const squadNames = sanitizeSquadNames(current.squadNames, squadCount);
-  const nextAssignments = current.assignments
+  const nextAssignments = (Array.isArray(current.assignments) ? current.assignments : [])
     .slice(0, safeCount)
     .map((v) => (v >= 0 && v < squadCount ? v : 0));
 
@@ -192,28 +378,33 @@ export function resizePlayerTeams(
     nextAssignments.push(pickSmallestSquad(nextAssignments, squadCount));
   }
 
-  return {
-    squadCount,
-    squadNames,
-    assignments: nextAssignments,
-  };
+  return attachTeamMetadata(
+    {
+      squadCount,
+      squadNames,
+      assignments: nextAssignments,
+    },
+    current,
+    safeCount
+  );
 }
 
 /**
- * Changes between 2 and 3 squads while preserving squad names and redistributing
- * players cleanly if any player was assigned to the removed 3rd squad.
+ * Changes squad count (2..20) while preserving squad names, metadata, and redistributing
+ * players cleanly if any player was assigned to a removed squad.
  */
 export function changeSquadCount(
   current: PlayerTeamsConfig | null | undefined,
-  nextSquadCount: TacticalSquadCount,
+  nextSquadCountRaw: TacticalSquadCount,
   playerCount: number
 ): PlayerTeamsConfig {
+  const nextSquadCount = clampSquadCount(nextSquadCountRaw);
   const safeCount = Math.max(0, playerCount);
   const baseNames = Array.isArray(current?.squadNames) ? current.squadNames : [];
   const squadNames: string[] = [];
   for (let i = 0; i < nextSquadCount; i++) {
     const existing = typeof baseNames[i] === "string" ? baseNames[i].trim().slice(0, 24) : "";
-    squadNames.push(existing || DEFAULT_SQUAD_NAMES[i]);
+    squadNames.push(existing || getDefaultSquadName(i));
   }
 
   const prevAssignments = Array.isArray(current?.assignments) ? current.assignments : [];
@@ -227,23 +418,27 @@ export function changeSquadCount(
     }
   }
 
-  return {
-    squadCount: nextSquadCount,
-    squadNames,
-    assignments: nextAssignments,
-  };
+  return attachTeamMetadata(
+    {
+      squadCount: nextSquadCount,
+      squadNames,
+      assignments: nextAssignments,
+    },
+    current,
+    safeCount
+  );
 }
 
 /**
  * Randomly distributes all `playerCount` players evenly across the configured squads
- * using Fisher-Yates shuffle while preserving squadCount and custom squadNames.
+ * using Fisher-Yates shuffle while preserving squadCount, custom squadNames, and metadata.
  */
 export function randomizePlayerTeams(
   playerCount: number,
   current?: PlayerTeamsConfig | null
 ): PlayerTeamsConfig {
   const safeCount = Math.max(0, playerCount);
-  const squadCount: TacticalSquadCount = current?.squadCount === 3 ? 3 : 2;
+  const squadCount = clampSquadCount(current?.squadCount);
   const squadNames = sanitizeSquadNames(current?.squadNames, squadCount);
 
   const indices = Array.from({ length: safeCount }, (_, i) => i);
@@ -257,16 +452,20 @@ export function randomizePlayerTeams(
     assignments[playerIdx] = orderIdx % squadCount;
   });
 
-  return {
-    squadCount,
-    squadNames,
-    assignments,
-  };
+  return attachTeamMetadata(
+    {
+      squadCount,
+      squadNames,
+      assignments,
+    },
+    current,
+    safeCount
+  );
 }
 
 /**
- * Trims player names, removes empty entries, and keeps squad assignments aligned
- * with the surviving named players (used when public Manage Booking compacts blanks).
+ * Trims player names, removes empty entries, keeps squad assignments and headsetOverrides aligned
+ * with the surviving named players, and preserves booking metadata flags.
  */
 export function compactPlayerNamesAndTeams(
   rawNames: string[],
@@ -277,13 +476,19 @@ export function compactPlayerNamesAndTeams(
 
   const playerNames: string[] = [];
   const compactedAssignments: number[] = [];
+  const compactedOverrides: Record<string, PlayerHeadsetOverride> = {};
 
   for (let i = 0; i < normalizedInputNames.length; i++) {
     const trimmed = typeof normalizedInputNames[i] === "string" ? normalizedInputNames[i].trim() : "";
     if (!trimmed) continue;
+    const newIndex = playerNames.length;
     playerNames.push(trimmed);
     if (normalizedTeams) {
       compactedAssignments.push(normalizedTeams.assignments[i] ?? 0);
+      const ov = normalizedTeams.headsetOverrides?.[String(i)];
+      if (ov) {
+        compactedOverrides[String(newIndex)] = ov;
+      }
     }
   }
 
@@ -295,9 +500,13 @@ export function compactPlayerNamesAndTeams(
     playerNames,
     playerTeams: normalizePlayerTeams(
       {
+        enabled: normalizedTeams.enabled,
+        readyForRoster: normalizedTeams.readyForRoster,
+        prepReminderDates: normalizedTeams.prepReminderDates,
         squadCount: normalizedTeams.squadCount,
         squadNames: normalizedTeams.squadNames,
         assignments: compactedAssignments,
+        headsetOverrides: compactedOverrides,
       },
       playerNames.length
     ),
@@ -308,9 +517,11 @@ export function compactPlayerNamesAndTeams(
  * Computes deterministic Tactical Arena squad ordering and VR1–VR10 headset assignments.
  * - Falls back to evenly splitting players across ALFA / BRAVO if `playerTeams` is missing.
  * - Skips headsets listed in `disabledHeadsets`.
- * - When total players exceed available headsets, removes fixed headset from the trailing
- *   player(s) in the largest squad(s) repeatedly until fixed count <= available headsets.
- * - Assigns remaining available headsets sequentially in squad order (ALFA -> BRAVO -> CHARLIE).
+ * - For 2 squads: assigns fixed headsets up to `availableCount`; when overflowing, removes fixed
+ *   headsets from the trailing player(s) of the largest squad(s) repeatedly.
+ * - For 3+ squads:
+ *   - If total named players <= `availableCount`, players default to fixed headsets unless overridden to `"rotating"`.
+ *   - If total named players > `availableCount`, all players default to rotating unless overridden to `"fixed"`.
  */
 export function buildTacticalArenaAssignments(
   rawNames: string[],
@@ -357,7 +568,47 @@ export function buildTacticalArenaAssignments(
   const availableHeadsets = ALL_HEADSETS.filter((h) => !disabledSet.has(h));
   const availableCount = availableHeadsets.length;
 
-  // Determine how many players per squad get a fixed headset.
+  const result: TacticalArenaAssignedPlayer[] = [];
+  let headsetCursor = 0;
+
+  if (squadCount >= 3) {
+    const defaultIsFixed = validPlayers.length <= availableCount;
+    const overrides = normalized?.headsetOverrides || {};
+
+    for (let s = 0; s < squadCount; s++) {
+      const members = grouped[s];
+      const squadLabel = (squadNames[s] || getDefaultSquadName(s)).trim() || getDefaultSquadName(s);
+
+      members.forEach((member) => {
+        const ov = overrides[String(member.playerIndex)];
+        const wantsFixed = ov === "fixed" ? true : ov === "rotating" ? false : defaultIsFixed;
+        const hasFixedHeadset = wantsFixed && headsetCursor < availableHeadsets.length;
+        if (hasFixedHeadset) {
+          const headset = availableHeadsets[headsetCursor++];
+          result.push({
+            playerIndex: member.playerIndex,
+            squadIndex: s,
+            displayName: member.displayName,
+            squad: squadLabel,
+            preferredHeadset: headset,
+            isRotating: false,
+          });
+        } else {
+          result.push({
+            playerIndex: member.playerIndex,
+            squadIndex: s,
+            displayName: member.displayName,
+            squad: squadLabel,
+            isRotating: true,
+          });
+        }
+      });
+    }
+
+    return result;
+  }
+
+  // 2 squads: Determine how many players per squad get a fixed headset.
   // If total players > availableCount, repeatedly take away fixed headset from the
   // last player of whichever squad currently has the most fixed players.
   const fixedCounts = grouped.map((g) => g.length);
@@ -375,13 +626,10 @@ export function buildTacticalArenaAssignments(
     totalFixed -= 1;
   }
 
-  const result: TacticalArenaAssignedPlayer[] = [];
-  let headsetCursor = 0;
-
   for (let s = 0; s < squadCount; s++) {
     const members = grouped[s];
     const fixedInSquad = fixedCounts[s];
-    const squadLabel = (squadNames[s] || DEFAULT_SQUAD_NAMES[s]).trim() || DEFAULT_SQUAD_NAMES[s];
+    const squadLabel = (squadNames[s] || getDefaultSquadName(s)).trim() || getDefaultSquadName(s);
 
     members.forEach((member, memberPos) => {
       const hasFixedHeadset = memberPos < fixedInSquad && headsetCursor < availableHeadsets.length;
@@ -408,6 +656,74 @@ export function buildTacticalArenaAssignments(
   }
 
   return result;
+}
+
+/**
+ * Toggles a single player between fixed headset and rotating (intended for 3+ squads).
+ * Returns `{ playerTeams, limitReached }` so admin UI can prevent exceeding active headsets.
+ */
+export function togglePlayerHeadsetOverride(
+  current: PlayerTeamsConfig | null | undefined,
+  playerIndex: number,
+  rawNames: string[],
+  disabledHeadsets: string[],
+  playerCount: number
+): { playerTeams: PlayerTeamsConfig; limitReached: boolean; nextMode: PlayerHeadsetOverride } {
+  const safeCount = Math.max(playerCount, Array.isArray(rawNames) ? rawNames.length : 0, playerIndex + 1);
+  const base = normalizePlayerTeams(current, safeCount) || createDefaultPlayerTeams(safeCount, 3);
+  const assignments = buildTacticalArenaAssignments(rawNames, base, disabledHeadsets);
+  const availableCount = ALL_HEADSETS.length - normalizeDisabledHeadsets(disabledHeadsets).length;
+  const namedCount = assignments.length;
+  const defaultIsFixed = namedCount <= availableCount;
+
+  const targetEntry = assignments.find((a) => a.playerIndex === playerIndex);
+  const currentlyFixed = targetEntry ? !targetEntry.isRotating : defaultIsFixed;
+  const nextMode: PlayerHeadsetOverride = currentlyFixed ? "rotating" : "fixed";
+
+  if (nextMode === "fixed") {
+    const currentlyAllocated = assignments.filter((a) => !a.isRotating).length;
+    if (currentlyAllocated >= availableCount) {
+      return {
+        playerTeams: base,
+        limitReached: true,
+        nextMode: "rotating",
+      };
+    }
+  }
+
+  const nextOverrides: Record<string, PlayerHeadsetOverride> = {
+    ...(base.headsetOverrides || {}),
+  };
+  const defaultMode: PlayerHeadsetOverride = defaultIsFixed ? "fixed" : "rotating";
+  if (nextMode === defaultMode) {
+    delete nextOverrides[String(playerIndex)];
+  } else {
+    nextOverrides[String(playerIndex)] = nextMode;
+  }
+
+  const updated = attachTeamMetadata(
+    {
+      squadCount: base.squadCount,
+      squadNames: base.squadNames,
+      assignments: base.assignments,
+    },
+    {
+      ...base,
+      headsetOverrides: nextOverrides,
+    },
+    safeCount
+  );
+
+  // Clean out headsetOverrides completely if empty
+  if (Object.keys(nextOverrides).length === 0) {
+    delete updated.headsetOverrides;
+  }
+
+  return {
+    playerTeams: updated,
+    limitReached: false,
+    nextMode,
+  };
 }
 
 /**

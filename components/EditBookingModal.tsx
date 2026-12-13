@@ -25,9 +25,13 @@ import { toast } from "sonner";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
 import TacticalSquadEditor from "./TacticalSquadEditor";
 import {
+  MAX_SQUAD_COUNT,
   PlayerTeamsConfig,
   buildTacticalArenaExportJson,
+  createDefaultManualArrangementTeams,
   createDefaultPlayerTeams,
+  isManualArrangementExperience,
+  isSquadModuleEnabled,
   isTacticalArenaExperience,
   normalizePlayerTeams,
   resizePlayerTeams,
@@ -100,10 +104,15 @@ export default function EditBookingModal({
   const [players, setPlayers] = useState(1);
   const [playerNames, setPlayerNames] = useState<string[]>([]);
   const [playerTeams, setPlayerTeams] = useState<PlayerTeamsConfig | null>(null);
+  const [manualSquadsEnabled, setManualSquadsEnabled] = useState(false);
+  const [manualReadyForRoster, setManualReadyForRoster] = useState(false);
+  const [sendRosterReadyOnSave, setSendRosterReadyOnSave] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
 
   const selectedExpObj = experiences.find((e) => e.id === experienceId) || booking?.experience;
-  const isTacticalArena = isTacticalArenaExperience(selectedExpObj, experienceId);
+  const isNativeTacticalArena = isTacticalArenaExperience(selectedExpObj, experienceId);
+  const isManualArrangement = isManualArrangementExperience(selectedExpObj, experienceId);
+  const isTacticalArena = isNativeTacticalArena || (isManualArrangement && manualSquadsEnabled);
 
   const handleCopyPlayerNamesJson = async () => {
     const validNames = (playerNames || [])
@@ -188,8 +197,30 @@ export default function EditBookingModal({
       const initExp = experiences.find((e) => e.id === initExpId) || booking.experience;
       if (isTacticalArenaExperience(initExp, initExpId)) {
         const normalized = normalizePlayerTeams(booking.playerTeams, pCount);
+        setManualSquadsEnabled(true);
+        setManualReadyForRoster(true);
         setPlayerTeams(normalized || createDefaultPlayerTeams(pCount, 2));
+      } else if (isManualArrangementExperience(initExp, initExpId)) {
+        const enabled = isSquadModuleEnabled(initExp, initExpId, booking.playerTeams);
+        setManualSquadsEnabled(enabled);
+        if (enabled) {
+          const normalized = normalizePlayerTeams(booking.playerTeams, pCount);
+          setManualReadyForRoster(normalized?.readyForRoster === true);
+          setPlayerTeams(
+            normalized ||
+              createDefaultManualArrangementTeams(pCount, {
+                enabled: true,
+                readyForRoster: false,
+                squadCount: 2,
+              })
+          );
+        } else {
+          setManualReadyForRoster(false);
+          setPlayerTeams(null);
+        }
       } else {
+        setManualSquadsEnabled(false);
+        setManualReadyForRoster(false);
         setPlayerTeams(null);
       }
 
@@ -199,6 +230,7 @@ export default function EditBookingModal({
       setGiftCardAmount(Number(booking.giftCardAmount) || 0);
 
       setSendConfirmation(true);
+      setSendRosterReadyOnSave(false);
       setCustomEmailText("");
       setShowCustomEmailInput(false);
     } else if (!isOpen) {
@@ -276,6 +308,39 @@ export default function EditBookingModal({
 
     setSaving(true);
     try {
+      let resolvedPlayerTeams: PlayerTeamsConfig | null = null;
+      if (isNativeTacticalArena) {
+        resolvedPlayerTeams = playerTeams;
+      } else if (isManualArrangement) {
+        if (manualSquadsEnabled) {
+          const base =
+            playerTeams ||
+            createDefaultManualArrangementTeams(players, {
+              enabled: true,
+              readyForRoster: manualReadyForRoster,
+              squadCount: 2,
+            });
+          resolvedPlayerTeams = {
+            ...base,
+            enabled: true,
+            readyForRoster: manualReadyForRoster,
+          };
+        } else {
+          const base =
+            playerTeams ||
+            createDefaultManualArrangementTeams(players, {
+              enabled: false,
+              readyForRoster: false,
+              squadCount: 2,
+            });
+          resolvedPlayerTeams = {
+            ...base,
+            enabled: false,
+            readyForRoster: false,
+          };
+        }
+      }
+
       const payload = {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -290,11 +355,17 @@ export default function EditBookingModal({
         duration: Number(duration) || 90,
         players: Number(players) || 1,
         playerNames: playerNames.map((n) => n.trim()),
-        playerTeams: isTacticalArena ? playerTeams : null,
+        playerTeams: resolvedPlayerTeams,
         totalPrice: Number(totalPrice) || 0,
         giftCardCode: giftCardCode.trim() ? giftCardCode.trim().toUpperCase() : null,
         giftCardAmount: giftCardCode.trim() ? Math.max(0, Number(giftCardAmount) || 0) : 0,
         sendConfirmation,
+        sendRosterReadyEmail: Boolean(
+          isManualArrangement &&
+            manualSquadsEnabled &&
+            manualReadyForRoster &&
+            sendRosterReadyOnSave
+        ),
         customEmailText: showCustomEmailInput ? customEmailText.trim() : "",
       };
 
@@ -494,10 +565,30 @@ export default function EditBookingModal({
                     setExperienceId(nextId);
                     const nextExp = experiences.find((ex) => ex.id === nextId);
                     if (isTacticalArenaExperience(nextExp, nextId)) {
+                      setManualSquadsEnabled(true);
+                      setManualReadyForRoster(true);
                       setPlayerTeams((prev) =>
                         prev ? resizePlayerTeams(prev, players) : createDefaultPlayerTeams(players, 2)
                       );
+                    } else if (isManualArrangementExperience(nextExp, nextId)) {
+                      setManualSquadsEnabled(true);
+                      setManualReadyForRoster(false);
+                      setPlayerTeams((prev) =>
+                        prev
+                          ? {
+                              ...resizePlayerTeams(prev, players),
+                              enabled: true,
+                              readyForRoster: false,
+                            }
+                          : createDefaultManualArrangementTeams(players, {
+                              enabled: true,
+                              readyForRoster: false,
+                              squadCount: 2,
+                            })
+                      );
                     } else {
+                      setManualSquadsEnabled(false);
+                      setManualReadyForRoster(false);
                       setPlayerTeams(null);
                     }
                   }}
@@ -636,6 +727,74 @@ export default function EditBookingModal({
               </span>
             </div>
 
+            {isManualArrangement && (
+              <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={manualSquadsEnabled}
+                    onChange={(e) => {
+                      const nextEnabled = e.target.checked;
+                      setManualSquadsEnabled(nextEnabled);
+                      if (nextEnabled) {
+                        setPlayerTeams((prev) =>
+                          prev
+                            ? { ...resizePlayerTeams(prev, players), enabled: true }
+                            : createDefaultManualArrangementTeams(players, {
+                                enabled: true,
+                                readyForRoster: manualReadyForRoster,
+                                squadCount: 2,
+                              })
+                        );
+                      } else {
+                        setManualReadyForRoster(false);
+                        setSendRosterReadyOnSave(false);
+                      }
+                    }}
+                    className="mt-0.5 w-4 h-4 accent-white rounded border-zinc-700 bg-zinc-900 cursor-pointer shrink-0"
+                  />
+                  <div>
+                    <span className="text-xs font-medium text-zinc-200 block">
+                      Aktiver laginndeling (Tactical Arena)
+                    </span>
+                    <span className="text-[11px] text-zinc-400 block mt-0.5">
+                      Lar dere dele inn i lag (2–20 lag) og eksportere JSON med VR1–VR10 headset.
+                    </span>
+                  </div>
+                </label>
+
+                {manualSquadsEnabled && (
+                  <label className="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-zinc-800/70">
+                    <input
+                      type="checkbox"
+                      checked={manualReadyForRoster}
+                      onChange={(e) => {
+                        const nextReady = e.target.checked;
+                        setManualReadyForRoster(nextReady);
+                        setPlayerTeams((prev) => ({
+                          ...(prev
+                            ? resizePlayerTeams(prev, players)
+                            : createDefaultManualArrangementTeams(players)),
+                          enabled: true,
+                          readyForRoster: nextReady,
+                        }));
+                        if (!nextReady) setSendRosterReadyOnSave(false);
+                      }}
+                      className="mt-0.5 w-4 h-4 accent-white rounded border-zinc-700 bg-zinc-900 cursor-pointer shrink-0"
+                    />
+                    <div>
+                      <span className="text-xs font-medium text-zinc-200 block">
+                        Klar for navneliste og laginndeling (åpen for kunde)
+                      </span>
+                      <span className="text-[11px] text-zinc-400 block mt-0.5">
+                        Når denne er på, kan kunden fylle ut spillernavn og fordele spillere på valgt antall lag.
+                      </span>
+                    </div>
+                  </label>
+                )}
+              </div>
+            )}
+
             {/* Player Names Input List or Tactical Squad Editor */}
             {isTacticalArena ? (
               <div className="max-h-96 overflow-y-auto pr-1">
@@ -648,6 +807,8 @@ export default function EditBookingModal({
                   playerTeams={playerTeams}
                   onPlayerTeamsChange={setPlayerTeams}
                   leadBookerFirstName={firstName}
+                  maxSquadCount={isManualArrangement ? MAX_SQUAD_COUNT : 3}
+                  disabledHeadsets={disabledHeadsets}
                 />
               </div>
             ) : (
@@ -863,45 +1024,60 @@ export default function EditBookingModal({
               </div>
             </div>
 
-            {sendConfirmation && (
-              <div className="pt-2 pl-7 border-t border-zinc-800/60">
-                {!showCustomEmailInput ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowCustomEmailInput(true)}
-                    className="text-xs text-zinc-200 hover:text-white transition-colors underline decoration-dotted underline-offset-2"
-                  >
-                    + Legg til personlig melding i e-posten (valgfritt)
-                  </button>
-                ) : (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-medium text-zinc-300">
-                        Personlig melding i e-posten:
-                      </label>
+                {sendConfirmation && (
+                  <div className="pt-2 pl-7 border-t border-zinc-800/60">
+                    {!showCustomEmailInput ? (
                       <button
                         type="button"
-                        onClick={() => {
-                          setShowCustomEmailInput(false);
-                          setCustomEmailText("");
-                        }}
-                        className="text-[11px] text-zinc-500 hover:text-zinc-300"
+                        onClick={() => setShowCustomEmailInput(true)}
+                        className="text-xs text-zinc-200 hover:text-white transition-colors underline decoration-dotted underline-offset-2"
                       >
-                        Fjern melding
+                        + Legg til personlig melding i e-posten (valgfritt)
                       </button>
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={customEmailText}
-                      onChange={(e) => setCustomEmailText(e.target.value)}
-                      placeholder="F.eks: Hei! Vi har nå flyttet bookingen deres til ny dato som avtalt..."
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/35"
+                    ) : (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-medium text-zinc-300">
+                            Personlig melding i e-posten:
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCustomEmailInput(false);
+                              setCustomEmailText("");
+                            }}
+                            className="text-[11px] text-zinc-500 hover:text-zinc-300"
+                          >
+                            Fjern melding
+                          </button>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={customEmailText}
+                          onChange={(e) => setCustomEmailText(e.target.value)}
+                          placeholder="F.eks: Hei! Vi har nå flyttet bookingen deres til ny dato som avtalt..."
+                          className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-base sm:text-xs text-white focus:outline-none focus:border-white/35"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {isManualArrangement && manualSquadsEnabled && manualReadyForRoster && email && (
+                  <div className="pt-2 border-t border-zinc-800/60 flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="sendRosterReadyOnSave"
+                      checked={sendRosterReadyOnSave}
+                      onChange={(e) => setSendRosterReadyOnSave(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded border-zinc-700 bg-zinc-900 accent-white cursor-pointer"
                     />
+                    <label htmlFor="sendRosterReadyOnSave" className="text-xs text-zinc-200 cursor-pointer select-none">
+                      Send også egen e-post til kunden om at navneliste og laginndeling ({playerTeams?.squadCount ?? 2} lag) er klar
+                    </label>
                   </div>
                 )}
               </div>
-            )}
-          </div>
 
           {/* Footer Actions */}
           <div className="pt-4 flex items-center justify-end gap-3 border-t border-zinc-800">

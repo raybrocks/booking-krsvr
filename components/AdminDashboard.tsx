@@ -32,9 +32,11 @@ import {
 } from "lucide-react";
 import {
   ALL_HEADSETS,
+  PlayerTeamsConfig,
   buildTacticalArenaAssignments,
   buildTacticalArenaExportJson,
-  isTacticalArenaExperience,
+  isManualArrangementAwaitingPrep,
+  isSquadModuleEnabled,
   normalizeDisabledHeadsets,
 } from "@/lib/tactical-arena";
 import { toast } from "sonner";
@@ -299,7 +301,7 @@ export default function AdminDashboard() {
 
     const expObj = bookingObj?.experience || experiencesList.find((e) => e.id === bookingObj?.experienceId);
     const isTactical = bookingObj
-      ? isTacticalArenaExperience(expObj, bookingObj.experienceId)
+      ? isSquadModuleEnabled(expObj, bookingObj.experienceId, bookingObj.playerTeams)
       : false;
 
     const exportPayload = isTactical
@@ -359,6 +361,42 @@ export default function AdminDashboard() {
       console.error("Failed to toggle headset status:", err);
       setDisabledHeadsets(previous);
       toast.error(`Kunne ikke oppdatere status for ${headsetId}`);
+    }
+  };
+
+  const handleUpdatePlayerTeams = async (
+    bookingId: string,
+    nextPlayerTeams: PlayerTeamsConfig | null,
+    options?: { sendRosterReadyEmail?: boolean; silent?: boolean }
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch(`/api/admin/bookings/${bookingId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          playerTeams: nextPlayerTeams,
+          sendRosterReadyEmail: Boolean(options?.sendRosterReadyEmail),
+          silent: options?.silent !== false,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Kunne ikke oppdatere lagoppsett");
+      }
+      const updated = await res.json();
+      setBookings((prev) =>
+        prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b))
+      );
+      if (options?.sendRosterReadyEmail) {
+        toast.success("Lagoppsett merket klart og e-post sendt til kunden!");
+      } else if (!options?.silent) {
+        toast.success("Lagoppsett oppdatert");
+      }
+      return true;
+    } catch (err: any) {
+      console.error("Failed to update playerTeams:", err);
+      toast.error(err?.message || "Kunne ikke oppdatere lagoppsett");
+      return false;
     }
   };
 
@@ -1111,9 +1149,16 @@ export default function AdminDashboard() {
     }
 
     const expTitle = experiencesMap[booking.experienceId] || booking.experienceId;
-    const isTacticalBooking = isTacticalArenaExperience(
-      booking.experience || { id: booking.experienceId, name: expTitle },
-      booking.experienceId
+    const expContext = booking.experience || { id: booking.experienceId, name: expTitle };
+    const isTacticalBooking = isSquadModuleEnabled(
+      expContext,
+      booking.experienceId,
+      booking.playerTeams
+    );
+    const isAwaitingSquadPrep = isManualArrangementAwaitingPrep(
+      expContext,
+      booking.experienceId,
+      booking.playerTeams
     );
     const tacticalAssignments =
       isTacticalBooking && validNames.length > 0
@@ -1178,6 +1223,11 @@ export default function AdminDashboard() {
             {booking.bookingType === "corporate" && booking.companyName && (
               <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300">
                 Bedrift
+              </span>
+            )}
+            {isAwaitingSquadPrep && booking.status !== "cancelled" && (
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                Venter på lagoppsett
               </span>
             )}
             {booking.status === "pending" && (
@@ -2332,6 +2382,7 @@ export default function AdminDashboard() {
         copiedNameKey={copiedNameKey}
         disabledHeadsets={disabledHeadsets}
         onToggleHeadset={handleToggleHeadset}
+        onUpdatePlayerTeams={handleUpdatePlayerTeams}
         onClose={() => setInspectedBookingId(null)}
         onEditFull={(b) => setEditingBooking(b)}
         onCopyAllNames={handleCopyPlayerNames}

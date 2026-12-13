@@ -7,9 +7,12 @@ import { sendBookingChangePushNotification } from '@/lib/push';
 import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
 import {
   compactPlayerNamesAndTeams,
+  isManualArrangementAwaitingPrep,
+  isManualArrangementExperience,
+  isRosterSquadEditorReady,
   isTacticalArenaExperience,
-  resizePlayerTeams,
   normalizePlayerTeams,
+  resizePlayerTeams,
 } from '@/lib/tactical-arena';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -63,6 +66,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const updateData: any = {};
 
     const isCurrentlyTactical = isTacticalArenaExperience(booking.experience, booking.experienceId);
+    const isManualArrangement = isManualArrangementExperience(booking.experience, booking.experienceId);
+    const awaitingPrep = isManualArrangementAwaitingPrep(
+      booking.experience,
+      booking.experienceId,
+      booking.playerTeams
+    );
+    const squadReady = isRosterSquadEditorReady(
+      booking.experience,
+      booking.experienceId,
+      booking.playerTeams
+    );
 
     // 1. Handling Player Names, Teams & Players count updates
     if (
@@ -70,13 +84,66 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       data.players !== undefined ||
       data.playerTeams !== undefined
     ) {
-      if (isCurrentlyTactical && data.playerTeams !== undefined) {
+      if (data.players !== undefined && typeof data.players === 'number' && data.players > 0) {
+        const maxAllowed = isManualArrangement
+          ? Math.max(64, booking.experience?.maxPlayers || 64, booking.players || 1)
+          : isCurrentlyTactical
+          ? Math.max(12, booking.players || 12)
+          : Math.max(booking.experience?.maxPlayers || 10, booking.players || 1);
+        const newPlayers = Math.max(1, Math.min(maxAllowed, Math.floor(data.players)));
+        updateData.players = newPlayers;
+
+        // Recalculate total price proportionally if price per player is calculable
+        if (booking.players > 0 && booking.totalPrice > 0) {
+          const pricePerPlayer = booking.totalPrice / booking.players;
+          updateData.totalPrice = Math.round(pricePerPlayer * newPlayers);
+        }
+      }
+
+      if (awaitingPrep) {
+        // Manual arrangement not yet marked ready: only allow adjusting participant count;
+        // block customer roster/squad writes until admin configures squadCount and marks ready.
+        const nextCount = updateData.players ?? booking.players ?? 1;
+        const existingNormalized = normalizePlayerTeams(
+          booking.playerTeams,
+          Math.max(nextCount, booking.players || 1)
+        );
+        if (existingNormalized) {
+          updateData.playerTeams = resizePlayerTeams(
+            {
+              ...existingNormalized,
+              enabled: true,
+              readyForRoster: false,
+            },
+            nextCount
+          );
+        }
+      } else if (squadReady && data.playerTeams !== undefined) {
         const rawNames = Array.isArray(data.playerNames)
           ? data.playerNames
           : Array.isArray(booking.playerNames)
           ? booking.playerNames
           : [];
-        const compacted = compactPlayerNamesAndTeams(rawNames, data.playerTeams);
+        const existingNormalized = normalizePlayerTeams(
+          booking.playerTeams,
+          Math.max(rawNames.length, booking.players || 1)
+        );
+
+        let sanitizedTeamsInput: unknown = data.playerTeams;
+        if (isManualArrangement && data.playerTeams && typeof data.playerTeams === 'object' && !Array.isArray(data.playerTeams)) {
+          // Enforce admin-controlled fields so customer cannot alter squadCount, readyForRoster, or headsetOverrides
+          const rawInputObj = data.playerTeams as Record<string, unknown>;
+          sanitizedTeamsInput = {
+            ...rawInputObj,
+            enabled: true,
+            readyForRoster: true,
+            squadCount: existingNormalized?.squadCount ?? 2,
+            headsetOverrides: existingNormalized?.headsetOverrides,
+            prepReminderDates: existingNormalized?.prepReminderDates,
+          };
+        }
+
+        const compacted = compactPlayerNamesAndTeams(rawNames, sanitizedTeamsInput);
         updateData.playerNames = compacted.playerNames;
         updateData.playerTeams = compacted.playerTeams ?? Prisma.JsonNull;
       } else if (Array.isArray(data.playerNames)) {
@@ -84,7 +151,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           .map((n: any) => (typeof n === 'string' ? n.trim() : ''))
           .filter(Boolean);
         updateData.playerNames = cleanedNames;
-        if (isCurrentlyTactical && booking.playerTeams) {
+        if (squadReady && booking.playerTeams) {
           const existingNormalized = normalizePlayerTeams(
             booking.playerTeams,
             Math.max(cleanedNames.length, booking.players || 0)
@@ -93,24 +160,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             updateData.playerTeams = resizePlayerTeams(existingNormalized, cleanedNames.length);
           }
         }
-      } else if (isCurrentlyTactical && booking.playerTeams && typeof data.players === 'number') {
+      } else if (squadReady && booking.playerTeams && typeof updateData.players === 'number') {
         const existingNormalized = normalizePlayerTeams(
           booking.playerTeams,
-          Math.max(booking.playerNames?.length || 0, data.players)
+          Math.max(booking.playerNames?.length || 0, updateData.players)
         );
         if (existingNormalized) {
-          updateData.playerTeams = resizePlayerTeams(existingNormalized, data.players);
-        }
-      }
-
-      if (data.players !== undefined && typeof data.players === 'number' && data.players > 0) {
-        const newPlayers = data.players;
-        updateData.players = newPlayers;
-
-        // Recalculate total price proportionally if price per player is calculable
-        if (booking.players > 0 && booking.totalPrice > 0) {
-          const pricePerPlayer = booking.totalPrice / booking.players;
-          updateData.totalPrice = Math.round(pricePerPlayer * newPlayers);
+          updateData.playerTeams = resizePlayerTeams(existingNormalized, updateData.players);
         }
       }
     }
@@ -121,8 +177,19 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       const targetTime = typeof data.time === 'string' ? data.time.trim() : booking.time;
       const targetExperienceId = data.experienceId || booking.experienceId;
 
-      // If actually moving date/time/experience, enforce 48 hours rule
       if (targetDate !== booking.date || targetTime !== booking.time || targetExperienceId !== booking.experienceId) {
+        if (isManualArrangement) {
+          return NextResponse.json(
+            {
+              error:
+                booking.locale === 'en'
+                  ? 'Date, time, and experience for manual group arrangements cannot be changed automatically here. Please contact post@krsvr.no or +47 40 82 83 02.'
+                  : 'Tidspunkt og opplegg for manuelle gruppearrangementer kan ikke endres automatisk her. Ta kontakt på post@krsvr.no eller +47 40 82 83 02.',
+            },
+            { status: 403 }
+          );
+        }
+
         const bookingDate = new Date(`${booking.date}T${booking.time}`);
         const hoursDifference = differenceInHours(bookingDate, new Date());
         
@@ -264,6 +331,18 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     if (!booking || booking.manageToken !== token) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
+    if (isManualArrangementExperience(booking.experience, booking.experienceId)) {
+      return NextResponse.json(
+        {
+          error:
+            booking.locale === 'en'
+              ? 'Manual group arrangements cannot be cancelled automatically here. Please contact post@krsvr.no or +47 40 82 83 02.'
+              : 'Manuelle gruppearrangementer kan ikke kanselleres automatisk her. Ta kontakt på post@krsvr.no eller +47 40 82 83 02.',
+        },
+        { status: 403 }
+      );
     }
 
     const bookingDate = new Date(`${booking.date}T${booking.time}`);

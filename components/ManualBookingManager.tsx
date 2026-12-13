@@ -1,13 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Loader2, Plus, Minus, RotateCcw, Tag } from "lucide-react";
+import { Loader2, Plus, Minus, RotateCcw, Tag, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   getAvailableTimesForDate,
   getBlockedSlotsForDate,
   normalizeGeneralSettings,
 } from "@/lib/opening-hours";
+import {
+  MAX_SQUAD_COUNT,
+  MIN_SQUAD_COUNT,
+  clampSquadCount,
+  createDefaultManualArrangementTeams,
+  isManualArrangementExperience,
+} from "@/lib/tactical-arena";
 
 const DEFAULT_PRICING_TIERS: Record<string, number> = {
   "1": 460,
@@ -89,9 +96,16 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   const [customEmailText, setCustomEmailText] = useState("");
   const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
 
+  // Squad module state for manual arrangements (default ON, awaiting prep)
+  const [enableManualSquads, setEnableManualSquads] = useState(true);
+  const [prepMode, setPrepMode] = useState<"awaiting" | "ready_now">("awaiting");
+  const [initialSquadCount, setInitialSquadCount] = useState(2);
+
   // available times based on selected date
   const [availableTimes, setAvailableTimes] = useState<string[]>([]);
   const [bookedTimes, setBookedTimes] = useState<string[]>([]);
+
+  const isManualArrangementSelected = isManualArrangementExperience(null, experienceId);
 
   useEffect(() => {
     if (initialData) {
@@ -268,6 +282,14 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
     }
 
     try {
+      const manualPlayerTeams = isManualArrangementSelected
+        ? createDefaultManualArrangementTeams(players, {
+            enabled: enableManualSquads,
+            readyForRoster: enableManualSquads ? prepMode === "ready_now" : false,
+            squadCount: enableManualSquads && prepMode === "ready_now" ? initialSquadCount : 2,
+          })
+        : undefined;
+
       const response = await fetch("/api/admin/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -277,6 +299,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           time,
           duration,
           players,
+          ...(manualPlayerTeams ? { playerTeams: manualPlayerTeams } : {}),
           bookingType,
           companyName,
           firstName,
@@ -329,6 +352,9 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
         setDuration(90);
         setCustomEmailText("");
         setSubscribeNewsletter(false);
+        setEnableManualSquads(true);
+        setPrepMode("awaiting");
+        setInitialSquadCount(2);
         if (onClearInitialData) onClearInitialData();
 
         // refresh booked times
@@ -611,6 +637,121 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 </span>
               </div>
             </div>
+
+            {isManualArrangementSelected && (
+              <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-zinc-300">
+                    <Users className="w-3.5 h-3.5" />
+                    <span>Laginndeling (Tactical Arena)</span>
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={enableManualSquads}
+                    onChange={(e) => setEnableManualSquads(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-white bg-zinc-900 border-zinc-700 rounded cursor-pointer shrink-0"
+                  />
+                  <div className="space-y-0.5">
+                    <span className="text-sm text-zinc-200 font-medium block">
+                      Aktiver laginndeling for dette arrangementet
+                    </span>
+                    <span className="text-xs text-zinc-400 block leading-relaxed">
+                      Kunden får legge inn spillernavn og fordele lag når du har satt antall lag (uten å kunne endre type booking).
+                    </span>
+                  </div>
+                </label>
+
+                {enableManualSquads && (
+                  <div className="pt-2 border-t border-zinc-800/80 space-y-3">
+                    <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-900/90 border border-zinc-800 rounded-lg text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setPrepMode("awaiting")}
+                        className={`py-1.5 px-2 rounded-md font-medium transition-all cursor-pointer ${
+                          prepMode === "awaiting"
+                            ? "bg-white text-black shadow-sm"
+                            : "text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        Venter på klargjøring
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPrepMode("ready_now")}
+                        className={`py-1.5 px-2 rounded-md font-medium transition-all cursor-pointer ${
+                          prepMode === "ready_now"
+                            ? "bg-white text-black shadow-sm"
+                            : "text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        Klargjør lag nå
+                      </button>
+                    </div>
+
+                    {prepMode === "awaiting" ? (
+                      <p className="text-xs text-zinc-400 leading-relaxed">
+                        Kunden kan kun justere deltakerantall frem til dere setter antall lag. Dere får push-varsel 5 og 4 dager før arrangementet.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-zinc-300 font-medium">Antall lag</span>
+                          <span className="text-[11px] text-zinc-400 tabular-nums">
+                            ca. {Math.max(1, Math.round(players / Math.max(1, initialSquadCount)))} pers per lag
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {[2, 3, 4].map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              onClick={() => setInitialSquadCount(count)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                                initialSquadCount === count
+                                  ? "bg-white text-black font-semibold"
+                                  : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+                              }`}
+                            >
+                              {count} lag
+                            </button>
+                          ))}
+                          <div className="inline-flex items-center rounded-lg bg-zinc-900 border border-zinc-800 p-0.5 gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInitialSquadCount((prev) => clampSquadCount(prev - 1, MAX_SQUAD_COUNT))
+                              }
+                              disabled={initialSquadCount <= MIN_SQUAD_COUNT}
+                              aria-label="Færre lag"
+                              className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/[0.08] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="text-xs font-semibold tabular-nums text-white px-1.5 min-w-[2.5rem] text-center">
+                              {initialSquadCount} lag
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInitialSquadCount((prev) => clampSquadCount(prev + 1, MAX_SQUAD_COUNT))
+                              }
+                              disabled={initialSquadCount >= MAX_SQUAD_COUNT}
+                              aria-label="Flere lag"
+                              className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/[0.08] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
           </div>
 

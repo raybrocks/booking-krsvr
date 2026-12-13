@@ -14,9 +14,13 @@ import {
   normalizeGeneralSettings,
 } from "@/lib/opening-hours";
 import {
+  MAX_SQUAD_COUNT,
   PlayerTeamsConfig,
   TACTICAL_ARENA_ONLINE_MAX_PLAYERS,
   createDefaultPlayerTeams,
+  isManualArrangementAwaitingPrep,
+  isManualArrangementExperience,
+  isRosterSquadEditorReady,
   isTacticalArenaExperience,
   normalizePlayerTeams,
   resizePlayerTeams,
@@ -93,7 +97,7 @@ export default function ManageBookingClient({
           existingNames.push("");
         }
         setNamesList(existingNames);
-        if (isTacticalArenaExperience(bData.experience, bData.experienceId)) {
+        if (isRosterSquadEditorReady(bData.experience, bData.experienceId, bData.playerTeams)) {
           const normalized = normalizePlayerTeams(bData.playerTeams, pCount);
           setPlayerTeams(normalized || createDefaultPlayerTeams(pCount, 2));
         } else {
@@ -250,7 +254,20 @@ export default function ManageBookingClient({
   };
 
   const isTacticalArena = isTacticalArenaExperience(booking?.experience, booking?.experienceId);
-  const maxSelfServicePlayers = isTacticalArena
+  const isManualArrangement = isManualArrangementExperience(booking?.experience, booking?.experienceId);
+  const awaitingPrep = isManualArrangementAwaitingPrep(
+    booking?.experience,
+    booking?.experienceId,
+    booking?.playerTeams
+  );
+  const squadEditorReady = isRosterSquadEditorReady(
+    booking?.experience,
+    booking?.experienceId,
+    booking?.playerTeams
+  );
+  const maxSelfServicePlayers = isManualArrangement
+    ? Math.max(64, booking?.experience?.maxPlayers || 64, booking?.players || 1)
+    : isTacticalArena
     ? Math.max(TACTICAL_ARENA_ONLINE_MAX_PLAYERS, booking?.players || TACTICAL_ARENA_ONLINE_MAX_PLAYERS)
     : booking?.experience?.maxPlayers || 10;
 
@@ -273,7 +290,7 @@ export default function ManageBookingClient({
       }
       return updated.slice(0, newCount);
     });
-    if (isTacticalArena) {
+    if (squadEditorReady) {
       setPlayerTeams((prev) => resizePlayerTeams(prev, newCount));
     }
   };
@@ -289,14 +306,18 @@ export default function ManageBookingClient({
   const handleSaveNames = async () => {
     setIsSavingNames(true);
     try {
+      const payload = awaitingPrep
+        ? { players: playerCount }
+        : {
+            playerNames: namesList,
+            players: playerCount,
+            ...(squadEditorReady ? { playerTeams } : {}),
+          };
+
       const res = await fetch(`/api/booking/${bookingId}/manage?token=${token}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          playerNames: namesList,
-          players: playerCount,
-          ...(isTacticalArena ? { playerTeams } : {}),
-        })
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
@@ -307,7 +328,7 @@ export default function ManageBookingClient({
       const updated = await res.json();
       setBooking(updated);
       setPlayerCount(updated.players);
-      if (isTacticalArena) {
+      if (isRosterSquadEditorReady(updated.experience, updated.experienceId, updated.playerTeams)) {
         const updatedNames = Array.isArray(updated.playerNames) ? [...updated.playerNames] : [];
         while (updatedNames.length < updated.players) {
           updatedNames.push("");
@@ -318,7 +339,15 @@ export default function ManageBookingClient({
             createDefaultPlayerTeams(updated.players, 2)
         );
       }
-      toast.success(isEn ? "Player names and count saved!" : "Navneliste og spillere er lagret!");
+      toast.success(
+        awaitingPrep
+          ? isEn
+            ? "Participant count saved!"
+            : "Deltakerantall er lagret!"
+          : isEn
+          ? "Player names and count saved!"
+          : "Navneliste og spillere er lagret!"
+      );
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -382,7 +411,11 @@ export default function ManageBookingClient({
               </h2>
             </div>
             <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
-              {isEn
+              {awaitingPrep
+                ? isEn
+                  ? "You can adjust the number of participants here. Our gamemaster is currently preparing the team setup based on your group size and duration, and will open the player list shortly."
+                  : "Du kan justere antall deltakere opp eller ned her. Spillverten setter snart opp antall lag tilpasset gruppen og varigheten, og åpner for utfylling av navneliste."
+                : isEn
                 ? "Enter first names or nicknames for all participants so we can prepare the VR headsets before your arrival. You can also adjust the number of players if needed."
                 : "Legg inn fornavn/kallenavn på alle deltakerne slik at vi kan klargjøre VR-headsettene og opplegget før dere ankommer. Du kan også justere antall spillere ved behov."}
             </p>
@@ -417,7 +450,23 @@ export default function ManageBookingClient({
 
         {/* Dynamic Name Inputs Grid or Tactical Arena Squad Editor */}
         <div className="space-y-4">
-          {isTacticalArena ? (
+          {awaitingPrep ? (
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 sm:p-5 flex gap-3.5 items-start">
+              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-amber-300">
+                  {isEn
+                    ? "Team setup is being prepared by our gamemaster"
+                    : "Navneliste og laginndeling klargjøres av spillvert"}
+                </p>
+                <p className="text-xs text-amber-200/80 leading-relaxed">
+                  {isEn
+                    ? "As soon as we have configured the number of teams for your tournament (at least 3 days before arrival), you will be able to enter player names and divide into teams here."
+                    : "Så snart vi har satt opp antall lag for turneringen deres (senest 3 dager før oppmøte), åpnes dette feltet slik at dere kan legge inn fornavn og fordele deltakere på lag."}
+                </p>
+              </div>
+            </div>
+          ) : squadEditorReady ? (
             <TacticalSquadEditor
               variant="public"
               locale={locale}
@@ -427,6 +476,8 @@ export default function ManageBookingClient({
               playerTeams={playerTeams}
               onPlayerTeamsChange={setPlayerTeams}
               leadBookerFirstName={booking.firstName}
+              lockSquadCount={isManualArrangement}
+              maxSquadCount={isManualArrangement ? MAX_SQUAD_COUNT : 3}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -459,8 +510,11 @@ export default function ManageBookingClient({
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zinc-800/80">
             <p className="text-xs text-zinc-500">
-              💡{" "}
-              {isEn
+              {awaitingPrep
+                ? isEn
+                  ? `${playerCount} participants selected.`
+                  : `${playerCount} deltakere valgt.`
+                : isEn
                 ? `${namesList.filter((n) => n && n.trim()).length} of ${playerCount} names filled in.`
                 : `${namesList.filter((n) => n && n.trim()).length} av ${playerCount} navn er fylt ut.`}
             </p>
@@ -470,13 +524,33 @@ export default function ManageBookingClient({
               className="flex items-center gap-2 bg-[#9C39FF] hover:bg-[#8b32e6] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md shadow-[#9C39FF]/20 disabled:opacity-50"
             >
               {isSavingNames ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {isEn ? "Save Player List" : "Lagre navneliste"}
+              {awaitingPrep
+                ? isEn
+                  ? "Save Participant Count"
+                  : "Lagre antall deltakere"
+                : isEn
+                ? "Save Player List"
+                : "Lagre navneliste"}
             </button>
           </div>
         </div>
       </div>
 
-      {isTooLate ? (
+      {isManualArrangement ? (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex gap-4">
+          <Info className="w-6 h-6 text-zinc-400 shrink-0 mt-0.5" />
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-medium text-white">
+              {isEn ? "Schedule Changes or Cancellation" : "Endring av tidspunkt, opplegg eller avbestilling"}
+            </h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              {isEn
+                ? "This is a tailored group arrangement. If you need to adjust the date, time, duration, or cancel your booking, please contact us directly at post@krsvr.no or +47 40 82 83 02."
+                : "Dette er et tilrettelagt gruppearrangement. Ønsker dere å endre dato, tidspunkt, varighet eller avbestille, ber vi dere ta kontakt direkte med oss på post@krsvr.no eller telefon +47 40 82 83 02."}
+            </p>
+          </div>
+        </div>
+      ) : isTooLate ? (
         <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 flex gap-4">
           <Info className="w-6 h-6 text-amber-500 shrink-0" />
           <div>
@@ -620,7 +694,7 @@ export default function ManageBookingClient({
         </div>
       )}
 
-      {!isTooLate && (
+      {!isManualArrangement && !isTooLate && (
         <div className="text-center pt-10">
           <button 
             onClick={handleCancel}

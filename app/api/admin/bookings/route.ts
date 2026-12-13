@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
-import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
+import {
+  createDefaultManualArrangementTeams,
+  isManualArrangementExperience,
+  isTacticalArenaExperience,
+  normalizePlayerTeams,
+} from '@/lib/tactical-arena';
 
 export async function GET(req: NextRequest) {
   try {
@@ -213,21 +218,37 @@ export async function POST(req: NextRequest) {
       select: { id: true, name: true, nameEn: true },
     });
     const isTactical = isTacticalArenaExperience(targetExp, data.experienceId);
-    const normalizedTeams =
-      isTactical && data.playerTeams
-        ? normalizePlayerTeams(data.playerTeams, Number(data.players) || 1)
-        : null;
+    const isManual = isManualArrangementExperience(targetExp, data.experienceId);
+    const effectivePlayers = Number(data.players) || 1;
+    let resolvedPlayerTeams: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput = Prisma.JsonNull;
+
+    if (isTactical) {
+      resolvedPlayerTeams = data.playerTeams
+        ? (normalizePlayerTeams(data.playerTeams, effectivePlayers) ?? Prisma.JsonNull)
+        : Prisma.JsonNull;
+    } else if (isManual) {
+      if (data.playerTeams && typeof data.playerTeams === 'object' && !Array.isArray(data.playerTeams)) {
+        const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
+        resolvedPlayerTeams = normalized ?? createDefaultManualArrangementTeams(effectivePlayers);
+      } else {
+        resolvedPlayerTeams = createDefaultManualArrangementTeams(effectivePlayers, {
+          enabled: true,
+          readyForRoster: false,
+          squadCount: 2,
+        });
+      }
+    }
 
     const booking = await prisma.booking.create({
       data: {
         experienceId: data.experienceId,
         date: data.date,
         time: data.time,
-        players: data.players || 1,
+        players: effectivePlayers,
         firstName: data.firstName || 'Manuell',
         lastName: data.lastName || 'Booking',
         playerNames: data.playerNames || [],
-        playerTeams: normalizedTeams ?? Prisma.JsonNull,
+        playerTeams: resolvedPlayerTeams,
         email: data.email || 'ingen@epost.no',
         phone: data.phone || '',
         acceptedTerms: true,

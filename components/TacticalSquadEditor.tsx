@@ -1,15 +1,23 @@
 "use client";
 
 import React from "react";
-import { Shuffle, Users } from "lucide-react";
+import { Lock, Minus, Plus, RectangleGoggles, Shuffle, Users } from "lucide-react";
+import { toast } from "sonner";
 import {
-  DEFAULT_SQUAD_NAMES,
+  ALL_HEADSETS,
+  MAX_SQUAD_COUNT,
+  MIN_SQUAD_COUNT,
   PlayerTeamsConfig,
   TacticalSquadCount,
+  buildTacticalArenaAssignments,
   changeSquadCount,
+  clampSquadCount,
   createDefaultPlayerTeams,
+  getDefaultSquadName,
+  normalizeDisabledHeadsets,
   normalizePlayerTeams,
   randomizePlayerTeams,
+  togglePlayerHeadsetOverride,
 } from "@/lib/tactical-arena";
 
 interface TacticalSquadEditorProps {
@@ -21,6 +29,9 @@ interface TacticalSquadEditorProps {
   variant?: "public" | "admin";
   locale?: "no" | "en";
   leadBookerFirstName?: string;
+  lockSquadCount?: boolean;
+  maxSquadCount?: number;
+  disabledHeadsets?: string[];
 }
 
 export default function TacticalSquadEditor({
@@ -32,10 +43,14 @@ export default function TacticalSquadEditor({
   variant = "public",
   locale = "no",
   leadBookerFirstName,
+  lockSquadCount = false,
+  maxSquadCount = 3,
+  disabledHeadsets = [],
 }: TacticalSquadEditorProps) {
   const isEn = locale === "en";
   const isAdmin = variant === "admin";
   const safeCount = Math.max(1, players);
+  const effectiveMaxSquads = clampSquadCount(maxSquadCount, MAX_SQUAD_COUNT);
 
   const effectiveTeams =
     normalizePlayerTeams(playerTeams, safeCount) ||
@@ -45,9 +60,22 @@ export default function TacticalSquadEditor({
     effectiveTeams.assignments.filter((a) => a === sIdx).length
   );
 
+  // Compute live VR1-VR10 assignments when admin edits 3+ squads
+  const showAdminHeadsetControls = isAdmin && effectiveTeams.squadCount >= 3;
+  const availableHeadsetCount =
+    ALL_HEADSETS.length - normalizeDisabledHeadsets(disabledHeadsets).length;
+  const liveAssignments = showAdminHeadsetControls
+    ? buildTacticalArenaAssignments(playerNames, effectiveTeams, disabledHeadsets)
+    : [];
+  const assignmentByPlayerIdx = new Map(
+    liveAssignments.map((a) => [a.playerIndex, a])
+  );
+  const fixedAllocatedCount = liveAssignments.filter((a) => !a.isRotating).length;
+
   const handleSquadCountChange = (nextCount: TacticalSquadCount) => {
-    if (nextCount === effectiveTeams.squadCount) return;
-    onPlayerTeamsChange(changeSquadCount(effectiveTeams, nextCount, safeCount));
+    const clamped = clampSquadCount(nextCount, effectiveMaxSquads);
+    if (clamped === effectiveTeams.squadCount) return;
+    onPlayerTeamsChange(changeSquadCount(effectiveTeams, clamped, safeCount));
   };
 
   const handleSquadNameChange = (squadIndex: number, value: string) => {
@@ -63,7 +91,7 @@ export default function TacticalSquadEditor({
     const current = (effectiveTeams.squadNames[squadIndex] || "").trim();
     if (!current) {
       const nextNames = [...effectiveTeams.squadNames];
-      nextNames[squadIndex] = DEFAULT_SQUAD_NAMES[squadIndex];
+      nextNames[squadIndex] = getDefaultSquadName(squadIndex);
       onPlayerTeamsChange({
         ...effectiveTeams,
         squadNames: nextNames,
@@ -96,13 +124,28 @@ export default function TacticalSquadEditor({
     onPlayerNamesChange(nextNames.slice(0, safeCount));
   };
 
+  const handleToggleHeadsetMode = (playerIndex: number) => {
+    const res = togglePlayerHeadsetOverride(
+      effectiveTeams,
+      playerIndex,
+      playerNames,
+      disabledHeadsets,
+      safeCount
+    );
+    if (res.limitReached) {
+      toast.error(
+        `Alle ${availableHeadsetCount} aktive VR-headset er allerede tildelt. Sett en annen spiller til «Rullerer» først.`
+      );
+      return;
+    }
+    onPlayerTeamsChange(res.playerTeams);
+  };
+
   const activePillClass = isAdmin
     ? "bg-white text-black font-semibold shadow-sm"
     : "bg-[#9C39FF] text-white font-semibold shadow-sm";
 
-  const inactivePillClass = isAdmin
-    ? "text-zinc-400 hover:text-zinc-200"
-    : "text-zinc-400 hover:text-zinc-200";
+  const inactivePillClass = "text-zinc-400 hover:text-zinc-200";
 
   const focusBorderClass = isAdmin
     ? "focus:border-white/35"
@@ -115,6 +158,8 @@ export default function TacticalSquadEditor({
   const surfaceBoxClass = isAdmin
     ? "bg-zinc-950/60 border border-white/[0.08]"
     : "bg-zinc-950/70 border border-zinc-800";
+
+  const quickSquadOptions = effectiveMaxSquads >= 4 ? [2, 3, 4] : [2, 3];
 
   return (
     <div className="space-y-4 min-w-0">
@@ -129,30 +174,69 @@ export default function TacticalSquadEditor({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={isEn ? "Number of teams" : "Antall lag"}
-              className="inline-flex items-center rounded-lg bg-zinc-900/90 border border-white/[0.08] p-0.5 gap-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => handleSquadCountChange(2)}
-                className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
-                  effectiveTeams.squadCount === 2 ? activePillClass : inactivePillClass
-                }`}
+            {lockSquadCount ? (
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-white/[0.08] text-xs font-medium text-zinc-200"
+                title={
+                  isEn
+                    ? "Number of teams is configured by our gamemaster"
+                    : "Antall lag er satt opp av spillverten"
+                }
               >
-                {isEn ? "2 teams" : "2 lag"}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSquadCountChange(3)}
-                className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
-                  effectiveTeams.squadCount === 3 ? activePillClass : inactivePillClass
-                }`}
-              >
-                {isEn ? "3 teams" : "3 lag"}
-              </button>
-            </div>
+                <Lock className="w-3 h-3 text-zinc-400" />
+                <span>
+                  {effectiveTeams.squadCount}{" "}
+                  {isEn ? "teams · set by host" : "lag · satt av spillvert"}
+                </span>
+              </span>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label={isEn ? "Number of teams" : "Antall lag"}
+                  className="inline-flex items-center rounded-lg bg-zinc-900/90 border border-white/[0.08] p-0.5 gap-0.5"
+                >
+                  {quickSquadOptions.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => handleSquadCountChange(n)}
+                      className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
+                        effectiveTeams.squadCount === n ? activePillClass : inactivePillClass
+                      }`}
+                    >
+                      {isEn ? `${n} teams` : `${n} lag`}
+                    </button>
+                  ))}
+                </div>
+
+                {effectiveMaxSquads > 3 && (
+                  <div className="inline-flex items-center rounded-lg bg-zinc-900/90 border border-white/[0.08] p-0.5 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleSquadCountChange(effectiveTeams.squadCount - 1)}
+                      disabled={effectiveTeams.squadCount <= MIN_SQUAD_COUNT}
+                      aria-label="Færre lag"
+                      className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/[0.08] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="text-xs font-semibold tabular-nums text-white px-1 min-w-[2.5rem] text-center">
+                      {effectiveTeams.squadCount} lag
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSquadCountChange(effectiveTeams.squadCount + 1)}
+                      disabled={effectiveTeams.squadCount >= effectiveMaxSquads}
+                      aria-label="Flere lag"
+                      className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/[0.08] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             <button
               type="button"
@@ -177,31 +261,48 @@ export default function TacticalSquadEditor({
         {/* Editable Team Names */}
         <div
           className={`grid gap-2 min-w-0 ${
-            effectiveTeams.squadCount === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2"
+            effectiveTeams.squadCount === 2
+              ? "grid-cols-2"
+              : effectiveTeams.squadCount === 3
+              ? "grid-cols-1 sm:grid-cols-3"
+              : "grid-cols-2 sm:grid-cols-3"
           }`}
         >
-          {Array.from({ length: effectiveTeams.squadCount }).map((_, sIdx) => (
-            <div key={sIdx} className="min-w-0 space-y-1">
-              <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-400">
-                <span>
-                  {isEn ? `Team ${sIdx + 1}` : `Lag ${sIdx + 1}`}
-                </span>
-                <span className="tabular-nums text-zinc-500">
-                  {squadCounts[sIdx]} {isEn ? "players" : "pers"}
-                </span>
+          {Array.from({ length: effectiveTeams.squadCount }).map((_, sIdx) => {
+            const defaultName = getDefaultSquadName(sIdx);
+            return (
+              <div key={sIdx} className="min-w-0 space-y-1">
+                <div className="flex items-center justify-between gap-1 text-[11px] text-zinc-400">
+                  <span>{isEn ? `Team ${sIdx + 1}` : `Lag ${sIdx + 1}`}</span>
+                  <span className="tabular-nums text-zinc-500">
+                    {squadCounts[sIdx]} {isEn ? "players" : "pers"}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={effectiveTeams.squadNames[sIdx] ?? defaultName}
+                  onChange={(e) => handleSquadNameChange(sIdx, e.target.value)}
+                  onBlur={() => handleSquadNameBlur(sIdx)}
+                  placeholder={defaultName}
+                  maxLength={24}
+                  className={`w-full min-w-0 max-w-full ${inputBgClass} border rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-medium text-white outline-none ${focusBorderClass} transition-colors`}
+                />
               </div>
-              <input
-                type="text"
-                value={effectiveTeams.squadNames[sIdx] ?? DEFAULT_SQUAD_NAMES[sIdx]}
-                onChange={(e) => handleSquadNameChange(sIdx, e.target.value)}
-                onBlur={() => handleSquadNameBlur(sIdx)}
-                placeholder={DEFAULT_SQUAD_NAMES[sIdx]}
-                maxLength={24}
-                className={`w-full min-w-0 max-w-full ${inputBgClass} border rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-medium text-white outline-none ${focusBorderClass} transition-colors`}
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        {showAdminHeadsetControls && (
+          <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5">
+              <RectangleGoggles className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Ved 3+ lag: trykk på headset-merket for å veksle fast VR-nr / rullerer</span>
+            </span>
+            <span className="tabular-nums text-zinc-300 font-medium">
+              {fixedAllocatedCount} / {availableHeadsetCount} faste headset tildelt
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Players & Squad Assignment Rows */}
@@ -216,6 +317,8 @@ export default function TacticalSquadEditor({
               : isEn
               ? `First name (${idx + 1})`
               : `Fornavn (${idx + 1})`;
+          const hasName = Boolean((playerNames[idx] || "").trim());
+          const assignedHeadset = assignmentByPlayerIdx.get(idx);
 
           return (
             <div
@@ -235,35 +338,79 @@ export default function TacticalSquadEditor({
                 />
               </div>
 
-              <div
-                role="group"
-                aria-label={isEn ? `Team for player ${idx + 1}` : `Lag for spiller ${idx + 1}`}
-                className={`grid gap-1 shrink-0 min-w-0 ${
-                  effectiveTeams.squadCount === 3 ? "grid-cols-3" : "grid-cols-2"
-                }`}
-              >
-                {Array.from({ length: effectiveTeams.squadCount }).map((__, sIdx) => {
-                  const label =
-                    (effectiveTeams.squadNames[sIdx] || "").trim() || DEFAULT_SQUAD_NAMES[sIdx];
-                  const isSelected = assignedSquad === sIdx;
-                  return (
-                    <button
-                      key={sIdx}
-                      type="button"
-                      onClick={() => handleAssignPlayer(idx, sIdx)}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium truncate max-w-[96px] transition-colors cursor-pointer ${
-                        isSelected
-                          ? activePillClass
-                          : isAdmin
-                          ? "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1]"
-                          : "bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
-                      }`}
-                      title={label}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0 min-w-0">
+                {effectiveTeams.squadCount <= 4 ? (
+                  <div
+                    role="group"
+                    aria-label={isEn ? `Team for player ${idx + 1}` : `Lag for spiller ${idx + 1}`}
+                    className={`grid gap-1 shrink-0 min-w-0 ${
+                      effectiveTeams.squadCount === 2
+                        ? "grid-cols-2"
+                        : effectiveTeams.squadCount === 3
+                        ? "grid-cols-3"
+                        : "grid-cols-2 sm:grid-cols-4"
+                    }`}
+                  >
+                    {Array.from({ length: effectiveTeams.squadCount }).map((__, sIdx) => {
+                      const label =
+                        (effectiveTeams.squadNames[sIdx] || "").trim() || getDefaultSquadName(sIdx);
+                      const isSelected = assignedSquad === sIdx;
+                      return (
+                        <button
+                          key={sIdx}
+                          type="button"
+                          onClick={() => handleAssignPlayer(idx, sIdx)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium truncate max-w-[96px] transition-colors cursor-pointer ${
+                            isSelected
+                              ? activePillClass
+                              : isAdmin
+                              ? "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1]"
+                              : "bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                          }`}
+                          title={label}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <select
+                    aria-label={isEn ? `Team for player ${idx + 1}` : `Lag for spiller ${idx + 1}`}
+                    value={assignedSquad}
+                    onChange={(e) => handleAssignPlayer(idx, Number(e.target.value))}
+                    className={`min-w-[120px] max-w-[180px] ${inputBgClass} border rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-medium text-white outline-none ${focusBorderClass} cursor-pointer`}
+                  >
+                    {Array.from({ length: effectiveTeams.squadCount }).map((__, sIdx) => {
+                      const label =
+                        (effectiveTeams.squadNames[sIdx] || "").trim() || getDefaultSquadName(sIdx);
+                      return (
+                        <option key={sIdx} value={sIdx} className="bg-zinc-900">
+                          {label}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
+
+                {showAdminHeadsetControls && hasName && assignedHeadset && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleHeadsetMode(idx)}
+                    title={
+                      assignedHeadset.preferredHeadset
+                        ? `Fast headset (${assignedHeadset.preferredHeadset}) – trykk for å sette til rullering`
+                        : "Rullerer – trykk for å tildele fast VR-headset"
+                    }
+                    className={`px-2 py-1.5 rounded-lg text-[11px] font-mono font-semibold border transition-colors cursor-pointer shrink-0 ${
+                      assignedHeadset.preferredHeadset
+                        ? "bg-white/[0.1] hover:bg-white/[0.18] border-white/[0.14] text-zinc-100"
+                        : "bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/30 text-amber-300"
+                    }`}
+                  >
+                    {assignedHeadset.preferredHeadset || "Rullerer"}
+                  </button>
+                )}
               </div>
             </div>
           );

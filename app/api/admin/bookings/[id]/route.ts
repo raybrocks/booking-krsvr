@@ -1,19 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { sendBookingCancellationEmail, sendBookingConfirmationEmail } from '@/lib/email';
+import { sendBookingCancellationEmail, sendBookingConfirmationEmail, sendRosterReadyEmail } from '@/lib/email';
 import { sendBookingChangePushNotification } from '@/lib/push';
-import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
+import {
+  isManualArrangementExperience,
+  isTacticalArenaExperience,
+  normalizePlayerTeams,
+} from '@/lib/tactical-arena';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
     const data = await req.json();
     
-    // Check for confirmation email flag
+    // Check for notification flags
     const sendConfirmation = !!data.sendConfirmation;
+    const shouldSendRosterReadyEmail = !!data.sendRosterReadyEmail;
+    const isSilent = !!data.silent;
     const customEmailText = typeof data.customEmailText === 'string' ? data.customEmailText.trim() : '';
     if ('sendConfirmation' in data) delete data.sendConfirmation;
+    if ('sendRosterReadyEmail' in data) delete data.sendRosterReadyEmail;
+    if ('silent' in data) delete data.silent;
     if ('customEmailText' in data) delete data.customEmailText;
 
     // Remove complex or read-only fields
@@ -46,14 +54,27 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           })
         : existingBooking?.experience;
     const targetIsTactical = isTacticalArenaExperience(targetExperience, targetExperienceId);
+    const targetIsManual = isManualArrangementExperience(targetExperience, targetExperienceId);
 
-    if (!targetIsTactical) {
+    if (!targetIsTactical && !targetIsManual) {
       data.playerTeams = Prisma.JsonNull;
     } else if (data.playerTeams !== undefined) {
       const effectivePlayers =
         data.players ?? existingBooking?.players ?? (Array.isArray(data.playerNames) ? data.playerNames.length : 1);
-      const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
-      data.playerTeams = normalized ?? Prisma.JsonNull;
+      if (data.playerTeams === null) {
+        data.playerTeams = Prisma.JsonNull;
+      } else {
+        const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
+        const existingNormalized = normalizePlayerTeams(existingBooking?.playerTeams, existingBooking?.players || effectivePlayers);
+        if (normalized) {
+          if (!normalized.prepReminderDates && existingNormalized?.prepReminderDates) {
+            normalized.prepReminderDates = existingNormalized.prepReminderDates;
+          }
+          data.playerTeams = normalized;
+        } else {
+          data.playerTeams = Prisma.JsonNull;
+        }
+      }
     }
 
     const updatedBooking = await prisma.booking.update({
@@ -92,6 +113,20 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       );
     }
 
+    if (
+      shouldSendRosterReadyEmail &&
+      updatedBooking.status !== 'cancelled' &&
+      updatedBooking.email &&
+      updatedBooking.email !== 'ingen@epost.no' &&
+      !updatedBooking.email.includes('system@sperret')
+    ) {
+      try {
+        await sendRosterReadyEmail(updatedBooking);
+      } catch (rosterEmailErr) {
+        console.error("Failed to send roster ready email:", rosterEmailErr);
+      }
+    }
+
     // Dispatch push notification on admin booking update/cancellation
     const isCancelled = Boolean(data.status === 'cancelled' && existingBooking?.status !== 'cancelled');
     const timeChanged = Boolean(
@@ -108,7 +143,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const newNamesJson = JSON.stringify((updatedBooking?.playerNames || []).map((n: any) => String(n || '').trim()));
     const namesUpdated = Boolean(oldNamesJson !== newNamesJson);
 
-    if (isCancelled || timeChanged || experienceChanged || playersChanged || namesUpdated) {
+    if (!isSilent && (isCancelled || timeChanged || experienceChanged || playersChanged || namesUpdated)) {
       try {
         await sendBookingChangePushNotification({
           booking: updatedBooking,

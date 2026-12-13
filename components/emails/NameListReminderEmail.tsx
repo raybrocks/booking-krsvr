@@ -9,6 +9,7 @@ export interface NameListReminderEmailProps {
   date: string;
   time: string;
   players: number;
+  squadCount?: number;
   manageUrl: string;
   adminEmail?: string;
   locale?: "no" | "en";
@@ -21,11 +22,13 @@ export const NameListReminderEmail: React.FC<NameListReminderEmailProps> = ({
   date,
   time,
   players,
+  squadCount,
   manageUrl,
   adminEmail = 'post@krsvr.no',
   locale = 'no',
 }) => {
   const isEn = locale === 'en';
+  const hasSquads = typeof squadCount === 'number' && squadCount >= 2;
   return (
     <EmailLayout
       previewText={
@@ -62,10 +65,20 @@ export const NameListReminderEmail: React.FC<NameListReminderEmailProps> = ({
       {/* Callout */}
       <Section style={calloutBoxStyle}>
         <Text style={calloutTitleStyle}>
-          {isEn ? 'Please register your player list before arrival' : 'Vennligst registrer navneliste før ankomst'}
+          {hasSquads
+            ? isEn
+              ? `Please register names and teams (${squadCount} teams) before arrival`
+              : `Vennligst registrer navneliste og laginndeling (${squadCount} lag) før ankomst`
+            : isEn
+            ? 'Please register your player list before arrival'
+            : 'Vennligst registrer navneliste før ankomst'}
         </Text>
         <Text style={calloutTextStyle}>
-          {isEn
+          {hasSquads
+            ? isEn
+              ? `So that we can prepare the VR headsets and set up the ${squadCount} teams before you arrive, we kindly ask that you enter participant first names and assign teams in advance (or use the randomizer button).`
+              : `For at vi skal kunne klargjøre VR-utstyret og sette opp de ${squadCount} lagene før dere kommer, ber vi om at du fyller ut fornavn på deltakerne og fordeler spillerne på lag i forkant (eller trekker tilfeldige lag).`
+            : isEn
             ? 'So that we can prepare the VR headsets and have everything ready before you arrive, we kindly ask that you enter the first names of the participants in advance.'
             : 'For at vi skal kunne klargjøre VR-utstyret og gjøre alt klart før dere kommer, ber vi om at du fyller ut fornavn på deltakerne i forkant.'}
         </Text>
@@ -75,7 +88,13 @@ export const NameListReminderEmail: React.FC<NameListReminderEmailProps> = ({
             : 'Dere kan justere antall deltakere og navnelisten helt frem til ankomst. Vær imidlertid oppmerksom på at sene endringer ved oppmøte kan skape forsinkelser i klargjøringen og medføre redusert spilletid.'}
         </Text>
         <Button href={manageUrl} style={primaryButtonStyle}>
-          {isEn ? 'Fill in player list →' : 'Fyll ut navneliste →'}
+          {hasSquads
+            ? isEn
+              ? 'Fill in names & teams →'
+              : 'Fyll ut navn og lag →'
+            : isEn
+            ? 'Fill in player list →'
+            : 'Fyll ut navneliste →'}
         </Button>
       </Section>
 

@@ -16,7 +16,9 @@ import { AdminReviewRequestReceiptEmail } from '@/components/emails/AdminReviewR
 import { GiftCardCustomerEmail } from '@/components/emails/GiftCardCustomerEmail';
 import { GiftCardBuyerReceiptEmail } from '@/components/emails/GiftCardBuyerReceiptEmail';
 import { AdminNewGiftCardEmail } from '@/components/emails/AdminNewGiftCardEmail';
+import { RosterReadyEmail } from '@/components/emails/RosterReadyEmail';
 import { formatOsloDate, formatOsloDateTime } from '@/lib/giftcard-schedule';
+import { isRosterSquadEditorReady, normalizePlayerTeams } from '@/lib/tactical-arena';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -172,13 +174,21 @@ export async function sendNameListDailyReminderEmail(bookingDetails: any) {
     : `https://krsvr.no/booking/manage/${id}?token=${manageToken}`;
   
   let experienceTitle = "VR Experience";
+  let expObj: any = bookingDetails.experience || null;
   if (experienceId) {
     try {
       const exp = await prisma.experience.findUnique({ where: { id: experienceId } });
       if (exp) {
+        expObj = exp;
         experienceTitle = (isEn && exp.nameEn) ? exp.nameEn : (exp.name || "VR Experience");
       }
     } catch (e) {}
+  }
+
+  let squadCount: number | undefined = undefined;
+  if (isRosterSquadEditorReady(expObj, experienceId, bookingDetails.playerTeams)) {
+    const normalizedTeams = normalizePlayerTeams(bookingDetails.playerTeams, Number(players) || 1);
+    squadCount = normalizedTeams?.squadCount ?? 2;
   }
 
   try {
@@ -190,6 +200,7 @@ export async function sendNameListDailyReminderEmail(bookingDetails: any) {
         date,
         time,
         players: Number(players) || 1,
+        squadCount,
         manageUrl,
         adminEmail,
         locale: isEn ? 'en' : 'no',
@@ -214,6 +225,88 @@ export async function sendNameListDailyReminderEmail(bookingDetails: any) {
     return data;
   } catch (error) {
     console.error("Failed to send reminder email:", error);
+    return null;
+  }
+}
+
+export async function sendRosterReadyEmail(bookingDetails: any) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn("RESEND_API_KEY is not set. Roster ready email not sent.");
+    return null;
+  }
+
+  const adminEmail = await getAdminEmail();
+  let { id, manageToken, firstName, lastName, date, time, players, email, experienceId, locale, playerTeams } = bookingDetails;
+  if (!email || email === 'ingen@epost.no' || String(email).includes('system@sperret')) {
+    return null;
+  }
+
+  const isEn = locale === 'en';
+
+  if (!manageToken && id) {
+    const crypto = await import('crypto');
+    manageToken = crypto.randomBytes(32).toString('hex');
+    try {
+      await prisma.booking.update({
+        where: { id },
+        data: { manageToken },
+      });
+    } catch (e) {
+      console.error("Failed to set manageToken on booking in sendRosterReadyEmail:", e);
+    }
+  }
+
+  const manageUrl = isEn
+    ? `https://krsvr.no/en/booking/manage/${id}?token=${manageToken}`
+    : `https://krsvr.no/booking/manage/${id}?token=${manageToken}`;
+
+  let experienceTitle = bookingDetails.experience?.name || "Arrangement";
+  if (experienceId) {
+    try {
+      const exp = await prisma.experience.findUnique({ where: { id: experienceId } });
+      if (exp) {
+        experienceTitle = (isEn && exp.nameEn) ? exp.nameEn : (exp.name || experienceTitle);
+      }
+    } catch (e) {}
+  }
+
+  const normalizedTeams = normalizePlayerTeams(playerTeams, Number(players) || 1);
+  const squadCount = normalizedTeams?.squadCount ?? 2;
+
+  try {
+    const html = await render(
+      React.createElement(RosterReadyEmail, {
+        firstName,
+        lastName,
+        experienceTitle,
+        date,
+        time,
+        players: Number(players) || 1,
+        squadCount,
+        manageUrl,
+        adminEmail,
+        locale: isEn ? 'en' : 'no',
+      })
+    );
+
+    const { data, error } = await resend.emails.send({
+      from: 'KRS VR Arena <booking@donotreply.krsvr.no>',
+      to: email,
+      replyTo: adminEmail,
+      subject: isEn
+        ? `Player list and team setup ready for ${date} at ${time}`
+        : `Laginndeling og navneliste er klar: ${experienceTitle} den ${date} kl. ${time}`,
+      html,
+    });
+
+    if (error) {
+      console.error("Resend roster ready email error:", error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error("Failed to send roster ready email:", error);
     return null;
   }
 }

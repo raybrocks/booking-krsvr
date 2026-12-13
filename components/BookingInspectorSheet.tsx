@@ -19,12 +19,25 @@ import {
   CheckCircle2,
   FileText,
   RectangleGoggles,
+  Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
   ALL_HEADSETS,
+  MAX_SQUAD_COUNT,
+  MIN_SQUAD_COUNT,
+  PlayerTeamsConfig,
   buildTacticalArenaAssignments,
-  isTacticalArenaExperience,
+  changeSquadCount,
+  clampSquadCount,
+  createDefaultManualArrangementTeams,
+  isManualArrangementAwaitingPrep,
+  isManualArrangementExperience,
+  isSquadModuleEnabled,
+  normalizeDisabledHeadsets,
+  normalizePlayerTeams,
+  togglePlayerHeadsetOverride,
 } from "@/lib/tactical-arena";
 
 interface BookingInspectorSheetProps {
@@ -39,6 +52,11 @@ interface BookingInspectorSheetProps {
   copiedNameKey: string | null;
   disabledHeadsets?: string[];
   onToggleHeadset?: (headsetId: string) => void;
+  onUpdatePlayerTeams?: (
+    bookingId: string,
+    nextPlayerTeams: PlayerTeamsConfig | null,
+    options?: { sendRosterReadyEmail?: boolean; silent?: boolean }
+  ) => Promise<boolean>;
   onClose: () => void;
   onEditFull: (booking: any) => void;
   onCopyAllNames: (bookingId: string, names: string[], booking?: any) => void;
@@ -83,6 +101,7 @@ function BookingInspectorContent({
   copiedNameKey,
   disabledHeadsets = [],
   onToggleHeadset,
+  onUpdatePlayerTeams,
   onClose,
   onEditFull,
   onCopyAllNames,
@@ -108,6 +127,24 @@ function BookingInspectorContent({
   const [noteDraft, setNoteDraft] = useState(() => booking.internalNotes || "");
   const [savingNote, setSavingNote] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
+  const [prepBusy, setPrepBusy] = useState(false);
+  const syncedSquadCount =
+    normalizePlayerTeams(booking.playerTeams, booking.players || 1)?.squadCount ?? 2;
+  const [prepSquadDraft, setPrepSquadDraft] = useState<{ base: number; value: number } | null>(
+    null
+  );
+  const prepSquadCount =
+    prepSquadDraft && prepSquadDraft.base === syncedSquadCount
+      ? prepSquadDraft.value
+      : syncedSquadCount;
+  const setPrepSquadCount = (updater: number | ((prev: number) => number)) => {
+    setPrepSquadDraft((prevDraft) => {
+      const current =
+        prevDraft && prevDraft.base === syncedSquadCount ? prevDraft.value : syncedSquadCount;
+      const nextVal = typeof updater === "function" ? updater(current) : updater;
+      return { base: syncedSquadCount, value: nextVal };
+    });
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -155,10 +192,16 @@ function BookingInspectorContent({
 
   const isSystem = booking.bookingType === "system" || booking.email?.includes("system@sperret");
   const validNames: string[] = (booking.playerNames || []).filter((n: string) => n && n.trim() !== "");
-  const isTacticalArena = isTacticalArenaExperience(
-    booking.experience || { id: booking.experienceId, name: experienceName },
-    booking.experienceId
+  const expContext = booking.experience || { id: booking.experienceId, name: experienceName };
+  const isManualArrangement = isManualArrangementExperience(expContext, booking.experienceId);
+  const isTacticalArena = isSquadModuleEnabled(expContext, booking.experienceId, booking.playerTeams);
+  const awaitingPrep = isManualArrangementAwaitingPrep(expContext, booking.experienceId, booking.playerTeams);
+  const currentNormalizedTeams = normalizePlayerTeams(
+    booking.playerTeams,
+    Math.max(booking.players || 1, (booking.playerNames || []).length)
   );
+  const availableHeadsetCount =
+    ALL_HEADSETS.length - normalizeDisabledHeadsets(disabledHeadsets).length;
   const tacticalAssignments =
     isTacticalArena && validNames.length > 0
       ? buildTacticalArenaAssignments(
@@ -167,6 +210,14 @@ function BookingInspectorContent({
           disabledHeadsets
         )
       : [];
+  const fixedHeadsetCount = tacticalAssignments.filter((a) => !a.isRotating).length;
+  const canTogglePerPlayerHeadset = Boolean(
+    isTacticalArena &&
+      onUpdatePlayerTeams &&
+      currentNormalizedTeams &&
+      currentNormalizedTeams.squadCount >= 3 &&
+      tacticalAssignments.length > 0
+  );
   const tacticalSquadGroups: Array<{ squad: string; members: typeof tacticalAssignments }> = [];
   if (tacticalAssignments.length > 0) {
     for (const member of tacticalAssignments) {
@@ -376,6 +427,295 @@ function BookingInspectorContent({
                 </button>
               </section>
 
+              {/* Manual Arrangement Squad Prep Controls */}
+              {isManualArrangement && !isSystem && onUpdatePlayerTeams && (
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>Laginndeling & klargjøring</span>
+                    </h3>
+                    {isTacticalArena ? (
+                      <span
+                        className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
+                          awaitingPrep
+                            ? "bg-amber-500/15 text-amber-300"
+                            : "bg-emerald-500/15 text-emerald-300"
+                        }`}
+                      >
+                        {awaitingPrep
+                          ? "Venter på klargjøring"
+                          : `Klar · ${currentNormalizedTeams?.squadCount ?? 2} lag`}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/[0.06] text-zinc-400">
+                        Av
+                      </span>
+                    )}
+                  </div>
+
+                  {!isTacticalArena ? (
+                    <div className="apple-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                      <p className="text-xs text-zinc-400 leading-relaxed">
+                        Laginndeling er ikke aktivert på dette arrangementet.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={prepBusy}
+                        onClick={async () => {
+                          setPrepBusy(true);
+                          await onUpdatePlayerTeams(
+                            booking.id,
+                            createDefaultManualArrangementTeams(booking.players || 1, {
+                              enabled: true,
+                              readyForRoster: false,
+                              squadCount: 2,
+                            }),
+                            { silent: false }
+                          );
+                          setPrepBusy(false);
+                        }}
+                        className="apple-press shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                      >
+                        Aktiver
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="apple-surface rounded-2xl p-3.5 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-zinc-300 font-medium">
+                          Antall lag i turnering
+                        </span>
+                        <span className="text-[11px] text-zinc-400 tabular-nums">
+                          ca. {Math.max(1, Math.round((booking.players || 1) / Math.max(1, prepSquadCount)))} pers/lag
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {[2, 3, 4].map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            onClick={() => setPrepSquadCount(cnt)}
+                            className={`apple-press px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+                              prepSquadCount === cnt
+                                ? "bg-white text-black font-semibold"
+                                : "bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300"
+                            }`}
+                          >
+                            {cnt} lag
+                          </button>
+                        ))}
+                        <div className="inline-flex items-center rounded-lg bg-white/[0.05] p-0.5 gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPrepSquadCount((p) => clampSquadCount(p - 1, MAX_SQUAD_COUNT))
+                            }
+                            disabled={prepSquadCount <= MIN_SQUAD_COUNT}
+                            aria-label="Færre lag"
+                            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="text-xs font-semibold tabular-nums text-white px-1 min-w-[2.5rem] text-center">
+                            {prepSquadCount} lag
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPrepSquadCount((p) => clampSquadCount(p + 1, MAX_SQUAD_COUNT))
+                            }
+                            disabled={prepSquadCount >= MAX_SQUAD_COUNT}
+                            aria-label="Flere lag"
+                            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {awaitingPrep ? (
+                        <div className="space-y-2 pt-1">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={prepBusy || !booking.email || booking.email === "ingen@epost.no"}
+                              onClick={async () => {
+                                setPrepBusy(true);
+                                const nextTeams = changeSquadCount(
+                                  currentNormalizedTeams,
+                                  prepSquadCount,
+                                  Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                );
+                                await onUpdatePlayerTeams(
+                                  booking.id,
+                                  {
+                                    ...nextTeams,
+                                    enabled: true,
+                                    readyForRoster: true,
+                                  },
+                                  { sendRosterReadyEmail: true, silent: true }
+                                );
+                                setPrepBusy(false);
+                              }}
+                              className="apple-press py-2 px-3 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                            >
+                              {prepBusy ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Mail className="w-3.5 h-3.5" />
+                              )}
+                              <span>Merk klar & send e-post</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={prepBusy}
+                              onClick={async () => {
+                                setPrepBusy(true);
+                                const nextTeams = changeSquadCount(
+                                  currentNormalizedTeams,
+                                  prepSquadCount,
+                                  Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                );
+                                await onUpdatePlayerTeams(
+                                  booking.id,
+                                  {
+                                    ...nextTeams,
+                                    enabled: true,
+                                    readyForRoster: true,
+                                  },
+                                  { sendRosterReadyEmail: false, silent: false }
+                                );
+                                setPrepBusy(false);
+                              }}
+                              className="apple-press py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-zinc-100 text-xs font-medium disabled:opacity-40 cursor-pointer"
+                            >
+                              Merk klar (uten e-post)
+                            </button>
+                          </div>
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              disabled={prepBusy}
+                              onClick={async () => {
+                                setPrepBusy(true);
+                                const base =
+                                  currentNormalizedTeams ||
+                                  createDefaultManualArrangementTeams(booking.players || 1);
+                                await onUpdatePlayerTeams(
+                                  booking.id,
+                                  { ...base, enabled: false, readyForRoster: false },
+                                  { silent: false }
+                                );
+                                setPrepBusy(false);
+                              }}
+                              className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                            >
+                              Slå av laginndeling
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 pt-1">
+                          <div className="flex flex-wrap gap-2">
+                            {prepSquadCount !== (currentNormalizedTeams?.squadCount ?? 2) && (
+                              <button
+                                type="button"
+                                disabled={prepBusy}
+                                onClick={async () => {
+                                  setPrepBusy(true);
+                                  const nextTeams = changeSquadCount(
+                                    currentNormalizedTeams,
+                                    prepSquadCount,
+                                    Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                  );
+                                  await onUpdatePlayerTeams(
+                                    booking.id,
+                                    { ...nextTeams, enabled: true, readyForRoster: true },
+                                    { silent: false }
+                                  );
+                                  setPrepBusy(false);
+                                }}
+                                className="apple-press py-1.5 px-3 rounded-xl bg-white text-black text-xs font-semibold cursor-pointer"
+                              >
+                                Oppdater til {prepSquadCount} lag
+                              </button>
+                            )}
+                            {booking.email && booking.email !== "ingen@epost.no" && (
+                              <button
+                                type="button"
+                                disabled={prepBusy}
+                                onClick={async () => {
+                                  setPrepBusy(true);
+                                  const base =
+                                    currentNormalizedTeams ||
+                                    createDefaultManualArrangementTeams(booking.players || 1, {
+                                      enabled: true,
+                                      readyForRoster: true,
+                                      squadCount: prepSquadCount,
+                                    });
+                                  await onUpdatePlayerTeams(
+                                    booking.id,
+                                    { ...base, enabled: true, readyForRoster: true },
+                                    { sendRosterReadyEmail: true, silent: true }
+                                  );
+                                  setPrepBusy(false);
+                                }}
+                                className="apple-press py-1.5 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-zinc-400" />
+                                <span>Send lenke på e-post</span>
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                            <button
+                              type="button"
+                              disabled={prepBusy}
+                              onClick={async () => {
+                                setPrepBusy(true);
+                                const base =
+                                  currentNormalizedTeams ||
+                                  createDefaultManualArrangementTeams(booking.players || 1);
+                                await onUpdatePlayerTeams(
+                                  booking.id,
+                                  { ...base, enabled: true, readyForRoster: false },
+                                  { silent: false }
+                                );
+                                setPrepBusy(false);
+                              }}
+                              className="hover:text-zinc-300 cursor-pointer"
+                            >
+                              Sett tilbake til venter
+                            </button>
+                            <button
+                              type="button"
+                              disabled={prepBusy}
+                              onClick={async () => {
+                                setPrepBusy(true);
+                                const base =
+                                  currentNormalizedTeams ||
+                                  createDefaultManualArrangementTeams(booking.players || 1);
+                                await onUpdatePlayerTeams(
+                                  booking.id,
+                                  { ...base, enabled: false, readyForRoster: false },
+                                  { silent: false }
+                                );
+                                setPrepBusy(false);
+                              }}
+                              className="hover:text-zinc-300 cursor-pointer"
+                            >
+                              Slå av laginndeling
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
               {/* Player Names Section */}
               {!isSystem && (
                 <section className="space-y-2.5">
@@ -441,6 +781,14 @@ function BookingInspectorContent({
                     {validNames.length > 0 ? (
                       isTacticalArena && tacticalSquadGroups.length > 0 ? (
                         <div className="space-y-3">
+                          {canTogglePerPlayerHeadset && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.06] text-[11px] text-zinc-400">
+                              <span>Trykk VR-merke for fast headset vs. rullering</span>
+                              <span className="tabular-nums text-zinc-200 font-medium">
+                                {fixedHeadsetCount} / {availableHeadsetCount} faste
+                              </span>
+                            </div>
+                          )}
                           {tacticalSquadGroups.map((group) => (
                             <div key={group.squad} className="space-y-1.5">
                               <div className="flex items-center justify-between text-[11px] text-zinc-400">
@@ -454,29 +802,70 @@ function BookingInspectorContent({
                                   const key = `insp-tac-${booking.id}-${group.squad}-${idx}`;
                                   const isCopied = copiedNameKey === key;
                                   return (
-                                    <button
+                                    <div
                                       key={key}
-                                      type="button"
-                                      onClick={() => onCopySingleName(key, player.displayName)}
-                                      title={`Klikk for å kopiere «${player.displayName}»`}
-                                      className={`apple-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
+                                      className={`inline-flex items-center gap-1 rounded-lg text-xs font-medium overflow-hidden ${
                                         isCopied
                                           ? "bg-emerald-500/20 text-emerald-200"
-                                          : "bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100"
+                                          : "bg-white/[0.07] text-zinc-100"
                                       }`}
                                     >
-                                      <span>{player.displayName}</span>
-                                      <span
-                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                                          player.preferredHeadset
-                                            ? "bg-black/40 text-zinc-300"
-                                            : "bg-amber-500/15 text-amber-300"
-                                        }`}
+                                      <button
+                                        type="button"
+                                        onClick={() => onCopySingleName(key, player.displayName)}
+                                        title={`Klikk for å kopiere «${player.displayName}»`}
+                                        className="apple-press inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1.5 hover:bg-white/[0.07] cursor-pointer"
                                       >
-                                        {player.preferredHeadset || "Rullerer"}
-                                      </span>
-                                      {isCopied && <Check className="w-3 h-3 text-emerald-400" />}
-                                    </button>
+                                        <span>{player.displayName}</span>
+                                        {isCopied && <Check className="w-3 h-3 text-emerald-400" />}
+                                      </button>
+                                      {canTogglePerPlayerHeadset ? (
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            if (!onUpdatePlayerTeams || !currentNormalizedTeams) return;
+                                            const res = togglePlayerHeadsetOverride(
+                                              currentNormalizedTeams,
+                                              player.playerIndex,
+                                              booking.playerNames || [],
+                                              disabledHeadsets,
+                                              booking.players || validNames.length
+                                            );
+                                            if (res.limitReached) {
+                                              toast.error(
+                                                `Alle ${availableHeadsetCount} aktive VR-headset er allerede tildelt.`
+                                              );
+                                              return;
+                                            }
+                                            await onUpdatePlayerTeams(booking.id, res.playerTeams, {
+                                              silent: true,
+                                            });
+                                          }}
+                                          title={
+                                            player.preferredHeadset
+                                              ? `${player.preferredHeadset} · klikk for å sette til rullerer`
+                                              : "Rullerer · klikk for fast headset"
+                                          }
+                                          className={`mr-1 px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer ${
+                                            player.preferredHeadset
+                                              ? "bg-black/45 hover:bg-black/70 text-zinc-200"
+                                              : "bg-amber-500/15 hover:bg-amber-500/25 text-amber-300"
+                                          }`}
+                                        >
+                                          {player.preferredHeadset || "Rullerer"}
+                                        </button>
+                                      ) : (
+                                        <span
+                                          className={`mr-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                            player.preferredHeadset
+                                              ? "bg-black/40 text-zinc-300"
+                                              : "bg-amber-500/15 text-amber-300"
+                                          }`}
+                                        >
+                                          {player.preferredHeadset || "Rullerer"}
+                                        </span>
+                                      )}
+                                    </div>
                                   );
                                 })}
                               </div>
