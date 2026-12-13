@@ -22,6 +22,7 @@ interface ArrangementFaqProps {
   faqs: FaqItem[];
   contactHref?: string;
   contactLabel?: string;
+  footerHintText?: string;
 }
 
 export function ArrangementFaq({
@@ -31,6 +32,7 @@ export function ArrangementFaq({
   faqs,
   contactHref = "/kontakt",
   contactLabel = "Send oss en melding",
+  footerHintText = "Har dere spesielle ønsker eller spørsmål som ikke er besvart her?",
 }: ArrangementFaqProps) {
   return (
     <section className="mt-20 md:mt-28">
@@ -72,7 +74,7 @@ export function ArrangementFaq({
           <div className="flex items-center gap-2 text-center sm:text-left">
             <MessageCircle className="w-4 h-4 text-[#9C39FF] shrink-0" />
             <span>
-              Har dere spesielle ønsker eller spørsmål som ikke er besvart her?
+              {footerHintText}
             </span>
           </div>
           <Link

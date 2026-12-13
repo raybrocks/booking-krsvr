@@ -44,9 +44,18 @@ export const metadata: Metadata = {
 export default function EnglishEventsPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Group Events & Packages at KRS VR Arena Kristiansand",
-    itemListElement: [
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.krsvr.no/en" },
+          { "@type": "ListItem", position: 2, name: "Events", item: "https://www.krsvr.no/en/events" },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        name: "Group Events & Packages at KRS VR Arena Kristiansand",
+        itemListElement: [
       {
         "@type": "ListItem",
         position: 1,
@@ -107,6 +116,8 @@ export default function EnglishEventsPage() {
           description:
             "Mobile wireless VR setup with dedicated instructors at your conference, office, or event venue in Kristiansand and Southern Norway.",
         },
+      },
+    ],
       },
     ],
   };

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { toast } from 'sonner';
 import {
   Users,
@@ -703,9 +704,11 @@ export default function GiftCardPurchaseView() {
                   {/* Email body */}
                   <div className="bg-white p-4 sm:p-5 space-y-4">
                     <div className="pb-3 border-b border-zinc-100">
-                      <img
+                      <Image
                         src="/krsvrarena_logo_sort.png"
                         alt="KRS VR Arena"
+                        width={2500}
+                        height={1289}
                         className="h-6 w-auto object-contain"
                       />
                     </div>

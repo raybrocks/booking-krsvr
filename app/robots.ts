@@ -1,7 +1,16 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const disallowedPaths = ['/admin/', '/dev/', '/vr-opplevelser/vipps-test'];
+  const disallowedPaths = [
+    '/admin/',
+    '/dev/',
+    '/vr-opplevelser/vipps-test',
+    '/booking/manage/',
+    '/en/booking/manage/',
+    '/checkout/',
+    '/gavekort/kvittering',
+    '/gavekort/print/',
+  ];
 
   return {
     rules: [

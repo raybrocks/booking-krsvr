@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { CheckCircle2, Clock, Info, Gift } from "lucide-react";
+import { ArrangementFaq } from "@/components/ArrangementFaq";
 
 export const metadata: Metadata = {
   title: "Priser og prisoversikt for VR opplevelser",
@@ -23,18 +24,59 @@ export const metadata: Metadata = {
 };
 
 export default function PriserPage() {
+  const faqs = [
+    {
+      question: "Hva koster VR-opplevelser per person hos KRS VR Arena?",
+      answer: "For privatgrupper og familier (90 minutters totalopplevelse inkl. mva) koster det 460 kr per person for 2 spillere, 395 kr for 3–4 spillere, 385 kr for 5–7 spillere og 375 kr per person for 8–10 spillere.",
+    },
+    {
+      question: "Hva er prisen for teambuilding og firmaarrangement?",
+      answer: "Bedrifter og teambuilding betaler flat pris på 375 kr + mva per person uansett antall deltakere (2–64 personer). Grupper på 2–10 personer får 90 minutter, mens 10–64 personer får hele lokalet eksklusivt i inntil 3 timer med turneringsformat og mulighet for EHF-faktura.",
+    },
+    {
+      question: "Hvordan betaler man for bookingen?",
+      answer: "Dere kan betale enkelt på nett med Vipps, eller velge betaling ved oppmøte i arenaen (0 kr ved bestilling på nett) og betale med kort eller Apple Pay når dere ankommer.",
+    },
+    {
+      question: "Kan vi avbestille eller bruke gavekort i bookingen?",
+      answer: "Ja, ordinære bookinger kan endres eller avbestilles kostnadsfritt senest 48 timer før oppmøte, og dere kan justere antall og navneliste helt frem til ankomst. Digitale gavekort og rabattkoder løses inn direkte i nettbookingen.",
+    },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "PriceSpecification",
-    "name": "Priser for VR opplevelser",
-    "priceCurrency": "NOK",
-    "description": "Priser inkluderer 90 minutters totalopplevelse, gamemaster og lån av partylounge",
-    "price": "375 - 460",
-    "eligibleQuantity": {
-      "@type": "QuantitativeValue",
-      "minValue": 2,
-      "maxValue": 24
-    }
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Hjem", "item": "https://www.krsvr.no" },
+          { "@type": "ListItem", "position": 2, "name": "Priser", "item": "https://www.krsvr.no/priser" }
+        ]
+      },
+      {
+        "@type": "PriceSpecification",
+        "name": "Priser for VR opplevelser",
+        "priceCurrency": "NOK",
+        "description": "Priser inkluderer 90 minutters totalopplevelse, gamemaster og lån av partylounge",
+        "price": "375 - 460",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 64
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((faq) => ({
+          "@type": "Question",
+          "name": faq.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": faq.answer
+          }
+        }))
+      }
+    ]
   };
 
   return (
@@ -140,6 +182,12 @@ export default function PriserPage() {
           </div>
 
         </div>
+
+        <ArrangementFaq
+          title="Spørsmål om priser og betaling"
+          subtitle="Raske svar om trappepriser, bedriftsfakturering, gavekort og avbestilling."
+          faqs={faqs}
+        />
       </div>
     </main>
   );

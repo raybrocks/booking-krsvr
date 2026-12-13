@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 import { isVippsTestExperience } from "@/lib/experiences";
 
-export const revalidate = 3600; // revalidate every hour
+export const revalidate = 3600;
 export const dynamic = "force-dynamic";
+
+const STATIC_LAST_MODIFIED = new Date("2026-12-13T00:00:00Z");
 
 function toEnglishTypeSlug(slug: string): string {
   if (slug === "familie" || slug === "familiepakke" || slug === "family") return "family";
@@ -48,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/nl',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: route === '' || route === '/en' || route === '/de' || route === '/nl' ? 1 : 0.8,
   }));
@@ -66,27 +68,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     
     // Add types (categories)
     // Create a map of slug -> typeName to avoid duplicates and handle both new and legacy types
-    const typeMap = new Map<string, string>();
+    const typeMap = new Map<string, Date>();
     experiences.forEach(e => {
       const typeStr = e.type || "";
       const typeSlug = e.experienceType?.slug || slugify(typeStr);
       if (typeSlug) {
-        typeMap.set(typeSlug, typeStr);
+        const expUpdated = e.updatedAt || STATIC_LAST_MODIFIED;
+        const existing = typeMap.get(typeSlug);
+        if (!existing || expUpdated > existing) {
+          typeMap.set(typeSlug, expUpdated);
+        }
       }
     });
 
-    const typeUrls: MetadataRoute.Sitemap = Array.from(typeMap.keys()).flatMap((typeSlug) => {
+    const typeUrls: MetadataRoute.Sitemap = Array.from(typeMap.entries()).flatMap(([typeSlug, lastMod]) => {
       const enTypeSlug = toEnglishTypeSlug(typeSlug);
       return [
         {
           url: `${baseUrl}/vr-opplevelser/${typeSlug}`,
-          lastModified: new Date(),
+          lastModified: lastMod,
           changeFrequency: 'weekly' as const,
           priority: 0.7,
         },
         {
           url: `${baseUrl}/en/experiences/${enTypeSlug}`,
-          lastModified: new Date(),
+          lastModified: lastMod,
           changeFrequency: 'weekly' as const,
           priority: 0.7,
         },
@@ -97,16 +103,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const typeSlug = exp.experienceType?.slug || slugify(exp.type || "");
       const enTypeSlug = toEnglishTypeSlug(typeSlug);
       const expSlug = slugify(exp.name || "");
+      const lastMod = exp.updatedAt || STATIC_LAST_MODIFIED;
       return [
         {
           url: `${baseUrl}/vr-opplevelser/${typeSlug}/${expSlug}`,
-          lastModified: new Date(),
+          lastModified: lastMod,
           changeFrequency: 'monthly' as const,
           priority: 0.6,
         },
         {
           url: `${baseUrl}/en/experiences/${enTypeSlug}/${expSlug}`,
-          lastModified: new Date(),
+          lastModified: lastMod,
           changeFrequency: 'monthly' as const,
           priority: 0.6,
         },

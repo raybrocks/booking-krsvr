@@ -2,7 +2,7 @@ import React from "react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Book VR-opplevelse i Kristiansand | KRS VR Arena",
+  title: "Book VR-opplevelse i Kristiansand",
   description:
     "Bestill din VR-opplevelse hos KRS VR Arena på Lund i Kristiansand. Velg mellom VR Escape Rooms, Tactical Arena, Zombie Shooter og Familiepakker. 0 kr å betale på nett ved valg av kortterminal i arenaen.",
   alternates: {

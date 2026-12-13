@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { EnglishContactForm } from "./EnglishContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Us & Group Inquiry (10–64 Players) | KRS VR Arena Kristiansand",
+  title: "Contact Us & Group Inquiry (10–64 Players) in Kristiansand",
   description:
     "Send an inquiry for corporate team building, bachelor/bachelorette parties, birthday celebrations, or groups of 10–64 players at KRS VR Arena, Industrigata 12, 4632 Kristiansand.",
   alternates: {

@@ -1,5 +1,6 @@
 import React from "react";
 import { ExperiencesView } from "@/components/ExperiencesView";
+import { ArrangementFaq } from "@/components/ArrangementFaq";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +24,7 @@ export async function generateMetadata({
   const initialTypeSlug = resolvedParams.slug?.[0];
   const initialExpSlug = resolvedParams.slug?.[1];
 
-  let title = "VR Opplevelser i Kristiansand | KRS VR Arena";
+  let title = "VR Opplevelser i Kristiansand";
   let description = "Utforsk VR Escape Rooms, Action Strategi og sosiale opplevelser hos KRS VR Arena i Kristiansand. Opplevelser tilrettelagt for vennegjenger, studenter, teambuilding og familie.";
 
   // Virtual filter alias: /vr-opplevelser/familie (uten underslug) aktiverer Familie-filteret
@@ -32,7 +33,7 @@ export async function generateMetadata({
     const enFamilyUrl = "https://www.krsvr.no/en/experiences/family";
     const familieImg = "https://www.krsvr.no/images/vr-familiepakke-8-12-aar.jpg";
     return {
-      title: "Familievennlige VR-opplevelser i Kristiansand | KRS VR Arena",
+      title: "Familievennlige VR-opplevelser i Kristiansand",
       description: "Se familievennlige VR-opplevelser hos KRS VR Arena i Kristiansand. Tilpasset for familier med barn og ungdom, bursdag og sosiale aktiviteter.",
       alternates: {
         canonical: familieUrl,
@@ -71,7 +72,7 @@ export async function generateMetadata({
     const enEscapeUrl = "https://www.krsvr.no/en/experiences/escape-room";
     const escapeImg = "https://sfncdchlxjgbdgojtemd.supabase.co/storage/v1/object/public/krsvr-images/experiences/1792090692105_abyss-vault.jpg";
     return {
-      title: "Escape Room i Kristiansand – Trådløs Gåteløsing & Samarbeid | KRS VR Arena",
+      title: "Escape Room i Kristiansand – Trådløs Gåteløsing & Samarbeid",
       description: "Leter du etter et Escape Room i Kristiansand? Hos KRS VR Arena på Lund løser dere koder, mysterier og gåter i trådløse, storslåtte virtuelle rom. Samarbeid for 2–6 spillere per rom.",
       alternates: {
         canonical: escapeUrl,
@@ -110,7 +111,7 @@ export async function generateMetadata({
     const enActionUrl = "https://www.krsvr.no/en/experiences/action-strategy";
     const actionImg = "https://www.krsvr.no/images/vr-vennegjeng.jpg";
     return {
-      title: "Action & Strategi i VR i Kristiansand | Tactical Arena | KRS VR Arena",
+      title: "Action & Strategi i VR i Kristiansand – Tactical Arena",
       description: "Opplev trådløse skytespill og taktisk lagspill i VR og Mixed Reality hos KRS VR Arena i Kristiansand. Taktisk lagkonkurranse og action for vennegjenger, utdrikningslag og teambuilding.",
       alternates: {
         canonical: actionUrl,
@@ -140,7 +141,7 @@ export async function generateMetadata({
   // Immediately block SEO for vipps-test regardless of DB content
   if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
     return {
-      title: "Siden ble ikke funnet | KRS VR Arena",
+      title: "Siden ble ikke funnet",
       description: "",
       robots: { index: false, follow: false },
     };
@@ -165,7 +166,7 @@ export async function generateMetadata({
         const matchedExp = exps.find(e => (e.experienceType?.slug || slugify(e.type || "")) === initialTypeSlug && slugify(e.name || "") === initialExpSlug);
         if (!matchedExp) {
           return {
-            title: "Siden ble ikke funnet | KRS VR Arena",
+            title: "Siden ble ikke funnet",
             robots: { index: false, follow: false },
           };
         }
@@ -192,7 +193,7 @@ export async function generateMetadata({
         const matchedType = exps.find(e => (e.experienceType?.slug || slugify(e.type || "")) === initialTypeSlug);
         if (!matchedType) {
           return {
-            title: "Siden ble ikke funnet | KRS VR Arena",
+            title: "Siden ble ikke funnet",
             robots: { index: false, follow: false },
           };
         }
@@ -303,7 +304,60 @@ export default async function ExperiencesPage({
     }
   }
 
-  let jsonLd: any = null;
+  const primaryFilter = !matchedExp ? resolvePrimaryFilterFromSlug(initialTypeSlug) : null;
+  const escapeRoomFaqs =
+    !matchedExp && primaryFilter === "Escape Room"
+      ? [
+          {
+            question: "Hvordan fungerer VR Escape Room sammenlignet med vanlig Escape Room i Kristiansand?",
+            answer:
+              "VR Escape Room har samme samarbeidsbaserte gåteløsing, koder, ledetråder og 60 minutters tidspress som et tradisjonelt Escape Room, men dere beveger dere fritt og trådløst i en 143 kvm arena på Lund uten kabler – midt inne i storslåtte virtuelle verdener med dedikert spillvert.",
+          },
+          {
+            question: "Hvor mange kan spille Escape Room samtidig hos KRS VR Arena?",
+            answer:
+              "Hvert VR Escape Room er laget for 2–6 spillere per lag. Totalt kan opptil 10 spillere være aktive samtidig i arenaen fordelt på to lag/rom, og for bedrifter eller større grupper (10–64 personer) kjører vi turneringsformat med lounge og storskjerm.",
+          },
+          {
+            question: "Hvilke aldersgrenser gjelder, og blir man uvel i VR?",
+            answer:
+              "Mask of the Pharaoh passer for familier og barn fra 8 år (i følge med voksne), mens Prison Break, Abyss Vault og Parvous Box passer godt for ungdom og voksne. Fordi dere går fysisk rundt i 1:1-skala uten kabler, reduseres risikoen for bevegelsessyke betydelig.",
+          },
+          {
+            question: "Hva koster VR Escape Room i Kristiansand?",
+            answer:
+              "For privatgrupper (2–10 spillere) er prisen 375–460 kr inkl. mva per person avhengig av gruppestørrelse, for en 90 minutters totalopplevelse med briefing, spillvert, gruppebilde og 30 minutter i partyloungen. For teambuilding og bedrift er prisen 375 kr + mva per person.",
+          },
+        ]
+      : null;
+
+  const breadcrumbItems: Array<{ "@type": string; position: number; name: string; item: string }> = [
+    { "@type": "ListItem", position: 1, name: "Hjem", item: "https://www.krsvr.no" },
+    { "@type": "ListItem", position: 2, name: "VR-opplevelser", item: "https://www.krsvr.no/vr-opplevelser" },
+  ];
+  if (initialTypeSlug) {
+    const typeLabel = matchedExp?.type || primaryFilter || initialTypeSlug;
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 3,
+      name: typeLabel,
+      item: `https://www.krsvr.no/vr-opplevelser/${initialTypeSlug}`,
+    });
+  }
+  if (matchedExp && initialTypeSlug && initialExpSlug) {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 4,
+      name: matchedExp.name,
+      item: `https://www.krsvr.no/vr-opplevelser/${initialTypeSlug}/${initialExpSlug}`,
+    });
+  }
+  const breadcrumbJsonLd = {
+    "@type": "BreadcrumbList",
+    "itemListElement": breadcrumbItems,
+  };
+
+  let mainJsonLd: any = null;
 
   const providerInfo = {
     "@type": "EntertainmentBusiness",
@@ -340,8 +394,7 @@ export default async function ExperiencesPage({
     const suitableList: string[] = Array.isArray(matchedExp.suitableFor) ? matchedExp.suitableFor : [];
     const suitableSummary = suitableList.length > 0 ? ` Passer for: ${suitableList.join(", ")}.` : "";
 
-    jsonLd = {
-      "@context": "https://schema.org",
+    mainJsonLd = {
       "@type": "Product",
       "name": `${matchedExp.name} - ${matchedExp.type} i Kristiansand`,
       "description": `${matchedExp.shortDescription || ""} Spilles hos KRS VR Arena i Kristiansand.${suitableSummary}${langSummary}`,
@@ -389,8 +442,7 @@ export default async function ExperiencesPage({
       }
     };
   } else if (experiences.length > 0) {
-    const primaryFilter = resolvePrimaryFilterFromSlug(initialTypeSlug);
-    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter));
+    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter ?? "Alle"));
     const listName =
       primaryFilter === "Escape Room"
         ? "VR Escape Rooms hos KRS VR Arena"
@@ -408,8 +460,7 @@ export default async function ExperiencesPage({
         ? "Trygge og engasjerende VR-opplevelser for familier med barn og ungdom i Kristiansand."
         : "Se vårt store utvalg av VR-opplevelser, inkludert Escape Rooms, skytespill og eventyr i Kristiansand.";
 
-    jsonLd = {
-      "@context": "https://schema.org",
+    mainJsonLd = {
       "@type": "ItemList",
       "name": listName,
       "description": listDescription,
@@ -453,19 +504,48 @@ export default async function ExperiencesPage({
   };
   }
 
+  const escapeFaqJsonLd = escapeRoomFaqs
+    ? {
+        "@type": "FAQPage",
+        "mainEntity": escapeRoomFaqs.map((faq) => ({
+          "@type": "Question",
+          "name": faq.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": faq.answer,
+          },
+        })),
+      }
+    : null;
+
+  const jsonLdGraph = [
+    breadcrumbJsonLd,
+    ...(mainJsonLd ? [mainJsonLd] : []),
+    ...(escapeFaqJsonLd ? [escapeFaqJsonLd] : []),
+  ];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": jsonLdGraph,
+  };
+
   return (
     <main className="min-h-screen bg-black pt-16 pb-20 relative overflow-visible">
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Background flourishes */}
       <div className="absolute top-0 w-full h-[600px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#9C39FF]/10 via-black to-black -z-10" />
       
       <div className="container mx-auto px-4 max-w-6xl relative z-10">
         <ExperiencesView initialExperiences={experiences} initialTypeSlug={initialTypeSlug} initialExpSlug={initialExpSlug} />
+        {escapeRoomFaqs && (
+          <ArrangementFaq
+            title="Spørsmål og svar om VR Escape Room i Kristiansand"
+            subtitle="Kort oppsummert om hvordan VR Escape Room fungerer, kapasitet, aldersgrenser og priser."
+            faqs={escapeRoomFaqs}
+          />
+        )}
       </div>
     </main>
   );

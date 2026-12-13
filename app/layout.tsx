@@ -1,4 +1,5 @@
 import type {Metadata, Viewport} from 'next';
+import { headers } from 'next/headers';
 import './globals.css';
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -76,13 +77,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default async function RootLayout({children}: {children: React.ReactNode}) {
+  const reqHeaders = await headers();
+  const htmlLang = reqHeaders.get('x-locale') || 'no';
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": ["EntertainmentBusiness", "LocalBusiness"],
     "name": "KRS VR Arena",
     "description": "Opplevelsessenter i Kristiansand med trådløse VR Escape Rooms, Action Strategi og felles opplevelser for vennegjengen, studenter, teambuilding, utdrikningslag og familiepakker.",
-    "image": "https://krsvr.no/krsvrarena_logo_sort.png",
+    "image": "https://www.krsvr.no/krsvrarena_logo_sort.png",
     "url": "https://www.krsvr.no",
     "telephone": "+4740828302",
     "priceRange": "NOK 375 - 460",
@@ -183,7 +187,6 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
         "@type": "NewsArticle",
         "headline": "Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet (Deler lokale med dansestudio: Nå fyller de storsalen med virtuell moro)",
         "description": "På Lund har byens nyeste virtuelle lekeplass åpnet dørene for både store og små.",
-        "abstract": "Reportasje i KRS – Avisen Kristiansand om KRS VR Arena på Lund i Kristiansand, drevet av daglig leder Jan Lewi Skeie og game master Marius Fjermedal. Konseptet er det første av sitt slag på Sørlandet og spesialiserer seg på sosiale VR-opplevelser, virtuelle Escape Rooms og actionspill der man beveger seg fritt på over 140 kvadratmeter med kapasitet fra 2 til 64 spillere. Artikkelen følger blant annet 17 ansatte fra Verkstedet Spiseri på teambuilding fordelt på tre rullerende lag med visning på storskjerm, og omtaler tilbudet for bedrifter (som Ingeniørvesenet), familier, studenter, turister, utdrikningslag og barnebursdager.",
         "url": "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
         "datePublished": "2026-10-19T21:49:30+02:00",
         "author": {
@@ -199,8 +202,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       {
         "@type": "Article",
         "headline": "Mini-intervju med KRS VR Arena | Visit Sørlandet",
-        "description": "Visit Sørlandet presenterer KRS VR Arena – Sørlandets eneste trådløse free-roam VR-arena på Lund i Kristiansand med teambuilding, firmaevent og unike helårsopplevelser.",
-        "abstract": "Mini-intervju publisert av Visit Sørlandet med KRS VR Arena som ny partner. Omtaler arenaen på Lund i Kristiansand med 143 kvm spillflate for opptil 10 samtidige spillere i frittgående VR og opptil 64 personer i sosialt turneringsformat med partylounge og storskjerm for teambuilding, firmaevent, bursdag og utdrikningslag.",
+        "description": "Visit Sørlandet presenterer KRS VR Arena – trådløs free-roam VR-arena på Lund i Kristiansand med teambuilding, firmaevent og helårsopplevelser.",
         "url": "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
         "datePublished": "2026-10-29",
         "publisher": {
@@ -256,11 +258,9 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
     ],
     "sameAs": [
       "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
-      "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
       "https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
       "https://en.visitsorlandet.com/listing/krs-vr-arena-%e2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
       "https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html",
-      "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
       "https://eventguiden.no/kristiansand/aktiviteter/krs-vr-arena/",
       "https://utdrikningslag.events/vr-utdrikningslag-hos-krs-vr-arena",
       "https://utdrikningslag.com/presentasjon/krs-vr-arena/",
@@ -275,7 +275,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   };
 
   return (
-    <html lang="no" className={cn("dark font-sans", inter.variable)}>
+    <html lang={htmlLang} className={cn("dark font-sans", inter.variable)}>
       <head>
         <script
           type="application/ld+json"

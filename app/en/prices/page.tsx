@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { CheckCircle2, Clock, Info, CreditCard } from "lucide-react";
 import { toApproxEur } from "@/lib/currency";
+import { ArrangementFaq } from "@/components/ArrangementFaq";
 
 export const metadata: Metadata = {
   title: "Prices & Packages for VR Experiences in Kristiansand",
@@ -27,19 +28,60 @@ export const metadata: Metadata = {
 };
 
 export default function EnglishPricesPage() {
+  const faqs = [
+    {
+      question: "How much does a VR experience cost per person?",
+      answer: "For private groups and families (90-minute visit incl. VAT), pricing is 460 NOK/person for 2 players, 395 NOK for 3–4 players, 385 NOK for 5–7 players, and 375 NOK/person for 8–10 players.",
+    },
+    {
+      question: "What is the price for corporate team building?",
+      answer: "Corporate team building has a flat rate of 375 NOK + VAT per person regardless of group size (2–64 participants). Groups of 2–10 get 90 minutes, while 10–64 participants get exclusive venue access for up to 3 hours in a tournament format.",
+    },
+    {
+      question: "How can international visitors pay?",
+      answer: "At /en/booking you can reserve online with 0 NOK upfront and pay upon arrival in the arena by Visa, Mastercard, Apple Pay, Google Pay, or cash. Norwegian Vipps is also available online.",
+    },
+    {
+      question: "What is the cancellation policy?",
+      answer: "Standard bookings can be modified or cancelled free of charge up to 48 hours before your scheduled session, and you can adjust the participant count up until arrival.",
+    },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "PriceSpecification",
-    name: "Prices for VR Experiences at KRS VR Arena",
-    priceCurrency: "NOK",
-    description:
-      "Prices include a 90-minute total experience, dedicated English-speaking gamemaster, group photo, and 30 minutes in our party lounge.",
-    price: "375 - 460",
-    eligibleQuantity: {
-      "@type": "QuantitativeValue",
-      minValue: 2,
-      maxValue: 64,
-    },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.krsvr.no/en" },
+          { "@type": "ListItem", position: 2, name: "Prices", item: "https://www.krsvr.no/en/prices" },
+        ],
+      },
+      {
+        "@type": "PriceSpecification",
+        name: "Prices for VR Experiences at KRS VR Arena",
+        priceCurrency: "NOK",
+        description:
+          "Prices include a 90-minute total experience, dedicated English-speaking gamemaster, group photo, and 30 minutes in our party lounge.",
+        price: "375 - 460",
+        eligibleQuantity: {
+          "@type": "QuantitativeValue",
+          minValue: 2,
+          maxValue: 64,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
   };
 
   const privateTiers = [
@@ -226,6 +268,16 @@ export default function EnglishPricesPage() {
             </Link>
           </div>
         </div>
+
+        <ArrangementFaq
+          badge="FAQ"
+          title="Pricing & Payment Questions"
+          subtitle="Clear answers about group pricing, tourist payments, and cancellation."
+          faqs={faqs}
+          contactHref="/en/contact"
+          contactLabel="Send us a message"
+          footerHintText="Have special requests or questions not answered here?"
+        />
       </div>
     </main>
   );

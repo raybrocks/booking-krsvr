@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import GiftCardReceiptClient from './GiftCardReceiptClient';
 
 export const metadata: Metadata = {
-  title: 'Kvittering for Gavekort | KRS VR Arena',
+  title: 'Kvittering for Gavekort',
   robots: { index: false, follow: false },
 };
 

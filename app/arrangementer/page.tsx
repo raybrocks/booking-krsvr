@@ -28,21 +28,32 @@ export const metadata: Metadata = {
 export default function ArrangementerPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "EventSeries",
-    "name": "Arrangementer hos KRS VR Arena",
-    "description": "Vi tilbyr skreddersydde pakker for VR-bursdag, VR-utdrikningslag, teambuilding og mobil VR on-site i Kristiansand og Agder.",
-    "url": "https://www.krsvr.no/arrangementer",
-    "provider": {
-      "@type": "EntertainmentBusiness",
-      "name": "KRS VR Arena",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Industrigata 12",
-        "postalCode": "4632",
-        "addressLocality": "Kristiansand",
-        "addressCountry": "NO"
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Hjem", "item": "https://www.krsvr.no" },
+          { "@type": "ListItem", "position": 2, "name": "Arrangementer", "item": "https://www.krsvr.no/arrangementer" }
+        ]
+      },
+      {
+        "@type": "EventSeries",
+        "name": "Arrangementer hos KRS VR Arena",
+        "description": "Vi tilbyr skreddersydde pakker for VR-bursdag, VR-utdrikningslag, teambuilding og mobil VR on-site i Kristiansand og Agder.",
+        "url": "https://www.krsvr.no/arrangementer",
+        "provider": {
+          "@type": "EntertainmentBusiness",
+          "name": "KRS VR Arena",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Industrigata 12",
+            "postalCode": "4632",
+            "addressLocality": "Kristiansand",
+            "addressCountry": "NO"
+          }
+        }
       }
-    }
+    ]
   };
 
   const tracks = [

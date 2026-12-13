@@ -5,7 +5,7 @@ import { ArrowLeft, Compass, Gamepad2 } from "lucide-react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "404 - Siden ble ikke funnet | KRS VR Arena",
+  title: "404 - Siden ble ikke funnet",
   description: "Beklager, vi fant ikke siden du så etter hos KRS VR Arena.",
   robots: {
     index: false,

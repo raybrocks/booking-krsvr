@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | KRS VR Arena Kristiansand",
+  title: "Terms & Conditions",
   description:
     "Read the booking terms and conditions for KRS VR Arena in Kristiansand, including 48-hour free cancellation, arrival guidelines, and payment terms.",
   alternates: {

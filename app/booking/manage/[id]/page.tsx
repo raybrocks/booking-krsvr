@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import ManageBookingClient from './ManageBookingClient';
+
+export const metadata: Metadata = {
+  title: 'Administrer din booking',
+  robots: { index: false, follow: false },
+};
 
 export default async function ManageBookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

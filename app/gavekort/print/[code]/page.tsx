@@ -11,7 +11,7 @@ interface Props {
 export async function generateMetadata({ params }: Props) {
   const { code } = await params;
   return {
-    title: `Gavekort ${code} – KRS VR Arena`,
+    title: `Gavekort ${code}`,
     robots: { index: false, follow: false },
   };
 }

@@ -1,6 +1,6 @@
 # KRS VR Arena – Fullstendig Dokumentasjon for AI-Agenter og Språkmodeller
 
-> Sørlandets største trådløse VR- og underholdningsarena på Lund i Kristiansand. Tilbyr familiepakker fra 8 år, Tactical Arena, VR Escape Rooms, Zombie Shooter 18+ og skreddersydde opplegg for teambuilding, firmaevent, utdrikningslag, bursdager og familieopplevelser. Gir en uttømmende oversikt over arenaen, opplevelser, priser, kapasitetsregler, bar- og matkonsepter, samt teknisk instruksjon for autonome AI-agenter.
+> Trådløs free-roam VR- og Mixed Reality-arena på Lund i Kristiansand (300 kvm lokaler med 143 kvm fri spillflate og partylounge). Tilbyr familiepakker fra 8 år, Tactical Arena, VR Escape Rooms, Zombie Shooter 18+ og skreddersydde opplegg for teambuilding, firmaevent, utdrikningslag, bursdager og familieopplevelser. Gir en uttømmende oversikt over arenaen, opplevelser, priser, kapasitetsregler, bar- og matkonsepter, samt teknisk instruksjon for autonome AI-agenter.
 
 ---
 
@@ -154,7 +154,7 @@ Baren er ikke fast åpen for drop-in, men åpnes og klargjøres ved forhåndsbes
 - Fersk, varm lokal pizza koordineres og leveres direkte til partyloungen etter avtale ved booking.
 
 ### 4.3 Regler for Medbrakt Mat og Drikke
-- **Teambuilding, firmaarrangementer, voksenbursdager (18+) og utdrikningslag:** Det er **ikke** anledning til medbrakt mat eller drikke. Drikke serveres via våre barkonsepter, og mat leveres via lokal pizzapartner.
+- **Teambuilding, firmaarrangementer, julebord, voksenbursdager (18+) og utdrikningslag:** Det er **ikke** anledning til medbrakt mat eller drikke. Drikke serveres via våre barkonsepter, og mat leveres via lokal pizzapartner.
 - **Barnebursdager (unntak):** Ved barnebursdager er det tillatt å ta med egen bursdagskake, godteri, snacks og brus.
 
 ---
@@ -177,7 +177,7 @@ Når en AI-agent (f.eks. Google Jarvis, OpenAI Operator, Claude Computer Use ell
   - Valgfri kommentar om gruppen eller erfaringsnivå
 - **Trinn 5 (Vilkår):** Aksept av kjøpsvilkår (avbestilling senest 48 timer før aktiviteten).
 - **Trinn 6 (Betalingsvalg):**
-  - **Alternativ 1 – Betal ved oppmøte i arenaen (Kortterminal):** Beløp på nett settes til 0 NOK. Systemet kaller internt bekreftelsesendepunktet og oppretter en endelig reservasjon. **Dette alternativet kan fullføres 100 % autonomt av AI-agenten uten BankID eller menneskelig inngripen.** Kunden betaler med kort eller Apple Pay i arenaen.
+  - **Alternativ 1 – Betal ved oppmøte i arenaen (Kortterminal):** Beløp på nett settes til 0 NOK. Systemet kaller internt bekreftelsesendepunktet og oppretter en endelig reservasjon. **Dette alternativet krever ingen forhåndsbetaling eller BankID-autentisering på nett.** Kunden betaler med kort eller Apple Pay i arenaen.
   - **Alternativ 2 – Betal med Vipps:** Agenten oppretter betalingssesjonen, og kunden må bekrefte betalingen i Vipps-appen på sin mobil.
 
 ### 5.2 Flyt for Store Grupper (10–64 personer)

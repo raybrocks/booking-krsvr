@@ -3,7 +3,7 @@ import LandingPage from '@/components/LandingPage';
 
 export const metadata: Metadata = {
   title: { absolute: 'KRS VR Arena | Kristiansands mest sosiale VR-opplevelser' },
-  description: 'Latter, kommunikasjon og samarbeid som begeistrer på tvers av alder og teknisk erfaring. VR Escape Rooms og fysisk Action Strategi i vår 300 kvm arkade på Lund i Kristiansand.',
+  description: 'Latter, kommunikasjon og felles mestring på tvers av alder og teknisk erfaring. VR Escape Rooms og fysisk Action Strategi i vår 300 kvm arkade på Lund i Kristiansand.',
   alternates: {
     canonical: 'https://www.krsvr.no',
     languages: {

@@ -1,5 +1,6 @@
 import React from "react";
 import { ExperiencesView } from "@/components/ExperiencesView";
+import { ArrangementFaq } from "@/components/ArrangementFaq";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -38,7 +39,7 @@ export async function generateMetadata({
   const initialTypeSlug = resolvedParams.slug?.[0];
   const initialExpSlug = resolvedParams.slug?.[1];
 
-  let title = "VR Experiences & Escape Rooms in Kristiansand | KRS VR Arena";
+  let title = "VR Experiences & Escape Rooms in Kristiansand";
   let description =
     "Explore wireless free-roam VR Escape Rooms, Action Strategy (Tactical Arena), Zombie Shooter, and Family Packages at KRS VR Arena in Kristiansand, Southern Norway.";
 
@@ -47,7 +48,7 @@ export async function generateMetadata({
     const familyUrl = "https://www.krsvr.no/en/experiences/family";
     const familyImg = "https://www.krsvr.no/images/vr-familiepakke-8-12-aar.jpg";
     return {
-      title: "Family-Friendly VR Experiences in Kristiansand | KRS VR Arena",
+      title: "Family-Friendly VR Experiences in Kristiansand",
       description:
         "Discover family-friendly wireless VR packages for children (ages 8–12) and youth (12+) at KRS VR Arena in Kristiansand. Safe indoor family activity just 5 minutes from the ferry port.",
       alternates: {
@@ -86,7 +87,7 @@ export async function generateMetadata({
 
   if (isVippsTestSlug(initialTypeSlug) || isVippsTestSlug(initialExpSlug)) {
     return {
-      title: "Page Not Found | KRS VR Arena",
+      title: "Page Not Found",
       description: "",
       robots: { index: false, follow: false },
     };
@@ -120,7 +121,7 @@ export async function generateMetadata({
 
         if (!matchedRaw) {
           return {
-            title: "Page Not Found | KRS VR Arena",
+            title: "Page Not Found",
             robots: { index: false, follow: false },
           };
         }
@@ -155,21 +156,21 @@ export async function generateMetadata({
         );
         if (!matchedType) {
           return {
-            title: "Page Not Found | KRS VR Arena",
+            title: "Page Not Found",
             robots: { index: false, follow: false },
           };
         }
         const typeName = matchedType.type || "VR Experiences";
         if (typeName.toLowerCase().includes("action")) {
-          title = "Action & Strategy VR Games in Kristiansand | KRS VR Arena";
+          title = "Action & Strategy VR Games in Kristiansand";
           description =
             "Experience wireless free-roam VR shooters and tactical strategy games at KRS VR Arena in Kristiansand. Great for groups of friends, bachelor parties, and corporate team building.";
         } else if (typeName.toLowerCase().includes("escape")) {
-          title = "VR Escape Rooms in Kristiansand | KRS VR Arena";
+          title = "VR Escape Rooms in Kristiansand";
           description =
             "Solve immersive puzzles together inside large virtual worlds. Explore our wireless VR Escape Rooms in Kristiansand for 2–10 players.";
         } else {
-          title = `${typeName} in Kristiansand | KRS VR Arena`;
+          title = `${typeName} in Kristiansand`;
         }
 
         const firstExpOfType = exps.find(
@@ -309,7 +310,62 @@ export default async function EnglishExperiencesPage({
     "parvous-box": "https://no.worldofescapes.com/kristiansand/quests/krs-vr-arena-parvous-box",
   };
 
-  let jsonLd: any = null;
+  const primaryFilter = !matchedRaw ? resolvePrimaryFilterFromSlug(initialTypeSlug) : null;
+  const escapeRoomFaqs =
+    !matchedRaw && primaryFilter === "Escape Room"
+      ? [
+          {
+            question: "How does a VR Escape Room compare to a traditional Escape Room in Kristiansand?",
+            answer:
+              "VR Escape Rooms feature the same cooperative puzzle-solving, clues, and 60-minute time pressure as traditional escape rooms, while letting you walk freely without cables inside our 143 sqm arena at Lund with an English-speaking gamemaster.",
+          },
+          {
+            question: "How many players can join an Escape Room at the same time?",
+            answer:
+              "Each VR Escape Room fits 2–6 players per team. Up to 10 players can be active simultaneously in the arena across two rooms, and larger groups of 10–64 participants play in a rolling tournament format with lounge access.",
+          },
+          {
+            question: "What are the age limits, and do players get motion sickness?",
+            answer:
+              "Mask of the Pharaoh is great for families and children from age 8 (with adults), while Prison Break, Abyss Vault, and Parvous Box suit teens and adults. Walking physically in 1:1 scale without cables significantly reduces the risk of motion sickness.",
+          },
+          {
+            question: "How much does a VR Escape Room cost in Kristiansand?",
+            answer:
+              "Private groups (2–10 players) pay 375–460 NOK incl. VAT per person depending on group size for a 90-minute visit including briefing, gamemaster, group photo, and 30 minutes in the lounge. You can reserve with 0 NOK upfront at /en/booking.",
+          },
+        ]
+      : null;
+
+  const enTypeSlugForBc = toEnglishTypeSlug(initialTypeSlug);
+  const breadcrumbItems: Array<{ "@type": string; position: number; name: string; item: string }> = [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.krsvr.no/en" },
+    { "@type": "ListItem", position: 2, name: "Experiences", item: "https://www.krsvr.no/en/experiences" },
+  ];
+  if (enTypeSlugForBc) {
+    const typeLabel = matchedRaw ? localizeExperience(matchedRaw, "en").type || enTypeSlugForBc : primaryFilter || enTypeSlugForBc;
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 3,
+      name: typeLabel,
+      item: `https://www.krsvr.no/en/experiences/${enTypeSlugForBc}`,
+    });
+  }
+  if (matchedRaw && enTypeSlugForBc && initialExpSlug) {
+    const locMatched = localizeExperience(matchedRaw, "en");
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 4,
+      name: locMatched.name,
+      item: `https://www.krsvr.no/en/experiences/${enTypeSlugForBc}/${initialExpSlug}`,
+    });
+  }
+  const breadcrumbJsonLd = {
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems,
+  };
+
+  let mainJsonLd: any = null;
 
   if (matchedRaw) {
     const matchedExp = localizeExperience(matchedRaw, "en");
@@ -321,8 +377,7 @@ export default async function EnglishExperiencesPage({
     const suitableList: string[] = Array.isArray(matchedExp.suitableFor) ? matchedExp.suitableFor : [];
     const suitableSummary = suitableList.length > 0 ? ` Suitable for: ${suitableList.join(", ")}.` : "";
 
-    jsonLd = {
-      "@context": "https://schema.org",
+    mainJsonLd = {
       "@type": "Product",
       name: `${matchedExp.name} - VR Experience in Kristiansand`,
       description: `${matchedExp.shortDescription || ""} Played at KRS VR Arena in Kristiansand, Norway.${suitableSummary}${langSummary}`,
@@ -370,8 +425,7 @@ export default async function EnglishExperiencesPage({
       },
     };
   } else if (experiences.length > 0) {
-    const primaryFilter = resolvePrimaryFilterFromSlug(initialTypeSlug);
-    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter));
+    const listExperiences = experiences.filter((e) => matchesPrimaryFilter(e, primaryFilter ?? "Alle"));
     const listName =
       primaryFilter === "Escape Room"
         ? "VR Escape Rooms at KRS VR Arena Kristiansand"
@@ -389,8 +443,7 @@ export default async function EnglishExperiencesPage({
         ? "Safe and engaging wireless VR packages for families with kids (ages 8–12) and youth (12+) in Kristiansand."
         : "Wireless free-roam VR Escape Rooms, Action Strategy (Tactical Arena), Zombie Shooter, and Family VR Packages in Kristiansand, Norway.";
 
-    jsonLd = {
-      "@context": "https://schema.org",
+    mainJsonLd = {
       "@type": "ItemList",
       name: listName,
       description: listDescription,
@@ -435,14 +488,35 @@ export default async function EnglishExperiencesPage({
     };
   }
 
+  const escapeFaqJsonLd = escapeRoomFaqs
+    ? {
+        "@type": "FAQPage",
+        mainEntity: escapeRoomFaqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      }
+    : null;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbJsonLd,
+      ...(mainJsonLd ? [mainJsonLd] : []),
+      ...(escapeFaqJsonLd ? [escapeFaqJsonLd] : []),
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-black pt-16 pb-20 relative overflow-visible">
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="absolute top-0 w-full h-[600px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#9C39FF]/10 via-black to-black -z-10" />
 
       <div className="container mx-auto px-4 max-w-6xl relative z-10">
@@ -458,6 +532,17 @@ export default async function EnglishExperiencesPage({
           }
           locale="en"
         />
+        {escapeRoomFaqs && (
+          <ArrangementFaq
+            badge="FAQ"
+            title="VR Escape Room Questions & Answers"
+            subtitle="Quick facts about wireless VR Escape Rooms, group sizes, age limits, and pricing in Kristiansand."
+            faqs={escapeRoomFaqs}
+            contactHref="/en/contact"
+            contactLabel="Send us a message"
+            footerHintText="Have special requests or questions not answered here?"
+          />
+        )}
       </div>
     </main>
   );

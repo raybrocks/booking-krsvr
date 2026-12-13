@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Kjøpsvilkår og bookingbetingelser | KRS VR Arena",
+  title: "Kjøpsvilkår og bookingbetingelser",
   description:
     "Les kjøpsvilkår og bookingbetingelser for KRS VR Arena i Kristiansand, inkludert 48-timers gratis avbestilling, oppmøtetid og betalingsbetingelser.",
   alternates: {

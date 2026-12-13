@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import ManageBookingClient from "@/app/booking/manage/[id]/ManageBookingClient";
 
 export const metadata: Metadata = {
-  title: "Manage Your Booking | KRS VR Arena",
+  title: "Manage Your Booking",
   robots: { index: false, follow: false },
 };
 

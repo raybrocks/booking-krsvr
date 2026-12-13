@@ -64,7 +64,7 @@ export default async function VrTeambuildingPage() {
     },
     {
       question: "Kan vi ta med medbrakt mat eller drikke?",
-      answer: "Nei, det er ikke anledning til medbrakt mat eller drikke til teambuilding og bedriftsarrangementer. Drikkeservering håndteres via våre forhåndsbestilte barkonsepter (kald øl/cider/mineralvann eller kvalitetsvin og bobler), og vi koordinerer gjerne levering av fersk lokal pizza direkte til loungen.",
+      answer: "Nei, det er ikke anledning til medbrakt mat eller drikke til teambuilding, julebord og bedriftsarrangementer. Drikkeservering håndteres via våre forhåndsbestilte barkonsepter (kald øl/cider/mineralvann eller kvalitetsvin og bobler), og vi koordinerer gjerne levering av fersk lokal pizza direkte til loungen.",
     },
     {
       question: "Kan bedriften få samlet EHF-faktura?",
@@ -72,11 +72,11 @@ export default async function VrTeambuildingPage() {
     },
     {
       question: "Blir man uvel eller «bilsyk» av VR hos dere?",
-      answer: "Nei, i våre arenaer beveger du deg fritt og fysisk i 1:1 skala i rommet. Dette eliminerer bevegelsessyke (motion sickness) som noen forbinder med eldre, stillesittende VR-teknologi. De aller fleste opplever full komfort fra første minutt.",
+      answer: "Nei, i våre arenaer beveger du deg fritt og fysisk i 1:1 skala i rommet. Dette reduserer risikoen for bevegelsessyke betydelig sammenlignet med eldre, stillesittende VR-teknologi. De aller fleste opplever full komfort fra første minutt.",
     },
     {
       question: "Må vi velge opplevelser eller spill på forhånd?",
-      answer: "Nei, det trenger dere ikke. Våre spillverter kjenner opplevelsene best og tilpasser innholdet fortløpende etter gruppens dynamikk, energinivå og ønsker slik at flyten blir optimal og ingen opplever dødtid.",
+      answer: "Nei, det trenger dere ikke. Våre spillverter kjenner opplevelsene best og tilpasser innholdet fortløpende etter gruppens dynamikk, energinivå og ønsker slik at flyten holdes jevn gjennom hele arrangementet.",
     },
   ];
 
@@ -103,7 +103,7 @@ export default async function VrTeambuildingPage() {
           {
             "@type": "NewsArticle",
             "headline": "Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet (Deler lokale med dansestudio: Nå fyller de storsalen med virtuell moro)",
-            "abstract": "Reportasje i KRS – Avisen Kristiansand fra teambuilding hos KRS VR Arena på Lund, der 17 kolleger fra Verkstedet Spiseri konkurrerte i tre rullerende lag med storskjerm i arenaen (kapasitet 2–64 spillere).",
+            "description": "Reportasje i KRS – Avisen Kristiansand fra teambuilding hos KRS VR Arena på Lund, der 17 kolleger fra Verkstedet Spiseri konkurrerte i tre rullerende lag med storskjerm i arenaen (kapasitet 2–64 spillere).",
             "url": "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
             "datePublished": "2026-10-19T21:49:30+02:00",
             "publisher": {
@@ -114,7 +114,7 @@ export default async function VrTeambuildingPage() {
           {
             "@type": "Article",
             "headline": "Mini-intervju med KRS VR Arena | Visit Sørlandet",
-            "abstract": "Visit Sørlandet presenterer KRS VR Arena som ny partner for teambuilding, helårsopplevelser og sosiale arrangementer i Kristiansand.",
+            "description": "Visit Sørlandet presenterer KRS VR Arena som ny partner for teambuilding, helårsopplevelser og sosiale arrangementer i Kristiansand.",
             "url": "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
             "datePublished": "2026-10-29",
             "publisher": {
@@ -132,8 +132,7 @@ export default async function VrTeambuildingPage() {
         ],
         "sameAs": [
           "https://eventguiden.no/kristiansand/aktiviteter/krs-vr-arena/",
-          "https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
-          "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800"
+          "https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/"
         ]
       },
       {

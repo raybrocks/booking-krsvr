@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | KRS VR Arena Kristiansand",
+  title: "Privacy Policy",
   description:
     "Read how KRS VR Arena collects and processes personal data in accordance with GDPR and applicable data protection regulations.",
   alternates: {

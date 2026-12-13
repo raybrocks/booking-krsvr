@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 export interface GiftCardVisualProps {
   targetPersons: number;
@@ -58,9 +59,12 @@ export default function GiftCardVisual({
           {/* Top Bar */}
           <div>
             <div className="flex items-center justify-between gap-2">
-              <img
+              <Image
                 src="/krsvrarena_logo_hvit.png"
                 alt="KRS VR Arena"
+                width={2500}
+                height={1289}
+                priority
                 className={compact ? 'h-5 sm:h-6 w-auto object-contain' : 'h-6 sm:h-8 w-auto object-contain'}
               />
               <div className="text-right leading-tight">

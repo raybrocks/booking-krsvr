@@ -2,6 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const locale =
+    pathname === "/en" || pathname.startsWith("/en/")
+      ? "en"
+      : pathname === "/de" || pathname.startsWith("/de/")
+      ? "de"
+      : pathname === "/nl" || pathname.startsWith("/nl/")
+      ? "nl"
+      : "no";
+  request.headers.set("x-locale", locale);
+
   let supabaseResponse = NextResponse.next({
     request,
   });

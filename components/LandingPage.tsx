@@ -30,137 +30,6 @@ import {
 export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" }) {
   const isEn = locale === "en";
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "EntertainmentBusiness",
-    "name": "KRS VR Arena",
-    "description": isEn
-      ? "KRS VR Arena is Kristiansand's premier social free-roam VR and Mixed Reality entertainment center at Lund (Industrigata 12). We offer wireless VR Escape Rooms, Action Strategy (Tactical Arena), Zombie Shooter, and family-friendly adventures in our 300 sqm indoor arena with two game halls and a party lounge. Ideal for families, tourists, friends, corporate team building, bachelor/bachelorette parties, and birthday celebrations."
-      : "KRS VR Arena er Kristiansands mest sosiale opplevelsesarena på Lund. Vi tilbyr engasjerende VR Escape Rooms, Action Strategi (Tactical Arena) og felles opplevelser i vår 300 kvm arkade med to spillsaler og lounge. Perfekt for teambuilding, firmaevent, utdrikningslag, bursdag samt vennegjenger og familier.",
-    "url": isEn ? "https://www.krsvr.no/en" : "https://www.krsvr.no", 
-    "telephone": "+4740828302",
-    "hasMap": "https://maps.app.goo.gl/eiVo2wuEaJhXJXENA?g_st=ic",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Industrigata 12",
-      "postalCode": "4632",
-      "addressLocality": "Kristiansand",
-      "addressCountry": "NO"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "58.152302",
-      "longitude": "8.025888"
-    },
-    "availableLanguage": ["nb", "en", "de"],
-    "offers": {
-      "@type": "AggregateOffer",
-      "offerCount": 10,
-      "lowPrice": 375,
-      "highPrice": 460,
-      "priceCurrency": "NOK"
-    },
-    "memberOf": {
-      "@type": "Organization",
-      "name": "Visit Sørlandet",
-      "url": "https://www.visitsorlandet.com"
-    },
-    "subjectOf": [
-      {
-        "@type": "NewsArticle",
-        "headline": "Åpnet VR-arena i Kristiansand: – Nytt konsept på Sørlandet (Deler lokale med dansestudio: Nå fyller de storsalen med virtuell moro)",
-        "description": "På Lund har byens nyeste virtuelle lekeplass åpnet dørene for både store og små.",
-        "abstract": "Reportasje i KRS – Avisen Kristiansand om KRS VR Arena på Lund i Kristiansand, drevet av daglig leder Jan Lewi Skeie og game master Marius Fjermedal. Konseptet er det første av sitt slag på Sørlandet og spesialiserer seg på sosiale VR-opplevelser, virtuelle Escape Rooms og actionspill der man beveger seg fritt på over 140 kvadratmeter med kapasitet fra 2 til 64 spillere. Artikkelen følger blant annet 17 ansatte fra Verkstedet Spiseri på teambuilding fordelt på tre rullerende lag med visning på storskjerm, og omtaler tilbudet for bedrifter (som Ingeniørvesenet), familier, studenter, turister, utdrikningslag og barnebursdager.",
-        "url": "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
-        "datePublished": "2026-10-19T21:49:30+02:00",
-        "author": {
-          "@type": "Person",
-          "name": "Jasmine Marie Agas Ramos"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "KRS - Avisen Kristiansand",
-          "url": "https://www.krs.no"
-        }
-      },
-      {
-        "@type": "Article",
-        "headline": "Mini-intervju med KRS VR Arena | Visit Sørlandet",
-        "description": "Visit Sørlandet presenterer KRS VR Arena – Sørlandets eneste trådløse free-roam VR-arena på Lund i Kristiansand med teambuilding, firmaevent og unike helårsopplevelser.",
-        "abstract": "Mini-intervju publisert av Visit Sørlandet med KRS VR Arena som ny partner. Omtaler arenaen på Lund i Kristiansand med 143 kvm spillflate for opptil 10 samtidige spillere i frittgående VR og opptil 64 personer i sosialt turneringsformat med partylounge og storskjerm for teambuilding, firmaevent, bursdag og utdrikningslag.",
-        "url": "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
-        "datePublished": "2026-10-29",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Visit Sørlandet",
-          "url": "https://www.visitsorlandet.com"
-        }
-      },
-      {
-        "@type": "WebPage",
-        "name": "KRS VR Arena på World of Escapes",
-        "description": "Offisiell oversikt og profil for KRS VR Arena sine 4 VR Escape Rooms i Kristiansand på World of Escapes.",
-        "url": "https://no.worldofescapes.com/companies/krs-vr-arena",
-        "publisher": {
-          "@type": "Organization",
-          "name": "World of Escapes",
-          "url": "https://no.worldofescapes.com"
-        }
-      },
-      {
-        "@type": "WebPage",
-        "name": "KRS VR Arena på WhereToEscape",
-        "description": "Offisiell profil og oppføring for KRS VR Arena sine 4 VR Escape Rooms i Kristiansand på WhereToEscape.",
-        "url": "https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena",
-        "publisher": {
-          "@type": "Organization",
-          "name": "WhereToEscape",
-          "url": "https://www.wheretoescape.com"
-        }
-      },
-      {
-        "@type": "WebPage",
-        "name": "Utdrikningslag Kristiansand | VR Action – KRS VR Arena (Utdrikningslag.com)",
-        "description": "Offisiell presentasjon og profil for KRS VR Arena som utdrikningslag-aktivitet i Kristiansand på Utdrikningslag.com.",
-        "url": "https://utdrikningslag.com/presentasjon/krs-vr-arena/",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Utdrikningslag.com",
-          "url": "https://utdrikningslag.com"
-        }
-      },
-      {
-        "@type": "WebPage",
-        "name": "KRS VR Arena på Visit Norway",
-        "description": "Offisiell nasjonal turistoppføring for KRS VR Arena i Kristiansand på Visit Norway.",
-        "url": "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Visit Norway",
-          "url": "https://www.visitnorway.com"
-        }
-      }
-    ],
-    "sameAs": [
-      "https://www.visitnorway.com/listings/krs-vr-arena-vr-escape-room-mixed-reality-arcade/506029/",
-      "https://www.visitsorlandet.com/bransje/visit-sorlandet-utvikling/nyheter/mini-intervjuer-med-vare-partnere/mini-intervju-med-krs-vr-arena/",
-      "https://www.visitsorlandet.com/listing/krs-vr-arena-%E2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
-      "https://en.visitsorlandet.com/listing/krs-vr-arena-%e2%80%93-vr-escape-room-%26-mixed-reality-arkade/867197306/",
-      "https://no.tripadvisor.com/Attraction_Review-g190492-d34257006-Reviews-Krs_VR_Arena-Kristiansand_Vest_Agder_Southern_Norway.html",
-      "https://www.krs.no/apnet-vr-arena-i-kristiansand-nytt-konsept-pa-sorlandet/s/80-157-40800",
-      "https://eventguiden.no/kristiansand/aktiviteter/krs-vr-arena/",
-      "https://utdrikningslag.events/vr-utdrikningslag-hos-krs-vr-arena",
-      "https://utdrikningslag.com/presentasjon/krs-vr-arena/",
-      "https://no.worldofescapes.com/companies/krs-vr-arena",
-      "https://www.wheretoescape.com/en-gb/escape-rooms-by-krs-vr-arena",
-      "https://dendagen.no/leverandorer/krs-vr-arena",
-      "https://www.instagram.com/krs.vr.arena",
-      "https://www.tiktok.com/@krs.vr.arena",
-      "https://www.facebook.com/krs.vr.arena",
-      "https://www.youtube.com/@KrsVRArena"
-    ]
-  };
-
   const groupCards = isEn
     ? [
         {
@@ -285,10 +154,6 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
 
   return (
     <main className="min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       {/* 1. Hero Section */}
       <section className="relative flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-6 md:pt-12 pb-16">
         <div
@@ -561,7 +426,7 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
               <p className="text-zinc-400 font-light leading-relaxed">
                 {isEn
                   ? "Step into virtual worlds together, followed by 30 minutes in our lounge to relax and compare scores."
-                  : "En kveld som får gruppa engasjert og dere sent glemmer."}
+                  : "Gå inn i virtuelle verdener sammen, etterfulgt av 30 minutter i loungen for å slappe av og sammenligne poeng."}
               </p>
             </div>
           </div>

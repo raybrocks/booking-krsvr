@@ -66,7 +66,7 @@ const faqs = [
 ];
 
 export const metadata: Metadata = {
-  title: "FAQ – Frequently Asked Questions | KRS VR Arena Kristiansand",
+  title: "FAQ – Frequently Asked Questions",
   description:
     "Find answers to common questions about visiting KRS VR Arena in Kristiansand: tourist payment (0 NOK upfront), English & German game languages, family packages, age limits, parking, and group events.",
   alternates: {
