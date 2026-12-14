@@ -535,7 +535,7 @@ export default function AdminGiftCardsTab() {
 
                   {card.isPaid && card.status !== 'cancelled' && (
                     <a
-                      href={`/api/gift-cards/image/${card.code}?download=1`}
+                      href={`/api/gift-cards/image/${card.code}?download=1&v=2`}
                       download={`KRS-VR-Arena-Gavekort-${card.code}-10x15cm-300dpi.png`}
                       className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 text-xs font-medium"
                     >
@@ -754,7 +754,7 @@ export default function AdminGiftCardsTab() {
 
                           {card.isPaid && card.status !== 'cancelled' && (
                             <a
-                              href={`/api/gift-cards/image/${card.code}?download=1`}
+                              href={`/api/gift-cards/image/${card.code}?download=1&v=2`}
                               download={`KRS-VR-Arena-Gavekort-${card.code}-10x15cm-300dpi.png`}
                               title="Last ned fotokort (10 × 15 cm PNG, 300 DPI)"
                               className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 transition-colors"

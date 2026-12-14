@@ -84,7 +84,7 @@ export async function GET(
 
     const greeting = (giftCard.greetingMessage || '').trim();
     const greetingFontSize =
-      greeting.length > 185 ? 21 : greeting.length > 110 ? 24 : 28;
+      greeting.length > 185 ? 36 : greeting.length > 110 ? 42 : 48;
     const hasPersonalization = Boolean(
       giftCard.recipientName || giftCard.senderName || greeting
     );

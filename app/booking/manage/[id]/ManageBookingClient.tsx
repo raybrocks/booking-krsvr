@@ -467,18 +467,49 @@ export default function ManageBookingClient({
               </div>
             </div>
           ) : squadEditorReady ? (
-            <TacticalSquadEditor
-              variant="public"
-              locale={locale}
-              players={playerCount}
-              playerNames={namesList}
-              onPlayerNamesChange={setNamesList}
-              playerTeams={playerTeams}
-              onPlayerTeamsChange={setPlayerTeams}
-              leadBookerFirstName={booking.firstName}
-              lockSquadCount={isManualArrangement}
-              maxSquadCount={isManualArrangement ? MAX_SQUAD_COUNT : 3}
-            />
+            <div className="space-y-4">
+              {isManualArrangement && (
+                <div
+                  className={`rounded-xl p-3.5 flex items-start gap-3 text-xs leading-relaxed transition-colors ${
+                    playerCount !== booking.players
+                      ? "bg-amber-500/10 border border-amber-500/25 text-amber-200/90"
+                      : "bg-zinc-950/70 border border-zinc-800 text-zinc-400"
+                  }`}
+                >
+                  <Info
+                    className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      playerCount !== booking.players ? "text-amber-400" : "text-zinc-500"
+                    }`}
+                  />
+                  <p>
+                    <strong
+                      className={
+                        playerCount !== booking.players
+                          ? "text-amber-300 font-medium"
+                          : "text-zinc-300 font-medium"
+                      }
+                    >
+                      {isEn ? "Changing participant count:" : "Endring av antall deltakere:"}
+                    </strong>{" "}
+                    {isEn
+                      ? "If the number of participants changes, we may adjust the number of teams to ensure the smoothest rotation on our VR headsets."
+                      : "Dersom antallet deltakere endres, kan det hende vi justerer antall lag slik at gruppen får best mulig flyt og rullering på VR-headsettene."}
+                  </p>
+                </div>
+              )}
+              <TacticalSquadEditor
+                variant="public"
+                locale={locale}
+                players={playerCount}
+                playerNames={namesList}
+                onPlayerNamesChange={setNamesList}
+                playerTeams={playerTeams}
+                onPlayerTeamsChange={setPlayerTeams}
+                leadBookerFirstName={booking.firstName}
+                lockSquadCount={isManualArrangement}
+                maxSquadCount={isManualArrangement ? MAX_SQUAD_COUNT : 3}
+              />
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {Array.from({ length: playerCount }).map((_, idx) => (

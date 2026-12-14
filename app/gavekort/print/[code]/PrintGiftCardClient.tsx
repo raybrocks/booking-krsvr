@@ -44,7 +44,7 @@ export default function PrintGiftCardClient({
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
           <a
-            href={`/api/gift-cards/image/${code}?download=1`}
+            href={`/api/gift-cards/image/${code}?download=1&v=2`}
             download={`KRS-VR-Arena-Gavekort-${code}-10x15cm-300dpi.png`}
             className="inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#E0BE52] text-[#09090B] px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all"
           >
