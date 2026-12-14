@@ -20,6 +20,8 @@ import {
   FileText,
   RectangleGoggles,
   Users,
+  Shuffle,
+  Scale,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
@@ -32,11 +34,15 @@ import {
   changeSquadCount,
   clampSquadCount,
   createDefaultManualArrangementTeams,
+  createDefaultPlayerTeams,
+  getDefaultSquadName,
   isManualArrangementAwaitingPrep,
   isManualArrangementExperience,
   isSquadModuleEnabled,
   normalizeDisabledHeadsets,
   normalizePlayerTeams,
+  randomizePlayerTeams,
+  rebalancePlayerTeams,
   togglePlayerHeadsetOverride,
 } from "@/lib/tactical-arena";
 
@@ -218,17 +224,16 @@ function BookingInspectorContent({
       currentNormalizedTeams.squadCount >= 3 &&
       tacticalAssignments.length > 0
   );
-  const tacticalSquadGroups: Array<{ squad: string; members: typeof tacticalAssignments }> = [];
-  if (tacticalAssignments.length > 0) {
-    for (const member of tacticalAssignments) {
-      const lastGroup = tacticalSquadGroups[tacticalSquadGroups.length - 1];
-      if (!lastGroup || lastGroup.squad !== member.squad) {
-        tacticalSquadGroups.push({ squad: member.squad, members: [member] });
-      } else {
-        lastGroup.members.push(member);
-      }
-    }
-  }
+  const displaySquadCount = currentNormalizedTeams?.squadCount ?? 2;
+  const tacticalSquadGroups: Array<{ squad: string; members: typeof tacticalAssignments }> =
+    isTacticalArena && tacticalAssignments.length > 0
+      ? Array.from({ length: displaySquadCount }, (_, sIdx) => ({
+          squad:
+            (currentNormalizedTeams?.squadNames?.[sIdx] || "").trim() ||
+            getDefaultSquadName(sIdx),
+          members: tacticalAssignments.filter((m) => m.squadIndex === sIdx),
+        }))
+      : [];
   const canCaptureOrCancel = isAuthorizedUncaptured;
   const canRefund =
     ["vipps", "reservation", "full"].includes(booking.paymentType) &&
@@ -546,7 +551,8 @@ function BookingInspectorContent({
                                 const nextTeams = changeSquadCount(
                                   currentNormalizedTeams,
                                   prepSquadCount,
-                                  Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                  Math.max(booking.players || 1, (booking.playerNames || []).length),
+                                  { rebalance: validNames.length === 0 }
                                 );
                                 await onUpdatePlayerTeams(
                                   booking.id,
@@ -576,7 +582,8 @@ function BookingInspectorContent({
                                 const nextTeams = changeSquadCount(
                                   currentNormalizedTeams,
                                   prepSquadCount,
-                                  Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                  Math.max(booking.players || 1, (booking.playerNames || []).length),
+                                  { rebalance: validNames.length === 0 }
                                 );
                                 await onUpdatePlayerTeams(
                                   booking.id,
@@ -628,7 +635,8 @@ function BookingInspectorContent({
                                   const nextTeams = changeSquadCount(
                                     currentNormalizedTeams,
                                     prepSquadCount,
-                                    Math.max(booking.players || 1, (booking.playerNames || []).length)
+                                    Math.max(booking.players || 1, (booking.playerNames || []).length),
+                                    { rebalance: validNames.length === 0 }
                                   );
                                   await onUpdatePlayerTeams(
                                     booking.id,
@@ -781,13 +789,69 @@ function BookingInspectorContent({
                     {validNames.length > 0 ? (
                       isTacticalArena && tacticalSquadGroups.length > 0 ? (
                         <div className="space-y-3">
-                          {canTogglePerPlayerHeadset && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.06] text-[11px] text-zinc-400">
-                              <span>Trykk VR-merke for fast headset vs. rullering</span>
-                              <span className="tabular-nums text-zinc-200 font-medium">
-                                {fixedHeadsetCount} / {availableHeadsetCount} faste
-                              </span>
+                          {onUpdatePlayerTeams && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={prepBusy}
+                                  onClick={async () => {
+                                    setPrepBusy(true);
+                                    const effCount = Math.max(
+                                      booking.players || 1,
+                                      (booking.playerNames || []).length
+                                    );
+                                    const base =
+                                      currentNormalizedTeams ||
+                                      createDefaultPlayerTeams(effCount, displaySquadCount);
+                                    await onUpdatePlayerTeams(
+                                      booking.id,
+                                      rebalancePlayerTeams(effCount, base),
+                                      { silent: false }
+                                    );
+                                    setPrepBusy(false);
+                                  }}
+                                  className="apple-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-zinc-200 text-[11px] font-medium disabled:opacity-40 cursor-pointer"
+                                >
+                                  <Scale className="w-3 h-3 text-zinc-400" />
+                                  <span>Fordel jevnt</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={prepBusy}
+                                  onClick={async () => {
+                                    setPrepBusy(true);
+                                    const effCount = Math.max(
+                                      booking.players || 1,
+                                      (booking.playerNames || []).length
+                                    );
+                                    const base =
+                                      currentNormalizedTeams ||
+                                      createDefaultPlayerTeams(effCount, displaySquadCount);
+                                    await onUpdatePlayerTeams(
+                                      booking.id,
+                                      randomizePlayerTeams(effCount, base),
+                                      { silent: false }
+                                    );
+                                    setPrepBusy(false);
+                                  }}
+                                  className="apple-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-zinc-200 text-[11px] font-medium disabled:opacity-40 cursor-pointer"
+                                >
+                                  <Shuffle className="w-3 h-3 text-zinc-400" />
+                                  <span>Trekk tilfeldig</span>
+                                </button>
+                              </div>
+                              {canTogglePerPlayerHeadset && (
+                                <span className="tabular-nums text-[11px] text-zinc-200 font-medium">
+                                  {fixedHeadsetCount} / {availableHeadsetCount} faste
+                                </span>
+                              )}
                             </div>
+                          )}
+                          {canTogglePerPlayerHeadset && (
+                            <p className="text-[11px] text-zinc-400 -mt-1">
+                              Trykk VR-merke for fast headset vs. rullering
+                            </p>
                           )}
                           {tacticalSquadGroups.map((group) => (
                             <div key={group.squad} className="space-y-1.5">
@@ -797,7 +861,12 @@ function BookingInspectorContent({
                                 </span>
                                 <span className="tabular-nums">{group.members.length} spillere</span>
                               </div>
-                              <div className="flex flex-wrap gap-1.5">
+                              {group.members.length === 0 ? (
+                                <p className="text-[11px] text-zinc-500 italic">
+                                  Ingen spillere tildelt ennå
+                                </p>
+                              ) : (
+                                <div className="flex flex-wrap gap-1.5">
                                 {group.members.map((player, idx) => {
                                   const key = `insp-tac-${booking.id}-${group.squad}-${idx}`;
                                   const isCopied = copiedNameKey === key;
@@ -868,7 +937,8 @@ function BookingInspectorContent({
                                     </div>
                                   );
                                 })}
-                              </div>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>

@@ -75,7 +75,13 @@ export default function TacticalSquadEditor({
   const handleSquadCountChange = (nextCount: TacticalSquadCount) => {
     const clamped = clampSquadCount(nextCount, effectiveMaxSquads);
     if (clamped === effectiveTeams.squadCount) return;
-    onPlayerTeamsChange(changeSquadCount(effectiveTeams, clamped, safeCount));
+    const hasNoNamesYet =
+      playerNames.filter((n) => (n || "").trim().length > 0).length === 0;
+    onPlayerTeamsChange(
+      changeSquadCount(effectiveTeams, clamped, safeCount, {
+        rebalance: hasNoNamesYet,
+      })
+    );
   };
 
   const handleSquadNameChange = (squadIndex: number, value: string) => {

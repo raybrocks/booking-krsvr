@@ -390,13 +390,37 @@ export function resizePlayerTeams(
 }
 
 /**
+ * Re-balances all `playerCount` players evenly across existing squads (preserving
+ * `squadCount`, `squadNames`, and metadata flags).
+ */
+export function rebalancePlayerTeams(
+  playerCount: number,
+  current?: PlayerTeamsConfig | null
+): PlayerTeamsConfig {
+  const safeCount = Math.max(0, playerCount);
+  const squadCount = clampSquadCount(current?.squadCount);
+  const squadNames = sanitizeSquadNames(current?.squadNames, squadCount);
+
+  return attachTeamMetadata(
+    {
+      squadCount,
+      squadNames,
+      assignments: getBalancedContiguousAssignments(safeCount, squadCount),
+    },
+    current,
+    safeCount
+  );
+}
+
+/**
  * Changes squad count (2..20) while preserving squad names, metadata, and redistributing
- * players cleanly if any player was assigned to a removed squad.
+ * players cleanly if any player was assigned to a removed squad (or rebalancing evenly when `options.rebalance` is true).
  */
 export function changeSquadCount(
   current: PlayerTeamsConfig | null | undefined,
   nextSquadCountRaw: TacticalSquadCount,
-  playerCount: number
+  playerCount: number,
+  options?: { rebalance?: boolean }
 ): PlayerTeamsConfig {
   const nextSquadCount = clampSquadCount(nextSquadCountRaw);
   const safeCount = Math.max(0, playerCount);
@@ -407,14 +431,19 @@ export function changeSquadCount(
     squadNames.push(existing || getDefaultSquadName(i));
   }
 
-  const prevAssignments = Array.isArray(current?.assignments) ? current.assignments : [];
-  const nextAssignments: number[] = [];
-  for (let i = 0; i < safeCount; i++) {
-    const prev = prevAssignments[i];
-    if (typeof prev === "number" && prev >= 0 && prev < nextSquadCount) {
-      nextAssignments.push(prev);
-    } else {
-      nextAssignments.push(pickSmallestSquad(nextAssignments, nextSquadCount));
+  let nextAssignments: number[];
+  if (options?.rebalance) {
+    nextAssignments = getBalancedContiguousAssignments(safeCount, nextSquadCount);
+  } else {
+    const prevAssignments = Array.isArray(current?.assignments) ? current.assignments : [];
+    nextAssignments = [];
+    for (let i = 0; i < safeCount; i++) {
+      const prev = prevAssignments[i];
+      if (typeof prev === "number" && prev >= 0 && prev < nextSquadCount) {
+        nextAssignments.push(prev);
+      } else {
+        nextAssignments.push(pickSmallestSquad(nextAssignments, nextSquadCount));
+      }
     }
   }
 
