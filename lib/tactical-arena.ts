@@ -53,6 +53,8 @@ export type PlayerTeamsConfig = {
   squadCount: number;
   squadNames: string[];
   assignments: number[];
+  /** Stabile spiller-ID-er 1:1 med spillerplasser for å hindre index-drift ved omsortering/redigering */
+  playerIds?: string[];
   headsetOverrides?: Record<string, PlayerHeadsetOverride>;
   prepReminderDates?: string[];
 };
@@ -79,8 +81,39 @@ export type TacticalArenaExportPlayer = {
 
 export type TacticalArenaAssignedPlayer = TacticalArenaExportPlayer & {
   playerIndex: number;
+  playerId?: string;
   squadIndex: number;
   isRotating: boolean;
+};
+
+export type SessionPlanPlayerExportAssignment = {
+  playerIndex?: number;
+  playerId?: string;
+  displayName?: string;
+  squadIndex?: number;
+  squad?: string;
+  fixedHeadset?: string | null;
+  isRotating: boolean;
+};
+
+export type SessionPlanExportInput = {
+  isStale: boolean;
+  hasErrors: boolean;
+  warnings?: string[];
+  players: SessionPlanPlayerExportAssignment[];
+};
+
+export type TacticalArenaExportOptions = {
+  sessionPlan?: SessionPlanExportInput | null;
+  /** Må settes eksplisitt true dersom admin velger gammel eksportlogikk når SessionPlan er utdatert/ugyldig */
+  allowFallbackOnInvalidPlan?: boolean;
+};
+
+export type TacticalArenaExportResult = {
+  players: TacticalArenaExportPlayer[];
+  source: "session_plan" | "legacy";
+  blocked: boolean;
+  warnings: string[];
 };
 
 type ExperienceLike = {
@@ -261,19 +294,125 @@ function sanitizeSquadNames(
   return result;
 }
 
+function generateStablePlayerId(): string {
+  const randomUuid = globalThis.crypto?.randomUUID?.();
+  if (randomUuid) {
+    return `pl_${randomUuid.replace(/-/g, "").slice(0, 12)}`;
+  }
+  const rand = Math.random().toString(36).slice(2, 10);
+  const time = Date.now().toString(36).slice(-4);
+  return `pl_${time}${rand}`;
+}
+
+/**
+ * Ensures a unique stable `playerId` array of length `playerCount`, preserving valid existing IDs.
+ */
+export function ensurePlayerIds(existing: unknown, playerCount: number): string[] {
+  const safeCount = Math.max(0, playerCount);
+  const rawArr = Array.isArray(existing) ? existing : [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (let i = 0; i < safeCount; i++) {
+    const candidate = typeof rawArr[i] === "string" ? rawArr[i].trim() : "";
+    if (candidate && candidate.length <= 64 && !seen.has(candidate)) {
+      seen.add(candidate);
+      result.push(candidate);
+    } else {
+      let fresh = generateStablePlayerId();
+      while (seen.has(fresh)) {
+        fresh = generateStablePlayerId();
+      }
+      seen.add(fresh);
+      result.push(fresh);
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Resolves manual headset override for a player, checking `playerId` key first and
+ * falling back to legacy numeric index string `"0"`.
+ */
+export function resolvePlayerHeadsetOverride(
+  overrides: Record<string, PlayerHeadsetOverride> | undefined,
+  playerIndex: number,
+  playerId?: string
+): PlayerHeadsetOverride | undefined {
+  if (!overrides) return undefined;
+  if (playerId) {
+    const byId = overrides[playerId];
+    if (byId === "fixed" || byId === "rotating") return byId;
+  }
+  const byIdx = overrides[String(playerIndex)];
+  if (byIdx === "fixed" || byIdx === "rotating") return byIdx;
+  return undefined;
+}
+
+/**
+ * Ensures `playerIds` is populated on `PlayerTeamsConfig` and migrates any legacy
+ * numeric-index `headsetOverrides` keys onto their matching `playerId`.
+ */
+export function migratePlayerTeamsToStableIds(
+  current: PlayerTeamsConfig | null | undefined,
+  playerCount: number
+): PlayerTeamsConfig {
+  const safeCount = Math.max(0, playerCount);
+  const base = normalizePlayerTeams(current, safeCount) || createDefaultPlayerTeams(safeCount, 2);
+  const playerIds = ensurePlayerIds(base.playerIds, safeCount);
+  const nextOverrides: Record<string, PlayerHeadsetOverride> = {};
+
+  if (base.headsetOverrides) {
+    const validIds = new Set(playerIds);
+    for (const [key, val] of Object.entries(base.headsetOverrides)) {
+      if (val !== "fixed" && val !== "rotating") continue;
+      if (validIds.has(key)) {
+        nextOverrides[key] = val;
+        continue;
+      }
+      if (/^\d+$/.test(key)) {
+        const idx = Number(key);
+        if (idx >= 0 && idx < safeCount && !nextOverrides[playerIds[idx]]) {
+          nextOverrides[playerIds[idx]] = val;
+        }
+      }
+    }
+  }
+
+  const migrated: PlayerTeamsConfig = {
+    ...base,
+    playerIds,
+  };
+  if (Object.keys(nextOverrides).length > 0) {
+    migrated.headsetOverrides = nextOverrides;
+  } else {
+    delete migrated.headsetOverrides;
+  }
+  return migrated;
+}
+
 function sanitizeHeadsetOverrides(
   rawOverrides: unknown,
-  playerCount: number
+  playerCount: number,
+  playerIds?: string[]
 ): Record<string, PlayerHeadsetOverride> | undefined {
   if (!rawOverrides || typeof rawOverrides !== "object" || Array.isArray(rawOverrides)) {
     return undefined;
   }
+  const validIdSet = playerIds ? new Set(playerIds) : null;
   const clean: Record<string, PlayerHeadsetOverride> = {};
   for (const [key, val] of Object.entries(rawOverrides as Record<string, unknown>)) {
-    const idx = Number(key);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= playerCount) continue;
-    if (val === "fixed" || val === "rotating") {
-      clean[String(idx)] = val;
+    if (val !== "fixed" && val !== "rotating") continue;
+    if (validIdSet && validIdSet.has(key)) {
+      clean[key] = val;
+      continue;
+    }
+    if (/^\d+$/.test(key)) {
+      const idx = Number(key);
+      if (Number.isInteger(idx) && idx >= 0 && idx < playerCount) {
+        clean[String(idx)] = val;
+      }
     }
   }
   return Object.keys(clean).length > 0 ? clean : undefined;
@@ -305,7 +444,12 @@ function attachTeamMetadata(
     if (typeof src.readyForRoster === "boolean") {
       result.readyForRoster = src.readyForRoster;
     }
-    const overrides = sanitizeHeadsetOverrides(src.headsetOverrides, playerCount);
+    let syncedPlayerIds: string[] | undefined;
+    if (Array.isArray(src.playerIds)) {
+      syncedPlayerIds = ensurePlayerIds(src.playerIds, playerCount);
+      result.playerIds = syncedPlayerIds;
+    }
+    const overrides = sanitizeHeadsetOverrides(src.headsetOverrides, playerCount, syncedPlayerIds);
     if (overrides) {
       result.headsetOverrides = overrides;
     }
@@ -502,9 +646,11 @@ export function compactPlayerNamesAndTeams(
 ): { playerNames: string[]; playerTeams: PlayerTeamsConfig | null } {
   const normalizedInputNames = Array.isArray(rawNames) ? rawNames : [];
   const normalizedTeams = normalizePlayerTeams(rawTeams, normalizedInputNames.length);
+  const hasExplicitIds = Boolean(normalizedTeams?.playerIds);
 
   const playerNames: string[] = [];
   const compactedAssignments: number[] = [];
+  const compactedPlayerIds: string[] = [];
   const compactedOverrides: Record<string, PlayerHeadsetOverride> = {};
 
   for (let i = 0; i < normalizedInputNames.length; i++) {
@@ -514,9 +660,17 @@ export function compactPlayerNamesAndTeams(
     playerNames.push(trimmed);
     if (normalizedTeams) {
       compactedAssignments.push(normalizedTeams.assignments[i] ?? 0);
-      const ov = normalizedTeams.headsetOverrides?.[String(i)];
+      const pid = normalizedTeams.playerIds?.[i];
+      if (hasExplicitIds && pid) {
+        compactedPlayerIds.push(pid);
+      }
+      const ov = resolvePlayerHeadsetOverride(normalizedTeams.headsetOverrides, i, pid);
       if (ov) {
-        compactedOverrides[String(newIndex)] = ov;
+        if (hasExplicitIds && pid) {
+          compactedOverrides[pid] = ov;
+        } else {
+          compactedOverrides[String(newIndex)] = ov;
+        }
       }
     }
   }
@@ -535,6 +689,7 @@ export function compactPlayerNamesAndTeams(
         squadCount: normalizedTeams.squadCount,
         squadNames: normalizedTeams.squadNames,
         assignments: compactedAssignments,
+        ...(hasExplicitIds ? { playerIds: compactedPlayerIds } : {}),
         headsetOverrides: compactedOverrides,
       },
       playerNames.length
@@ -578,8 +733,9 @@ export function buildTacticalArenaAssignments(
   const squadCount: TacticalSquadCount = normalized ? normalized.squadCount : 2;
   const squadNames = normalized ? normalized.squadNames : fallback.squadNames;
 
-  const grouped: Array<Array<{ playerIndex: number; displayName: string; squadIndex: number }>> =
-    Array.from({ length: squadCount }, () => []);
+  const grouped: Array<
+    Array<{ playerIndex: number; playerId?: string; displayName: string; squadIndex: number }>
+  > = Array.from({ length: squadCount }, () => []);
 
   validPlayers.forEach((p, validPos) => {
     const sIdx = normalized
@@ -588,12 +744,13 @@ export function buildTacticalArenaAssignments(
     const clampedIdx = sIdx >= 0 && sIdx < squadCount ? sIdx : 0;
     grouped[clampedIdx].push({
       playerIndex: p.rawIdx,
+      playerId: normalized?.playerIds?.[p.rawIdx],
       displayName: p.displayName,
       squadIndex: clampedIdx,
     });
   });
 
-  const disabledSet = new Set(normalizeDisabledHeadsets(disabledHeadsets));
+  const disabledSet = new Set<string>(normalizeDisabledHeadsets(disabledHeadsets));
   const availableHeadsets = ALL_HEADSETS.filter((h) => !disabledSet.has(h));
   const availableCount = availableHeadsets.length;
 
@@ -609,13 +766,14 @@ export function buildTacticalArenaAssignments(
       const squadLabel = (squadNames[s] || getDefaultSquadName(s)).trim() || getDefaultSquadName(s);
 
       members.forEach((member) => {
-        const ov = overrides[String(member.playerIndex)];
+        const ov = resolvePlayerHeadsetOverride(overrides, member.playerIndex, member.playerId);
         const wantsFixed = ov === "fixed" ? true : ov === "rotating" ? false : defaultIsFixed;
         const hasFixedHeadset = wantsFixed && headsetCursor < availableHeadsets.length;
         if (hasFixedHeadset) {
           const headset = availableHeadsets[headsetCursor++];
           result.push({
             playerIndex: member.playerIndex,
+            ...(member.playerId ? { playerId: member.playerId } : {}),
             squadIndex: s,
             displayName: member.displayName,
             squad: squadLabel,
@@ -625,6 +783,7 @@ export function buildTacticalArenaAssignments(
         } else {
           result.push({
             playerIndex: member.playerIndex,
+            ...(member.playerId ? { playerId: member.playerId } : {}),
             squadIndex: s,
             displayName: member.displayName,
             squad: squadLabel,
@@ -666,6 +825,7 @@ export function buildTacticalArenaAssignments(
         const headset = availableHeadsets[headsetCursor++];
         result.push({
           playerIndex: member.playerIndex,
+          ...(member.playerId ? { playerId: member.playerId } : {}),
           squadIndex: s,
           displayName: member.displayName,
           squad: squadLabel,
@@ -675,6 +835,7 @@ export function buildTacticalArenaAssignments(
       } else {
         result.push({
           playerIndex: member.playerIndex,
+          ...(member.playerId ? { playerId: member.playerId } : {}),
           squadIndex: s,
           displayName: member.displayName,
           squad: squadLabel,
@@ -723,11 +884,16 @@ export function togglePlayerHeadsetOverride(
   const nextOverrides: Record<string, PlayerHeadsetOverride> = {
     ...(base.headsetOverrides || {}),
   };
+  const playerId = base.playerIds?.[playerIndex];
+  const overrideKey = playerId || String(playerIndex);
+  if (playerId) {
+    delete nextOverrides[String(playerIndex)];
+  }
   const defaultMode: PlayerHeadsetOverride = defaultIsFixed ? "fixed" : "rotating";
   if (nextMode === defaultMode) {
-    delete nextOverrides[String(playerIndex)];
+    delete nextOverrides[overrideKey];
   } else {
-    nextOverrides[String(playerIndex)] = nextMode;
+    nextOverrides[overrideKey] = nextMode;
   }
 
   const updated = attachTeamMetadata(
@@ -755,11 +921,7 @@ export function togglePlayerHeadsetOverride(
   };
 }
 
-/**
- * Generates clean JSON export array for Tactical Arena Manager import.
- * Rotating players omit `preferredHeadset` completely.
- */
-export function buildTacticalArenaExportJson(
+function mapLegacyAssignmentsToExport(
   rawNames: string[],
   rawTeams?: PlayerTeamsConfig | null,
   disabledHeadsets: string[] = []
@@ -777,4 +939,220 @@ export function buildTacticalArenaExportJson(
       squad: p.squad,
     };
   });
+}
+
+/**
+ * Generates export result with explicit validation status for SessionPlan integration.
+ * - When a valid `sessionPlan` is passed, fixed players (including non-overlapping players
+ *   sharing a fixed headset) emit `preferredHeadset`, while rotating players omit it.
+ * - When `sessionPlan` is stale or contains errors, export is blocked unless
+ *   `allowFallbackOnInvalidPlan: true` is explicitly set.
+ */
+export function buildTacticalArenaExportResult(
+  rawNames: string[],
+  rawTeams?: PlayerTeamsConfig | null,
+  disabledHeadsets: string[] = [],
+  options?: TacticalArenaExportOptions
+): TacticalArenaExportResult {
+  const sessionPlan = options?.sessionPlan;
+  if (!sessionPlan) {
+    return {
+      players: mapLegacyAssignmentsToExport(rawNames, rawTeams, disabledHeadsets),
+      source: "legacy",
+      blocked: false,
+      warnings: [],
+    };
+  }
+
+  const planWarnings = Array.isArray(sessionPlan.warnings) ? [...sessionPlan.warnings] : [];
+  if (sessionPlan.isStale || sessionPlan.hasErrors) {
+    const reason = sessionPlan.isStale
+      ? "Session Plan er utdatert og må revalideres før eksport, eller eksporter med eksisterende standardlogikk."
+      : "Session Plan inneholder konflikter og må rettes før eksport, eller eksporter med eksisterende standardlogikk.";
+    const warnings = planWarnings.includes(reason) ? planWarnings : [reason, ...planWarnings];
+
+    if (options?.allowFallbackOnInvalidPlan) {
+      return {
+        players: mapLegacyAssignmentsToExport(rawNames, rawTeams, disabledHeadsets),
+        source: "legacy",
+        blocked: false,
+        warnings,
+      };
+    }
+
+    return {
+      players: [],
+      source: "session_plan",
+      blocked: true,
+      warnings,
+    };
+  }
+
+  const disabledSet = new Set<string>(normalizeDisabledHeadsets(disabledHeadsets));
+  const safeNames = Array.isArray(rawNames) ? rawNames : [];
+  const normalizedTeams = normalizePlayerTeams(rawTeams, safeNames.length);
+  const squadNames = normalizedTeams?.squadNames || [];
+
+  const players: TacticalArenaExportPlayer[] = sessionPlan.players
+    .map((entry) => {
+      const idx = typeof entry.playerIndex === "number" ? entry.playerIndex : -1;
+      const fallbackName = idx >= 0 && typeof safeNames[idx] === "string" ? safeNames[idx].trim() : "";
+      const displayName = (entry.displayName || fallbackName).trim();
+      if (!displayName) return null;
+
+      const sIdx =
+        typeof entry.squadIndex === "number"
+          ? entry.squadIndex
+          : idx >= 0 && normalizedTeams
+            ? normalizedTeams.assignments[idx] ?? 0
+            : 0;
+      const squad = (entry.squad || squadNames[sIdx] || getDefaultSquadName(sIdx)).trim();
+
+      const candidateHeadset =
+        !entry.isRotating && typeof entry.fixedHeadset === "string"
+          ? entry.fixedHeadset.trim().toUpperCase()
+          : "";
+      const hasValidFixedHeadset =
+        candidateHeadset.length > 0 &&
+        (ALL_HEADSETS as readonly string[]).includes(candidateHeadset) &&
+        !disabledSet.has(candidateHeadset);
+
+      if (hasValidFixedHeadset) {
+        return {
+          displayName,
+          squad,
+          preferredHeadset: candidateHeadset,
+        };
+      }
+      return {
+        displayName,
+        squad,
+      };
+    })
+    .filter((item): item is TacticalArenaExportPlayer => item !== null);
+
+  return {
+    players,
+    source: "session_plan",
+    blocked: false,
+    warnings: planWarnings,
+  };
+}
+
+/**
+ * Generates clean JSON export array for Tactical Arena Manager import.
+ * Rotating players omit `preferredHeadset` completely.
+ * Throws if an invalid/stale `sessionPlan` is supplied without `allowFallbackOnInvalidPlan: true`.
+ */
+export function buildTacticalArenaExportJson(
+  rawNames: string[],
+  rawTeams?: PlayerTeamsConfig | null,
+  disabledHeadsets: string[] = [],
+  options?: TacticalArenaExportOptions
+): TacticalArenaExportPlayer[] {
+  const result = buildTacticalArenaExportResult(rawNames, rawTeams, disabledHeadsets, options);
+  if (result.blocked) {
+    throw new Error(
+      result.warnings[0] || "Session Plan er utdatert eller ugyldig og kan ikke eksporteres stille."
+    );
+  }
+  return result.players;
+}
+
+/**
+ * Merges incoming admin `playerTeams` updates with existing booking state so stable `playerIds`,
+ * migrated `headsetOverrides`, and `prepReminderDates` are consistently preserved.
+ */
+export function mergeAdminPlayerTeamsPreservingIds(
+  existingRaw: unknown,
+  incomingRaw: unknown,
+  playerCount: number
+): PlayerTeamsConfig | null {
+  if (incomingRaw === null) return null;
+  const safeCount = Math.max(0, playerCount);
+  const existingNorm = normalizePlayerTeams(existingRaw, safeCount);
+  const incomingNorm = normalizePlayerTeams(incomingRaw, safeCount);
+  if (!incomingNorm) return null;
+
+  const basePlayerIds = ensurePlayerIds(
+    incomingNorm.playerIds || existingNorm?.playerIds,
+    safeCount
+  );
+  const merged = migratePlayerTeamsToStableIds(
+    {
+      ...incomingNorm,
+      playerIds: basePlayerIds,
+      prepReminderDates: incomingNorm.prepReminderDates ?? existingNorm?.prepReminderDates,
+    },
+    safeCount
+  );
+  return merged;
+}
+
+/**
+ * Sanitizes customer-submitted `playerTeams` updates (from public `/api/booking/[id]/manage`):
+ * - Strips any client-supplied `headsetOverrides` or `prepReminderDates` so customers cannot tamper with internal headset locks.
+ * - For manual arrangements, also locks admin-controlled `enabled`, `readyForRoster`, and `squadCount`.
+ * - Preserves server-owned `playerIds`, `headsetOverrides`, and `prepReminderDates` aligned via compaction.
+ */
+export function sanitizeCustomerPlayerTeams(
+  existingRaw: unknown,
+  incomingRaw: unknown,
+  rawNames: string[],
+  options: {
+    isManualArrangement: boolean;
+    playerCount: number;
+  }
+): { playerNames: string[]; playerTeams: PlayerTeamsConfig | null } {
+  const safeNames = Array.isArray(rawNames) ? rawNames : [];
+  const maxCount = Math.max(safeNames.length, options.playerCount, 0);
+  const existingMigrated = normalizePlayerTeams(existingRaw, maxCount)
+    ? migratePlayerTeamsToStableIds(normalizePlayerTeams(existingRaw, maxCount), maxCount)
+    : null;
+
+  const rawObj =
+    incomingRaw && typeof incomingRaw === "object" && !Array.isArray(incomingRaw)
+      ? (incomingRaw as Record<string, unknown>)
+      : {};
+
+  // Allow customer playerIds only if they are a permutation/subset of existing IDs
+  const allowedExistingIds = new Set(existingMigrated?.playerIds || []);
+  let nextPlayerIds: string[] | undefined = existingMigrated?.playerIds;
+  if (Array.isArray(rawObj.playerIds) && allowedExistingIds.size > 0) {
+    const incomingIds = rawObj.playerIds.map((id, i) => {
+      const clean = typeof id === "string" ? id.trim() : "";
+      if (clean && allowedExistingIds.has(clean)) return clean;
+      return existingMigrated?.playerIds?.[i] || "";
+    });
+    nextPlayerIds = ensurePlayerIds(incomingIds, maxCount);
+  } else if (existingMigrated?.playerIds) {
+    nextPlayerIds = ensurePlayerIds(existingMigrated.playerIds, maxCount);
+  }
+
+  const sanitizedInput: Record<string, unknown> = {
+    squadNames: rawObj.squadNames,
+    assignments: rawObj.assignments,
+    squadCount: options.isManualArrangement
+      ? existingMigrated?.squadCount ?? 2
+      : rawObj.squadCount ?? existingMigrated?.squadCount ?? 2,
+    ...(options.isManualArrangement
+      ? { enabled: true, readyForRoster: true }
+      : {
+          ...(typeof existingMigrated?.enabled === "boolean"
+            ? { enabled: existingMigrated.enabled }
+            : {}),
+          ...(typeof existingMigrated?.readyForRoster === "boolean"
+            ? { readyForRoster: existingMigrated.readyForRoster }
+            : {}),
+        }),
+    ...(nextPlayerIds ? { playerIds: nextPlayerIds } : {}),
+    ...(existingMigrated?.headsetOverrides
+      ? { headsetOverrides: existingMigrated.headsetOverrides }
+      : {}),
+    ...(existingMigrated?.prepReminderDates
+      ? { prepReminderDates: existingMigrated.prepReminderDates }
+      : {}),
+  };
+
+  return compactPlayerNamesAndTeams(safeNames, sanitizedInput);
 }

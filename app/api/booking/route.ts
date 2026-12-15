@@ -3,7 +3,11 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
 import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
-import { isTacticalArenaExperience, normalizePlayerTeams } from '@/lib/tactical-arena';
+import {
+  isTacticalArenaExperience,
+  migratePlayerTeamsToStableIds,
+  normalizePlayerTeams,
+} from '@/lib/tactical-arena';
 
 export async function POST(req: NextRequest) {
   try {
@@ -85,11 +89,24 @@ export async function POST(req: NextRequest) {
       select: { id: true, name: true, nameEn: true },
     });
     const isTactical = isTacticalArenaExperience(targetExperience, data.experienceId);
-    const normalizedTeams =
-      isTactical && data.playerTeams
-        ? normalizePlayerTeams(data.playerTeams, Number(data.players) || 0)
+    const effectivePlayerCount = Math.max(
+      Number(data.players) || 0,
+      Array.isArray(data.playerNames) ? data.playerNames.length : 0
+    );
+    const rawPublicTeams =
+      isTactical && data.playerTeams && typeof data.playerTeams === 'object' && !Array.isArray(data.playerTeams)
+        ? {
+            ...(data.playerTeams as Record<string, unknown>),
+            headsetOverrides: undefined,
+            prepReminderDates: undefined,
+          }
         : null;
-    const playerTeamsDbValue = normalizedTeams ?? Prisma.JsonNull;
+    const normalizedTeams = rawPublicTeams
+      ? normalizePlayerTeams(rawPublicTeams, effectivePlayerCount)
+      : null;
+    const playerTeamsDbValue = normalizedTeams
+      ? (migratePlayerTeamsToStableIds(normalizedTeams, effectivePlayerCount) as unknown as Prisma.InputJsonValue)
+      : Prisma.JsonNull;
 
     if (existing) {
       // Allow re-booking if previous slot holder was cancelled or terminated

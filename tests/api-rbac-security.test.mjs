@@ -130,6 +130,9 @@ describe("RBAC guard coverage across all /api/admin/* and privileged routes", ()
     const staffAllowedFiles = [
       "app/api/admin/bookings/route.ts",
       "app/api/admin/bookings/[id]/route.ts",
+      "app/api/admin/bookings/[id]/session-plan/route.ts",
+      "app/api/admin/bookings/[id]/session-plan/pdf/route.ts",
+      "app/api/admin/tactical-catalog/route.ts",
       "app/api/admin/headsets/route.ts",
       "app/api/admin/closed-notes/route.ts",
       "app/api/admin/slots/toggle-block/route.ts",

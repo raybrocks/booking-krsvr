@@ -32,6 +32,8 @@ interface TacticalSquadEditorProps {
   lockSquadCount?: boolean;
   maxSquadCount?: number;
   disabledHeadsets?: string[];
+  sessionPlanHeadsets?: Record<number, { fixedHeadset: string | null; isRotating: boolean }>;
+  sessionPlanVersion?: number;
 }
 
 export default function TacticalSquadEditor({
@@ -46,6 +48,8 @@ export default function TacticalSquadEditor({
   lockSquadCount = false,
   maxSquadCount = 3,
   disabledHeadsets = [],
+  sessionPlanHeadsets,
+  sessionPlanVersion,
 }: TacticalSquadEditorProps) {
   const isEn = locale === "en";
   const isAdmin = variant === "admin";
@@ -64,13 +68,28 @@ export default function TacticalSquadEditor({
   const showAdminHeadsetControls = isAdmin && effectiveTeams.squadCount >= 3;
   const availableHeadsetCount =
     ALL_HEADSETS.length - normalizeDisabledHeadsets(disabledHeadsets).length;
-  const liveAssignments = showAdminHeadsetControls
+  const rawAssignments = showAdminHeadsetControls
     ? buildTacticalArenaAssignments(playerNames, effectiveTeams, disabledHeadsets)
     : [];
+  const hasSessionPlanHeadsets = Boolean(
+    showAdminHeadsetControls && sessionPlanHeadsets && Object.keys(sessionPlanHeadsets).length > 0
+  );
+  const liveAssignments = hasSessionPlanHeadsets
+    ? rawAssignments.map((a) => {
+        const sp = sessionPlanHeadsets?.[a.playerIndex];
+        if (!sp) return a;
+        return {
+          ...a,
+          preferredHeadset: sp.fixedHeadset as typeof a.preferredHeadset,
+          isRotating: sp.isRotating || !sp.fixedHeadset,
+        };
+      })
+    : rawAssignments;
   const assignmentByPlayerIdx = new Map(
     liveAssignments.map((a) => [a.playerIndex, a])
   );
   const fixedAllocatedCount = liveAssignments.filter((a) => !a.isRotating).length;
+  const rotatingAllocatedCount = liveAssignments.filter((a) => a.isRotating).length;
 
   const handleSquadCountChange = (nextCount: TacticalSquadCount) => {
     const clamped = clampSquadCount(nextCount, effectiveMaxSquads);
@@ -302,10 +321,16 @@ export default function TacticalSquadEditor({
           <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <RectangleGoggles className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Ved 3+ lag: trykk på headset-merket for å veksle fast VR-nr / rullerer</span>
+              <span>
+                {hasSessionPlanHeadsets
+                  ? "Headset styres av lagret øktplan (trykk kun for manuell overstyring, krever revalidering)"
+                  : "Ved 3+ lag: trykk på headset-merket for å veksle fast VR-nr / rullerer"}
+              </span>
             </span>
             <span className="tabular-nums text-zinc-300 font-medium">
-              {fixedAllocatedCount} / {availableHeadsetCount} faste headset tildelt
+              {hasSessionPlanHeadsets
+                ? `Øktplan${sessionPlanVersion ? ` v${sessionPlanVersion}` : ""}: ${fixedAllocatedCount} faste · ${rotatingAllocatedCount} rull.`
+                : `${fixedAllocatedCount} / ${availableHeadsetCount} faste headset tildelt`}
             </span>
           </div>
         )}

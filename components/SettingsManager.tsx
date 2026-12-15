@@ -9,6 +9,7 @@ import DiscountCodesManager from "./DiscountCodesManager";
 import EmailPreviewClient from "./EmailPreviewClient";
 import AdminPushNotificationManager from "./AdminPushNotificationManager";
 import VatSettingsControl from "./VatSettingsControl";
+import TacticalCatalogManager from "./TacticalCatalogManager";
 import {
   SeasonKey,
   SeasonalPeriod,
@@ -65,7 +66,7 @@ function getNextSuggestedTimeSlot(existingTimes: string[]): string {
   return "12:00";
 }
 
-type SettingsSubTab = "hours" | "general" | "push" | "discounts" | "emails";
+type SettingsSubTab = "hours" | "general" | "tactical" | "push" | "discounts" | "emails";
 
 export default function SettingsManager({
   initialSubTab = "hours",
@@ -951,6 +952,12 @@ export default function SettingsManager({
           Generelle Innstillinger
         </button>
         <button 
+          onClick={() => setActiveSettingsTab("tactical")} 
+          className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'tactical' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
+        >
+          Tactical Arena
+        </button>
+        <button 
           onClick={() => setActiveSettingsTab("push")} 
           className={`apple-press px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${activeSettingsTab === 'push' ? 'bg-white text-black font-semibold shadow-sm' : 'bg-white/[0.05] text-zinc-400 hover:text-zinc-200 font-medium'}`}
         >
@@ -1834,6 +1841,9 @@ export default function SettingsManager({
         </div>
       </div>
     )}
+      {activeSettingsTab === "tactical" && (
+        <TacticalCatalogManager />
+      )}
       {activeSettingsTab === "push" && (
         <AdminPushNotificationManager />
       )}

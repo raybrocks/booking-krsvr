@@ -29,12 +29,15 @@ import {
   Lock,
   RectangleGoggles,
   ChevronDown,
+  Trophy,
+  AlertTriangle,
 } from "lucide-react";
 import {
   ALL_HEADSETS,
   PlayerTeamsConfig,
   buildTacticalArenaAssignments,
   buildTacticalArenaExportJson,
+  buildTacticalArenaExportResult,
   isManualArrangementAwaitingPrep,
   isSquadModuleEnabled,
   normalizeDisabledHeadsets,
@@ -57,6 +60,7 @@ import FikenInvoiceDraftModal from "./FikenInvoiceDraftModal";
 import BookingInspectorSheet from "./BookingInspectorSheet";
 import ClosedScheduleInspectorSheet from "./ClosedScheduleInspectorSheet";
 import AdminNotificationsManager from "./AdminNotificationsManager";
+import SessionPlannerModal from "./SessionPlannerModal";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
   buildClosedScheduleItems,
@@ -204,7 +208,7 @@ export default function AdminDashboard() {
   const [manualBookingInitialData, setManualBookingInitialData] = useState<ManualBookingInitialData | null>(null);
   const [newInquiriesCount, setNewInquiriesCount] = useState<number>(0);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
-  const [settingsInitialSubTab, setSettingsInitialSubTab] = useState<"hours" | "general" | "push" | "discounts" | "emails">("hours");
+  const [settingsInitialSubTab, setSettingsInitialSubTab] = useState<"hours" | "general" | "tactical" | "push" | "discounts" | "emails">("hours");
 
   // Sorting and Filtering State
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({
@@ -236,6 +240,8 @@ export default function AdminDashboard() {
   const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null);
   const [copiedNameKey, setCopiedNameKey] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sessionPlannerBookingId, setSessionPlannerBookingId] = useState<string | null>(null);
+  const [staleExportBooking, setStaleExportBooking] = useState<any | null>(null);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -292,6 +298,35 @@ export default function AdminDashboard() {
     }
   };
 
+  const copyExportJsonToClipboard = async (
+    bookingId: string,
+    exportPayload: Array<{ displayName: string; squad?: string; preferredHeadset?: string }>,
+    isTactical: boolean
+  ) => {
+    const jsonOutput = JSON.stringify(exportPayload, null, 2);
+    try {
+      await copyTextToClipboard(jsonOutput);
+      setCopiedBookingId(bookingId);
+      if (isTactical) {
+        const fixedCount = exportPayload.filter((p) => Boolean(p.preferredHeadset)).length;
+        const rotatingCount = exportPayload.length - fixedCount;
+        toast.success(
+          rotatingCount > 0
+            ? `Kopierte ${exportPayload.length} spillere for Tactical Arena (${fixedCount} faste, ${rotatingCount} rullerer)`
+            : `Kopierte ${exportPayload.length} spillere for Tactical Arena`
+        );
+      } else {
+        toast.success(`Kopierte ${exportPayload.length} navn i JSON-format`);
+      }
+      setTimeout(() => {
+        setCopiedBookingId((prev) => (prev === bookingId ? null : prev));
+      }, 2000);
+    } catch (err) {
+      console.error("Feil ved kopiering:", err);
+      toast.error("Kunne ikke kopiere til utklippstavle");
+    }
+  };
+
   const handleCopyPlayerNames = async (bookingId: string, names: string[], bookingObj?: any) => {
     const validNames = (names || []).map((n) => (n || "").trim()).filter((n) => n.length > 0);
     if (validNames.length === 0) {
@@ -304,33 +339,67 @@ export default function AdminDashboard() {
       ? isSquadModuleEnabled(expObj, bookingObj.experienceId, bookingObj.playerTeams)
       : false;
 
+    const spSummary = bookingObj?.sessionPlan;
+    if (isTactical && spSummary && spSummary.status !== "archived") {
+      if (spSummary.isStale || spSummary.hasErrors) {
+        setStaleExportBooking(bookingObj);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/bookings/${bookingId}/session-plan?t=${Date.now()}`);
+        if (res.ok) {
+          const spPayload = await res.json();
+          const sp = spPayload?.sessionPlan;
+          if (sp && sp.status !== "archived") {
+            if (sp.isStale || sp.planData?.hasErrors) {
+              setStaleExportBooking({
+                ...bookingObj,
+                sessionPlan: {
+                  ...spSummary,
+                  isStale: sp.isStale,
+                  hasErrors: Boolean(sp.planData?.hasErrors),
+                },
+              });
+              return;
+            }
+            const spExport = buildTacticalArenaExportResult(
+              names,
+              bookingObj?.playerTeams,
+              disabledHeadsets,
+              {
+                sessionPlan: {
+                  isStale: sp.isStale,
+                  hasErrors: Boolean(sp.planData?.hasErrors),
+                  warnings: sp.planData?.warnings || [],
+                  players: (sp.planData?.playerSummaries || []).map((ps: any) => ({
+                    playerId: ps.playerId,
+                    playerIndex: ps.playerIndex,
+                    displayName: ps.displayName,
+                    squadIndex: ps.squadIndex,
+                    squad: ps.squadName,
+                    fixedHeadset: ps.fixedHeadset,
+                    isRotating: ps.isRotating,
+                  })),
+                },
+              }
+            );
+            if (!spExport.blocked && spExport.players.length > 0) {
+              await copyExportJsonToClipboard(bookingId, spExport.players, true);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch SessionPlan for JSON export:", err);
+      }
+    }
+
     const exportPayload = isTactical
       ? buildTacticalArenaExportJson(names, bookingObj?.playerTeams, disabledHeadsets)
       : validNames.map((name) => ({ displayName: name }));
 
-    const jsonOutput = JSON.stringify(exportPayload, null, 2);
-
-    try {
-      await copyTextToClipboard(jsonOutput);
-      setCopiedBookingId(bookingId);
-      if (isTactical) {
-        const fixedCount = exportPayload.filter((p: any) => Boolean(p.preferredHeadset)).length;
-        const rotatingCount = exportPayload.length - fixedCount;
-        toast.success(
-          rotatingCount > 0
-            ? `Kopierte ${exportPayload.length} spillere for Tactical Arena (${fixedCount} faste, ${rotatingCount} rullerer)`
-            : `Kopierte ${exportPayload.length} spillere for Tactical Arena`
-        );
-      } else {
-        toast.success(`Kopierte ${validNames.length} navn i JSON-format`);
-      }
-      setTimeout(() => {
-        setCopiedBookingId((prev) => (prev === bookingId ? null : prev));
-      }, 2000);
-    } catch (err) {
-      console.error("Feil ved kopiering:", err);
-      toast.error("Kunne ikke kopiere til utklippstavle");
-    }
+    await copyExportJsonToClipboard(bookingId, exportPayload, isTactical);
   };
 
   const handleToggleHeadset = async (headsetId: string) => {
@@ -1160,7 +1229,7 @@ export default function AdminDashboard() {
       booking.experienceId,
       booking.playerTeams
     );
-    const tacticalAssignments =
+    const rawTacticalAssignments =
       isTacticalBooking && validNames.length > 0
         ? buildTacticalArenaAssignments(
             booking.playerNames || [],
@@ -1168,6 +1237,24 @@ export default function AdminDashboard() {
             disabledHeadsets
           )
         : [];
+    const activePlanHeadsets =
+      booking.sessionPlan &&
+      booking.sessionPlan.status !== "archived" &&
+      !booking.sessionPlan.isStale &&
+      !booking.sessionPlan.hasErrors
+        ? booking.sessionPlan.playerHeadsets
+        : undefined;
+    const tacticalAssignments = activePlanHeadsets
+      ? rawTacticalAssignments.map((p) => {
+          const override = activePlanHeadsets[p.playerIndex];
+          if (!override) return p;
+          return {
+            ...p,
+            preferredHeadset: override.fixedHeadset,
+            isRotating: override.isRotating || !override.fixedHeadset,
+          };
+        })
+      : rawTacticalAssignments;
     const weekday = getNorwegianWeekday(booking.date);
     const { monthUpper, dayNumber } = getDateBadgeParts(booking.date);
     const timeRange = getBookingTimeRange(booking.time, booking.duration);
@@ -1228,6 +1315,30 @@ export default function AdminDashboard() {
             {isAwaitingSquadPrep && booking.status !== "cancelled" && (
               <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
                 Venter på lagoppsett
+              </span>
+            )}
+            {booking.sessionPlan && booking.sessionPlan.status !== "archived" && (
+              <span
+                className={`text-[10px] font-medium px-1.5 py-0.5 rounded inline-flex items-center gap-1 ${
+                  booking.sessionPlan.isStale
+                    ? "bg-amber-500/15 text-amber-300"
+                    : booking.sessionPlan.hasErrors
+                      ? "bg-red-500/15 text-red-300"
+                      : booking.sessionPlan.status === "ready"
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-white/[0.08] text-zinc-300"
+                }`}
+              >
+                <Trophy className="w-2.5 h-2.5" />
+                <span>
+                  {booking.sessionPlan.isStale
+                    ? "Øktplan utdatert"
+                    : booking.sessionPlan.hasErrors
+                      ? "Øktplan har konflikt"
+                      : booking.sessionPlan.status === "ready"
+                        ? `Øktplan klar · ${booking.sessionPlan.matchCount}k`
+                        : `Øktplan utkast · ${booking.sessionPlan.matchCount}k`}
+                </span>
               </span>
             )}
             {booking.status === "pending" && (
@@ -2383,6 +2494,7 @@ export default function AdminDashboard() {
         disabledHeadsets={disabledHeadsets}
         onToggleHeadset={handleToggleHeadset}
         onUpdatePlayerTeams={handleUpdatePlayerTeams}
+        onOpenSessionPlanner={(b) => setSessionPlannerBookingId(b.id)}
         onClose={() => setInspectedBookingId(null)}
         onEditFull={(b) => setEditingBooking(b)}
         onCopyAllNames={handleCopyPlayerNames}
@@ -2422,6 +2534,11 @@ export default function AdminDashboard() {
           setBookings((prev) =>
             prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b))
           );
+          fetchDataRef.current?.();
+        }}
+        onOpenSessionPlanner={(id) => {
+          setEditingBooking(null);
+          setSessionPlannerBookingId(id);
         }}
         experiences={experiencesList}
         pricingTiers={pricingTiers}
@@ -2463,6 +2580,115 @@ export default function AdminDashboard() {
         isOpen={!!fikenInvoiceBooking}
         onClose={() => setFikenInvoiceBooking(null)}
       />
+
+      {/* Session Planner Modal */}
+      {(() => {
+        const plannerBooking = sessionPlannerBookingId
+          ? bookings.find((b) => b.id === sessionPlannerBookingId) || null
+          : null;
+        return (
+          <SessionPlannerModal
+            bookingId={sessionPlannerBookingId}
+            bookingTitle={
+              plannerBooking
+                ? experiencesMap[plannerBooking.experienceId] || plannerBooking.experienceId
+                : undefined
+            }
+            customerLabel={
+              plannerBooking
+                ? plannerBooking.companyName
+                  ? `${plannerBooking.companyName} (${plannerBooking.firstName} ${plannerBooking.lastName})`
+                  : `${plannerBooking.firstName} ${plannerBooking.lastName}`
+                : undefined
+            }
+            isOpen={!!sessionPlannerBookingId}
+            onClose={() => setSessionPlannerBookingId(null)}
+            onPlanChanged={() => {
+              fetchDataRef.current?.();
+            }}
+            onOpenCatalogSettings={() => {
+              setSessionPlannerBookingId(null);
+              setInspectedBookingId(null);
+              setSettingsInitialSubTab("tactical");
+              setActiveTab("settings");
+            }}
+          />
+        );
+      })()}
+
+      {/* Stale / Invalid SessionPlan JSON Export Guard Dialog */}
+      {staleExportBooking && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Utdatert eller ugyldig øktplan"
+            className="apple-surface-raised w-full max-w-md rounded-3xl border border-white/15 p-5 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-amber-300" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-white">
+                  {staleExportBooking.sessionPlan?.isStale
+                    ? "Øktplanen er utdatert"
+                    : "Øktplanen har uavklarte konflikter"}
+                </h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Bookingen, navnelisten eller headsetstatus har endret seg etter at øktplanen ble lagret. For å unngå feil headset i XRcade bør du revalidere planen først.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = staleExportBooking.id;
+                  setStaleExportBooking(null);
+                  setSessionPlannerBookingId(targetId);
+                }}
+                className="apple-press w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold cursor-pointer"
+              >
+                Åpne Session Planner & revalider
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = staleExportBooking;
+                  setStaleExportBooking(null);
+                  const fallback = buildTacticalArenaExportResult(
+                    target.playerNames || [],
+                    target.playerTeams,
+                    disabledHeadsets,
+                    {
+                      sessionPlan: {
+                        isStale: Boolean(target.sessionPlan?.isStale),
+                        hasErrors: Boolean(target.sessionPlan?.hasErrors),
+                        warnings: [],
+                        players: [],
+                      },
+                      allowFallbackOnInvalidPlan: true,
+                    }
+                  );
+                  await copyExportJsonToClipboard(target.id, fallback.players, true);
+                }}
+                className="apple-press w-full py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs sm:text-sm font-medium cursor-pointer"
+              >
+                Bruk enkel standardeksport uten øktplan
+              </button>
+              <button
+                type="button"
+                onClick={() => setStaleExportBooking(null)}
+                className="w-full py-1.5 text-xs text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Avbryt
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

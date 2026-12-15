@@ -6,7 +6,7 @@ import { sendBookingChangePushNotification } from '@/lib/push';
 import {
   isManualArrangementExperience,
   isTacticalArenaExperience,
-  normalizePlayerTeams,
+  mergeAdminPlayerTeamsPreservingIds,
 } from '@/lib/tactical-arena';
 import { requireStaffAuth } from '@/lib/admin-auth';
 
@@ -69,16 +69,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       if (data.playerTeams === null) {
         data.playerTeams = Prisma.JsonNull;
       } else {
-        const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
-        const existingNormalized = normalizePlayerTeams(existingBooking?.playerTeams, existingBooking?.players || effectivePlayers);
-        if (normalized) {
-          if (!normalized.prepReminderDates && existingNormalized?.prepReminderDates) {
-            normalized.prepReminderDates = existingNormalized.prepReminderDates;
-          }
-          data.playerTeams = normalized;
-        } else {
-          data.playerTeams = Prisma.JsonNull;
-        }
+        const merged = mergeAdminPlayerTeamsPreservingIds(
+          existingBooking?.playerTeams,
+          data.playerTeams,
+          effectivePlayers
+        );
+        data.playerTeams = merged ?? Prisma.JsonNull;
       }
     }
 

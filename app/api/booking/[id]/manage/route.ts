@@ -6,13 +6,14 @@ import { sendBookingCancellationEmail, sendAdminBookingUpdateNotification, sendA
 import { sendBookingChangePushNotification } from '@/lib/push';
 import { getAvailableTimesForDate, getBlockedSlotsForDate } from '@/lib/opening-hours';
 import {
-  compactPlayerNamesAndTeams,
   isManualArrangementAwaitingPrep,
   isManualArrangementExperience,
   isRosterSquadEditorReady,
   isTacticalArenaExperience,
+  migratePlayerTeamsToStableIds,
   normalizePlayerTeams,
   resizePlayerTeams,
+  sanitizeCustomerPlayerTeams,
 } from '@/lib/tactical-arena';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -124,28 +125,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           : Array.isArray(booking.playerNames)
           ? booking.playerNames
           : [];
-        const existingNormalized = normalizePlayerTeams(
+        const sanitized = sanitizeCustomerPlayerTeams(
           booking.playerTeams,
-          Math.max(rawNames.length, booking.players || 1)
+          data.playerTeams,
+          rawNames,
+          {
+            isManualArrangement,
+            playerCount: updateData.players ?? booking.players ?? rawNames.length,
+          }
         );
-
-        let sanitizedTeamsInput: unknown = data.playerTeams;
-        if (isManualArrangement && data.playerTeams && typeof data.playerTeams === 'object' && !Array.isArray(data.playerTeams)) {
-          // Enforce admin-controlled fields so customer cannot alter squadCount, readyForRoster, or headsetOverrides
-          const rawInputObj = data.playerTeams as Record<string, unknown>;
-          sanitizedTeamsInput = {
-            ...rawInputObj,
-            enabled: true,
-            readyForRoster: true,
-            squadCount: existingNormalized?.squadCount ?? 2,
-            headsetOverrides: existingNormalized?.headsetOverrides,
-            prepReminderDates: existingNormalized?.prepReminderDates,
-          };
-        }
-
-        const compacted = compactPlayerNamesAndTeams(rawNames, sanitizedTeamsInput);
-        updateData.playerNames = compacted.playerNames;
-        updateData.playerTeams = compacted.playerTeams ?? Prisma.JsonNull;
+        updateData.playerNames = sanitized.playerNames;
+        updateData.playerTeams = sanitized.playerTeams ?? Prisma.JsonNull;
       } else if (Array.isArray(data.playerNames)) {
         const cleanedNames = data.playerNames
           .map((n: any) => (typeof n === 'string' ? n.trim() : ''))
@@ -157,7 +147,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             Math.max(cleanedNames.length, booking.players || 0)
           );
           if (existingNormalized) {
-            updateData.playerTeams = resizePlayerTeams(existingNormalized, cleanedNames.length);
+            const resized = resizePlayerTeams(existingNormalized, cleanedNames.length);
+            updateData.playerTeams = existingNormalized.playerIds
+              ? migratePlayerTeamsToStableIds(resized, cleanedNames.length)
+              : resized;
           }
         }
       } else if (squadReady && booking.playerTeams && typeof updateData.players === 'number') {
@@ -166,7 +159,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           Math.max(booking.playerNames?.length || 0, updateData.players)
         );
         if (existingNormalized) {
-          updateData.playerTeams = resizePlayerTeams(existingNormalized, updateData.players);
+          const resized = resizePlayerTeams(existingNormalized, updateData.players);
+          updateData.playerTeams = existingNormalized.playerIds
+            ? migratePlayerTeamsToStableIds(resized, updateData.players)
+            : resized;
         }
       }
     }

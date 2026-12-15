@@ -22,6 +22,8 @@ import {
   Users,
   Shuffle,
   Scale,
+  Trophy,
+  AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
@@ -63,6 +65,7 @@ interface BookingInspectorSheetProps {
     nextPlayerTeams: PlayerTeamsConfig | null,
     options?: { sendRosterReadyEmail?: boolean; silent?: boolean }
   ) => Promise<boolean>;
+  onOpenSessionPlanner?: (booking: any) => void;
   onClose: () => void;
   onEditFull: (booking: any) => void;
   onCopyAllNames: (bookingId: string, names: string[], booking?: any) => void;
@@ -108,6 +111,7 @@ function BookingInspectorContent({
   disabledHeadsets = [],
   onToggleHeadset,
   onUpdatePlayerTeams,
+  onOpenSessionPlanner,
   onClose,
   onEditFull,
   onCopyAllNames,
@@ -208,7 +212,15 @@ function BookingInspectorContent({
   );
   const availableHeadsetCount =
     ALL_HEADSETS.length - normalizeDisabledHeadsets(disabledHeadsets).length;
-  const tacticalAssignments =
+  const activePlanSummary =
+    booking.sessionPlan &&
+    booking.sessionPlan.status !== "archived" &&
+    !booking.sessionPlan.isStale &&
+    !booking.sessionPlan.hasErrors &&
+    booking.sessionPlan.playerHeadsets
+      ? booking.sessionPlan
+      : null;
+  const rawTacticalAssignments =
     isTacticalArena && validNames.length > 0
       ? buildTacticalArenaAssignments(
           booking.playerNames || [],
@@ -216,7 +228,25 @@ function BookingInspectorContent({
           disabledHeadsets
         )
       : [];
-  const fixedHeadsetCount = tacticalAssignments.filter((a) => !a.isRotating).length;
+  const tacticalAssignments = activePlanSummary?.playerHeadsets
+    ? rawTacticalAssignments.map((p) => {
+        const override = activePlanSummary.playerHeadsets?.[p.playerIndex];
+        if (!override) return p;
+        return {
+          ...p,
+          preferredHeadset: override.fixedHeadset,
+          isRotating: override.isRotating || !override.fixedHeadset,
+        };
+      })
+    : rawTacticalAssignments;
+  const fixedHeadsetCount = activePlanSummary
+    ? (activePlanSummary.fixedHeadsetPlayerCount ??
+        tacticalAssignments.filter((a) => !a.isRotating).length)
+    : tacticalAssignments.filter((a) => !a.isRotating).length;
+  const rotatingHeadsetCount = activePlanSummary
+    ? (activePlanSummary.rotatingPlayerCount ??
+        tacticalAssignments.filter((a) => a.isRotating).length)
+    : tacticalAssignments.filter((a) => a.isRotating).length;
   const canTogglePerPlayerHeadset = Boolean(
     isTacticalArena &&
       onUpdatePlayerTeams &&
@@ -724,6 +754,133 @@ function BookingInspectorContent({
                 </section>
               )}
 
+              {/* Session Planner (separated from customer roster status) */}
+              {!isSystem && (isManualArrangement || isTacticalArena) && onOpenSessionPlanner && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+                      <Trophy className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>Øktplan (Session Planner)</span>
+                    </h3>
+                    {(() => {
+                      const sp = booking.sessionPlan;
+                      if (!sp || sp.status === "archived") {
+                        return (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/[0.06] text-zinc-400">
+                            Ikke planlagt
+                          </span>
+                        );
+                      }
+                      if (sp.isStale) {
+                        return (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">
+                            Utdatert · {sp.matchCount} kamper
+                          </span>
+                        );
+                      }
+                      if (sp.hasErrors) {
+                        return (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-red-500/15 text-red-300">
+                            Konflikt i plan
+                          </span>
+                        );
+                      }
+                      if (sp.status === "ready") {
+                        return (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">
+                            Plan klar · {sp.matchCount} kamper
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] text-zinc-200">
+                          Utkast · {sp.matchCount} kamper
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="apple-surface rounded-2xl p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs text-zinc-400 leading-relaxed min-w-0">
+                        {booking.sessionPlan?.isStale ? (
+                          <span className="text-amber-200 flex items-center gap-1.5">
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                            <span>Booking eller headset er endret. Revalider planen før spillstart.</span>
+                          </span>
+                        ) : booking.sessionPlan && booking.sessionPlan.status !== "archived" ? (
+                          <span>
+                            Kampplan og headsetoptimalisering lagret (v{booking.sessionPlan.version}).
+                          </span>
+                        ) : (
+                          <span>
+                            Planlegg format, kamper, pauser og headsetfordeling før eller etter navneliste.
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSessionPlanner(booking)}
+                        className="apple-press shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold cursor-pointer"
+                      >
+                        {booking.sessionPlan?.isStale
+                          ? "Revalider"
+                          : booking.sessionPlan && booking.sessionPlan.status !== "archived"
+                            ? "Åpne plan"
+                            : "Planlegg økt"}
+                      </button>
+                    </div>
+
+                    {booking.sessionPlan && booking.sessionPlan.status !== "archived" && (
+                      <div className="pt-2.5 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+                        {(() => {
+                          const sp = booking.sessionPlan;
+                          const isPast =
+                            typeof booking.date === "string" &&
+                            booking.date <
+                              new Intl.DateTimeFormat("sv-SE", {
+                                timeZone: "Europe/Oslo",
+                              }).format(new Date());
+                          const pdfBlocked =
+                            Boolean(sp.hasErrors) || (!isPast && Boolean(sp.isStale));
+
+                          if (pdfBlocked) {
+                            return (
+                              <span className="text-[11px] text-amber-300">
+                                PDF-eksport er sperret til planen er revalidert og uten konflikter.
+                              </span>
+                            );
+                          }
+
+                          return (
+                            <>
+                              <a
+                                href={`/api/admin/bookings/${booking.id}/session-plan/pdf?type=schedule&version=${sp.version}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100 text-xs font-medium"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-zinc-400" />
+                                <span>Kampplan PDF</span>
+                              </a>
+                              <a
+                                href={`/api/admin/bookings/${booking.id}/session-plan/pdf?type=roster&version=${sp.version}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] text-zinc-100 text-xs font-medium"
+                              >
+                                <RectangleGoggles className="w-3.5 h-3.5 text-zinc-400" />
+                                <span>Lagoppstilling PDF</span>
+                              </a>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* Player Names Section */}
               {!isSystem && (
                 <section className="space-y-2.5">
@@ -843,14 +1000,18 @@ function BookingInspectorContent({
                               </div>
                               {canTogglePerPlayerHeadset && (
                                 <span className="tabular-nums text-[11px] text-zinc-200 font-medium">
-                                  {fixedHeadsetCount} / {availableHeadsetCount} faste
+                                  {activePlanSummary
+                                    ? `Øktplan v${activePlanSummary.version}: ${fixedHeadsetCount} faste · ${rotatingHeadsetCount} rull.`
+                                    : `${fixedHeadsetCount} / ${availableHeadsetCount} faste`}
                                 </span>
                               )}
                             </div>
                           )}
                           {canTogglePerPlayerHeadset && (
                             <p className="text-[11px] text-zinc-400 -mt-1">
-                              Trykk VR-merke for fast headset vs. rullering
+                              {activePlanSummary
+                                ? "Headset styres av lagret øktplan (trykk VR-merke kun for manuell overstyring, krever revalidering)"
+                                : "Trykk VR-merke for fast headset vs. rullering"}
                             </p>
                           )}
                           {tacticalSquadGroups.map((group) => (

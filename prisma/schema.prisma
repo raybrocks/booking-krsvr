@@ -100,10 +100,30 @@ model Booking {
 
   experience        Experience @relation(fields: [experienceId], references: [id])
   giftCardRedemptions GiftCardRedemption[]
+  sessionPlan       SessionPlan?
   
   @@unique([experienceId, date, time])
   @@index([status])
   @@index([date])
+}
+
+model SessionPlan {
+  id                String   @id @default(cuid())
+  bookingId         String   @unique
+  version           Int      @default(1)
+  status            String   @default("draft") // 'draft' | 'ready' | 'archived'
+  schemaVersion     Int      @default(1)
+  sourceFingerprint String
+  config            Json
+  planData          Json
+  createdByEmail    String?
+  updatedByEmail    String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking           Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([status])
 }
 
 model Receipt {

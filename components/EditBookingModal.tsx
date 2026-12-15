@@ -19,7 +19,9 @@ import {
   Lock,
   Copy,
   Check,
-  Gift
+  Gift,
+  AlertTriangle,
+  Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
@@ -28,6 +30,7 @@ import {
   MAX_SQUAD_COUNT,
   PlayerTeamsConfig,
   buildTacticalArenaExportJson,
+  buildTacticalArenaExportResult,
   createDefaultManualArrangementTeams,
   createDefaultPlayerTeams,
   isManualArrangementExperience,
@@ -51,6 +54,7 @@ interface EditBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (updatedBooking: any) => Promise<void> | void;
+  onOpenSessionPlanner?: (bookingId: string) => void;
   experiences: ExperienceItem[];
   pricingTiers?: Record<string, number>;
   disabledHeadsets?: string[];
@@ -79,6 +83,7 @@ export default function EditBookingModal({
   isOpen,
   onClose,
   onSave,
+  onOpenSessionPlanner,
   experiences,
   pricingTiers = DEFAULT_PRICING_TIERS,
   disabledHeadsets = [],
@@ -108,28 +113,18 @@ export default function EditBookingModal({
   const [manualReadyForRoster, setManualReadyForRoster] = useState(false);
   const [sendRosterReadyOnSave, setSendRosterReadyOnSave] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
+  const [showStalePlanExportAlert, setShowStalePlanExportAlert] = useState(false);
 
   const selectedExpObj = experiences.find((e) => e.id === experienceId) || booking?.experience;
   const isNativeTacticalArena = isTacticalArenaExperience(selectedExpObj, experienceId);
   const isManualArrangement = isManualArrangementExperience(selectedExpObj, experienceId);
   const isTacticalArena = isNativeTacticalArena || (isManualArrangement && manualSquadsEnabled);
 
-  const handleCopyPlayerNamesJson = async () => {
-    const validNames = (playerNames || [])
-      .map((n) => (n || "").trim())
-      .filter((n) => n.length > 0);
-
-    if (validNames.length === 0) {
-      toast.error("Ingen navn å kopiere");
-      return;
-    }
-
-    const exportData = isTacticalArena
-      ? buildTacticalArenaExportJson(playerNames, playerTeams, disabledHeadsets)
-      : validNames.map((name) => ({ displayName: name }));
-
+  const copyPayloadToClipboard = async (
+    exportData: Array<{ displayName: string; squad?: string; preferredHeadset?: string }>,
+    validNamesCount: number
+  ) => {
     const jsonOutput = JSON.stringify(exportData, null, 2);
-
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(jsonOutput);
@@ -144,12 +139,88 @@ export default function EditBookingModal({
         document.body.removeChild(textarea);
       }
       setCopiedJson(true);
-      toast.success(`Kopierte ${validNames.length} navn i JSON-format!`);
+      toast.success(`Kopierte ${validNamesCount} navn i JSON-format!`);
       setTimeout(() => setCopiedJson(false), 2000);
     } catch (err) {
       console.error("Feil ved kopiering:", err);
       toast.error("Kunne ikke kopiere til utklippstavle");
     }
+  };
+
+  const hasUnsavedPlanSourceEdits = Boolean(
+    booking?.sessionPlan &&
+      booking.sessionPlan.status !== "archived" &&
+      (players !== Number(booking.players || 1) ||
+        date !== (booking.date || "") ||
+        time !== (booking.time || "") ||
+        duration !== Number(booking.duration || 90) ||
+        JSON.stringify(playerNames) !== JSON.stringify(booking.playerNames || []))
+  );
+
+  const handleCopyPlayerNamesJson = async () => {
+    const validNames = (playerNames || [])
+      .map((n) => (n || "").trim())
+      .filter((n) => n.length > 0);
+
+    if (validNames.length === 0) {
+      toast.error("Ingen navn å kopiere");
+      return;
+    }
+
+    const spSummary = booking?.sessionPlan;
+    if (isTacticalArena && spSummary && spSummary.status !== "archived") {
+      if (spSummary.isStale || spSummary.hasErrors || hasUnsavedPlanSourceEdits) {
+        setShowStalePlanExportAlert(true);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/bookings/${booking.id}/session-plan?t=${Date.now()}`);
+        if (res.ok) {
+          const spPayload = await res.json();
+          const sp = spPayload?.sessionPlan;
+          if (sp && sp.status !== "archived") {
+            if (sp.isStale || sp.planData?.hasErrors) {
+              setShowStalePlanExportAlert(true);
+              return;
+            }
+            const spExport = buildTacticalArenaExportResult(
+              playerNames,
+              playerTeams,
+              disabledHeadsets,
+              {
+                sessionPlan: {
+                  isStale: sp.isStale,
+                  hasErrors: Boolean(sp.planData?.hasErrors),
+                  warnings: sp.planData?.warnings || [],
+                  players: (sp.planData?.playerSummaries || []).map((ps: any) => ({
+                    playerId: ps.playerId,
+                    playerIndex: ps.playerIndex,
+                    displayName: ps.displayName,
+                    squadIndex: ps.squadIndex,
+                    squad: ps.squadName,
+                    fixedHeadset: ps.fixedHeadset,
+                    isRotating: ps.isRotating,
+                  })),
+                },
+              }
+            );
+            if (!spExport.blocked && spExport.players.length > 0) {
+              await copyPayloadToClipboard(spExport.players, spExport.players.length);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load SessionPlan JSON export from EditBookingModal:", err);
+      }
+    }
+
+    const exportData = isTacticalArena
+      ? buildTacticalArenaExportJson(playerNames, playerTeams, disabledHeadsets)
+      : validNames.map((name) => ({ displayName: name }));
+
+    await copyPayloadToClipboard(exportData, validNames.length);
   };
 
   // Price & Payment State
@@ -233,6 +304,7 @@ export default function EditBookingModal({
       setSendRosterReadyOnSave(false);
       setCustomEmailText("");
       setShowCustomEmailInput(false);
+      setShowStalePlanExportAlert(false);
     } else if (!isOpen) {
       initializedBookingId.current = null;
     }
@@ -698,6 +770,65 @@ export default function EditBookingModal({
               </div>
             </div>
 
+            {showStalePlanExportAlert && (
+              <div className="rounded-xl bg-amber-500/12 border border-amber-500/35 p-3.5 space-y-2.5 text-xs">
+                <div className="flex items-start gap-2 text-amber-200">
+                  <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-semibold">Øktplanen er utdatert, har konflikter eller ulagrede endringer</div>
+                    <p className="text-amber-100/85 mt-0.5">
+                      Lagre/revalider i Session Planner før XRcade-eksport, eller velg eksplisitt standardeksport uten øktplan.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {onOpenSessionPlanner && booking?.id && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowStalePlanExportAlert(false);
+                        onOpenSessionPlanner(booking.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black font-semibold cursor-pointer"
+                    >
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>Åpne Session Planner & revalider</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setShowStalePlanExportAlert(false);
+                      const fallback = buildTacticalArenaExportResult(
+                        playerNames,
+                        playerTeams,
+                        disabledHeadsets,
+                        {
+                          sessionPlan: {
+                            isStale: true,
+                            hasErrors: Boolean(booking?.sessionPlan?.hasErrors),
+                            players: [],
+                          },
+                          allowFallbackOnInvalidPlan: true,
+                        }
+                      );
+                      await copyPayloadToClipboard(fallback.players, fallback.players.length);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-100 font-medium cursor-pointer"
+                  >
+                    Bruk enkel standardeksport uten øktplan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowStalePlanExportAlert(false)}
+                    className="px-2 py-1 text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Avbryt
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Players Stepper */}
             <div className="flex items-center gap-4 bg-zinc-950/70 p-3.5 rounded-xl border border-zinc-800">
               <span className="text-xs font-medium text-zinc-300">Antall spillere:</span>
@@ -809,6 +940,16 @@ export default function EditBookingModal({
                   leadBookerFirstName={firstName}
                   maxSquadCount={isManualArrangement ? MAX_SQUAD_COUNT : 3}
                   disabledHeadsets={disabledHeadsets}
+                  sessionPlanHeadsets={
+                    booking?.sessionPlan &&
+                    booking.sessionPlan.status !== "archived" &&
+                    !booking.sessionPlan.isStale &&
+                    !booking.sessionPlan.hasErrors &&
+                    !hasUnsavedPlanSourceEdits
+                      ? booking.sessionPlan.playerHeadsets
+                      : undefined
+                  }
+                  sessionPlanVersion={booking?.sessionPlan?.version}
                 />
               </div>
             ) : (

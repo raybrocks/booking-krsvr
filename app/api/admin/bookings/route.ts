@@ -3,12 +3,16 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
 import {
+  DISABLED_HEADSETS_SETTING_KEY,
   createDefaultManualArrangementTeams,
   isManualArrangementExperience,
   isTacticalArenaExperience,
+  migratePlayerTeamsToStableIds,
+  normalizeDisabledHeadsets,
   normalizePlayerTeams,
 } from '@/lib/tactical-arena';
 import { requireStaffAuth } from '@/lib/admin-auth';
+import { loadSessionPlanSummariesMap } from '@/lib/session-planner/service';
 
 export async function GET(req: NextRequest) {
   try {
@@ -16,7 +20,7 @@ export async function GET(req: NextRequest) {
     if (!auth.ok) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-    const [bookings, receipts, webhookLogs] = await Promise.all([
+    const [bookings, receipts, webhookLogs, disabledSetting] = await Promise.all([
       prisma.booking.findMany({
         orderBy: { createdAt: 'desc' },
         include: {
@@ -46,8 +50,17 @@ export async function GET(req: NextRequest) {
           event: true,
         },
         orderBy: { createdAt: 'desc' }
-      })
+      }),
+      prisma.setting.findUnique({
+        where: { key: DISABLED_HEADSETS_SETTING_KEY },
+      }),
     ]);
+
+    const disabledHeadsets = normalizeDisabledHeadsets(disabledSetting?.value);
+    const sessionPlanSummaries = await loadSessionPlanSummariesMap(
+      bookings as any,
+      disabledHeadsets
+    );
 
     // Group accounting receipts per bookingId / paymentRef
     const receiptsByKey = new Map<string, typeof receipts>();
@@ -140,6 +153,7 @@ export async function GET(req: NextRequest) {
         experienceName: b.experience?.name || b.experienceId,
         vippsStatus,
         vippsAmount,
+        sessionPlan: sessionPlanSummaries.get(b.id) ?? null,
       };
     });
 
@@ -232,19 +246,24 @@ export async function POST(req: NextRequest) {
     let resolvedPlayerTeams: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput = Prisma.JsonNull;
 
     if (isTactical) {
-      resolvedPlayerTeams = data.playerTeams
-        ? (normalizePlayerTeams(data.playerTeams, effectivePlayers) ?? Prisma.JsonNull)
+      const normalized = data.playerTeams
+        ? normalizePlayerTeams(data.playerTeams, effectivePlayers)
+        : null;
+      resolvedPlayerTeams = normalized
+        ? (migratePlayerTeamsToStableIds(normalized, effectivePlayers) as unknown as Prisma.InputJsonValue)
         : Prisma.JsonNull;
     } else if (isManual) {
       if (data.playerTeams && typeof data.playerTeams === 'object' && !Array.isArray(data.playerTeams)) {
         const normalized = normalizePlayerTeams(data.playerTeams, effectivePlayers);
-        resolvedPlayerTeams = normalized ?? createDefaultManualArrangementTeams(effectivePlayers);
+        const teams = normalized ?? createDefaultManualArrangementTeams(effectivePlayers);
+        resolvedPlayerTeams = migratePlayerTeamsToStableIds(teams, effectivePlayers) as unknown as Prisma.InputJsonValue;
       } else {
-        resolvedPlayerTeams = createDefaultManualArrangementTeams(effectivePlayers, {
+        const defaultManual = createDefaultManualArrangementTeams(effectivePlayers, {
           enabled: true,
           readyForRoster: false,
           squadCount: 2,
         });
+        resolvedPlayerTeams = migratePlayerTeamsToStableIds(defaultManual, effectivePlayers) as unknown as Prisma.InputJsonValue;
       }
     }
 
