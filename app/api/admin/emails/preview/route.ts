@@ -2,11 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import React from 'react';
 import { render } from '@react-email/components';
 import { EMAIL_TEMPLATES, getEmailTemplate } from '@/components/emails/registry';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const { searchParams } = new URL(req.url);
     const templateId = searchParams.get('id');
 

@@ -2,11 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import React from 'react';
 import { render } from '@react-email/components';
 import { NewsletterBroadcastEmail } from '@/components/emails/NewsletterBroadcastEmail';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
 
     const {

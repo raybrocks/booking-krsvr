@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVippsConfig, getVippsAccessToken, fetchVippsPayment } from '@/lib/vipps';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const { bookingId } = await req.json();
     if (!bookingId) {
       return NextResponse.json({ error: 'Missing bookingId' }, { status: 400 });

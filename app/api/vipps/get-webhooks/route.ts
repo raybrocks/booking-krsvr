@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const isTest = process.env.VIPPS_ENV !== 'production';
     const baseUrl = isTest ? 'https://apitest.vipps.no' : 'https://api.vipps.no';
     

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isFikenConfigured, listFikenCustomers } from '@/lib/fiken';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const orgNrParam = req.nextUrl.searchParams.get('orgNr');
 
     if (orgNrParam !== null) {

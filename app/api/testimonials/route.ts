@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const data = await req.json();
     if (data.order === undefined) {
       const highestOrder = await prisma.testimonial.findFirst({
@@ -51,6 +56,10 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const data = await req.json();
     if (!Array.isArray(data)) {
       return NextResponse.json({ error: 'Expected an array of updates' }, { status: 400 });

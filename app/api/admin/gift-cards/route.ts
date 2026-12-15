@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generateGiftCardCode } from '@/lib/giftcard';
 import { calculateTotalPriceForPersons } from '@/lib/pricing';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const searchParams = req.nextUrl.searchParams;
     const search = searchParams.get('search')?.trim().toLowerCase();
     const status = searchParams.get('status')?.trim().toLowerCase();
@@ -44,6 +49,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
     const {
       targetPersons = 2,

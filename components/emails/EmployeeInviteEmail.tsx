@@ -5,35 +5,72 @@ import { EmailLayout } from './EmailLayout';
 export interface EmployeeInviteEmailProps {
   name: string;
   inviteUrl: string;
+  mode?: 'invite' | 'recovery';
   adminEmail?: string;
 }
 
 export const EmployeeInviteEmail: React.FC<EmployeeInviteEmailProps> = ({
   name,
   inviteUrl,
+  mode = 'invite',
   adminEmail = 'post@krsvr.no',
 }) => {
+  const isRecovery = mode === 'recovery';
+
   return (
-    <EmailLayout previewText="Invitasjon som ansatt hos KRS VR Arena" adminEmail={adminEmail}>
-      <Heading style={headingStyle}>Velkommen som ansatt</Heading>
+    <EmailLayout
+      previewText={
+        isRecovery
+          ? 'Tilbakestill passord for KRS VR Arena Admin'
+          : 'Invitasjon som ansatt hos KRS VR Arena'
+      }
+      adminEmail={adminEmail}
+    >
+      <Heading style={headingStyle}>
+        {isRecovery ? 'Tilbakestill passordet ditt' : 'Velkommen som ansatt'}
+      </Heading>
 
       <Text style={paragraphStyle}>Hei {name},</Text>
       <Text style={paragraphStyle}>
-        Du er lagt til som ansatt i systemet til <strong>KRS VR Arena</strong>.
+        {isRecovery ? (
+          <>
+            Her er en personlig lenke for å velge nytt passord til administrasjonspanelet hos{' '}
+            <strong>KRS VR Arena</strong>.
+          </>
+        ) : (
+          <>
+            Du er lagt til som ansatt i systemet til <strong>KRS VR Arena</strong>.
+          </>
+        )}
       </Text>
 
       <Section style={calloutBoxStyle}>
-        <Text style={calloutTitleStyle}>Opprett passord og få tilgang</Text>
+        <Text style={calloutTitleStyle}>
+          {isRecovery ? 'Velg nytt passord' : 'Opprett passord og få tilgang'}
+        </Text>
         <Text style={calloutTextStyle}>
-          Klikk på knappen under for å opprette ditt passord og få tilgang til vaktliste, bookingkalender og administrasjonspanel.
+          {isRecovery
+            ? 'Klikk på knappen under for å bekrefte lenken og sette et nytt passord for din konto.'
+            : 'Klikk på knappen under for å bekrefte invitasjonen, opprette ditt passord og få tilgang til vaktliste, bookingkalender og administrasjonspanel.'}
         </Text>
         <Button href={inviteUrl} style={primaryButtonStyle}>
-          Opprett bruker og logg inn &rarr;
+          {isRecovery ? 'Velg nytt passord →' : 'Opprett passord og logg inn →'}
         </Button>
       </Section>
 
       <Text style={footnoteStyle}>
-        Har du spørsmål, ta kontakt med leder på <Link href={`mailto:${adminEmail}`} style={{ color: '#7c3aed' }}>{adminEmail}</Link>.
+        Lenken er personlig, tidsbegrenset og kan kun brukes én gang.{' '}
+        {isRecovery
+          ? 'Dersom du ikke ba om dette, kan du trygt se bort fra denne e-posten.'
+          : 'Har du spørsmål eller hvis lenken har utløpt, ta kontakt med leder på '}
+        {!isRecovery && (
+          <>
+            <Link href={`mailto:${adminEmail}`} style={{ color: '#7c3aed' }}>
+              {adminEmail}
+            </Link>
+            .
+          </>
+        )}
       </Text>
     </EmailLayout>
   );

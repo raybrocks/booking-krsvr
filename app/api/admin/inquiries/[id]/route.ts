@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function PUT(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireStaffAuth(request, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const params = await props.params;
     const { id } = params;
     const data = await request.json();
@@ -41,6 +46,10 @@ export async function DELETE(
   props: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireStaffAuth(request, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const params = await props.params;
     const { id } = params;
 

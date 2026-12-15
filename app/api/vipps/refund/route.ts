@@ -7,9 +7,14 @@ import {
     fetchVippsPayment,
     recordVippsRefundAtomically,
 } from '@/lib/vipps';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+        if (!auth.ok) {
+            return NextResponse.json({ error: auth.error }, { status: auth.status });
+        }
         const { bookingId, amount } = await req.json();
         
         if (!bookingId || amount === undefined || amount === null) {

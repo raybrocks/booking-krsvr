@@ -6,6 +6,7 @@ import {
   type FikenInvoiceDraftLineInput,
 } from '@/lib/fiken';
 import { isValidIsoDate } from '@/lib/store-settings';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,10 @@ const VALID_VAT_TYPES = new Set(['LOW', 'HIGH', 'OUTSIDE']);
  */
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     if (!isFikenConfigured()) {
       return NextResponse.json(
         { error: 'FIKEN_API_TOKEN er ikke konfigurert på serveren' },

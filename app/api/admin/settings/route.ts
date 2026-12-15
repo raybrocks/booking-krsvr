@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStoreSettings, isValidIsoDate, updateStoreSettings } from '@/lib/store-settings';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const settings = await getStoreSettings();
     return NextResponse.json(settings);
   } catch (error) {
@@ -18,6 +23,10 @@ export async function GET() {
 
 async function handleUpdate(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
 
     if (body.vatThresholdPassedDate !== undefined) {

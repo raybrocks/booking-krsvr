@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const formData = await req.formData();
     const file = formData.get('file') as File;
     const pathPrefix = formData.get('pathPrefix') as string || 'uploads';

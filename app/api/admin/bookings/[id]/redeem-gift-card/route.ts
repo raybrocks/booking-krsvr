@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { redeemGiftCard } from '@/lib/giftcard';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 /**
  * Atomically redeems a gift card directly against an existing booking from Admin
@@ -10,6 +11,10 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
   const { id } = await params;
 
   try {

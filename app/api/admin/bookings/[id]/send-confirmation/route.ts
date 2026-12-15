@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendBookingConfirmationEmail } from '@/lib/email';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
   const { id } = await params;
   try {
     const booking = await prisma.booking.findUnique({

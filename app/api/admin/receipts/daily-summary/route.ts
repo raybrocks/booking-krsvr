@@ -9,6 +9,7 @@ import {
 import { getStoreSettings } from '@/lib/store-settings';
 import { generateDailySettlementPdfBuffer } from '@/lib/daily-settlement-pdf';
 import { dispatchDailySettlement } from '@/lib/daily-settlement-dispatch';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const searchParams = req.nextUrl.searchParams;
     const format = (searchParams.get('format') || 'json').toLowerCase();
     const scope = (searchParams.get('scope') || 'daily').toLowerCase();
@@ -110,6 +115,10 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
     const date = typeof body?.date === 'string' ? body.date.trim() : '';
     const forceResend = Boolean(body?.forceResend);

@@ -1,10 +1,15 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { sendAdminPushNotification } from '@/lib/push';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const result = await sendAdminPushNotification({
       title: 'KRS VR Arena – Testvarsel',
       body: 'Push-varsler fungerer nå på denne enheten! Du vil motta varsel ved nye bookinger, henvendelser, endringer og oppdaterte navnelister.',

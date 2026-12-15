@@ -812,37 +812,48 @@ export async function sendWeeklyAdminSummary(
   }
 }
 
-export async function sendEmployeeInviteEmail(to: string, name: string) {
+export async function sendEmployeeInviteEmail(
+  to: string,
+  name: string,
+  inviteUrl: string,
+  mode: 'invite' | 'recovery' = 'invite'
+): Promise<{ ok: boolean; error?: string }> {
   if (!process.env.RESEND_API_KEY) {
-    console.warn("RESEND_API_KEY is not set. Email not sent.");
-    return null;
+    console.warn("RESEND_API_KEY is not set. Employee invite email not sent.");
+    return { ok: false, error: "RESEND_API_KEY mangler." };
   }
 
-  const encodedEmail = encodeURIComponent(to);
-  const inviteUrl = `https://krsvr.no/admin?email=${encodedEmail}&register=true`;
   const adminEmail = await getAdminEmail();
+  const subject =
+    mode === 'recovery'
+      ? 'Tilbakestill passord – KRS VR Arena Admin'
+      : 'Du har blitt invitert som ansatt hos KRS VR Arena';
 
   try {
     const html = await render(
       React.createElement(EmployeeInviteEmail, {
         name,
         inviteUrl,
+        mode,
         adminEmail,
       })
     );
 
-    const { data, error } = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: 'KRS VR Arena <booking@donotreply.krsvr.no>',
       to,
       replyTo: adminEmail,
-      subject: 'Du har blitt invitert som ansatt hos KRS VR Arena',
+      subject,
       html,
     });
-    if (error) console.error("Resend employee invite error:", error);
-    return data;
-  } catch (err) {
-    console.error("Failed to send employee invite email:", err);
-    return null;
+    if (error) {
+      console.error("Resend employee auth email error:", error.message || "Unknown error");
+      return { ok: false, error: error.message || "E-postutsending feilet." };
+    }
+    return { ok: true };
+  } catch (err: any) {
+    console.error("Failed to send employee auth email:", err?.message || "Unknown error");
+    return { ok: false, error: err?.message || "Kunne ikke sende e-post." };
   }
 }
 

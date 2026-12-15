@@ -7,6 +7,7 @@ import {
   normalizeClosedDayNotes,
 } from '@/lib/settings';
 import { isValidDateString } from '@/lib/opening-hours';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,8 +27,12 @@ function pruneExpiredNotes(notes: Record<string, string>, today: string): {
   return { activeNotes, hadExpired };
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const setting = await prisma.setting.findUnique({
       where: { key: CLOSED_DAY_NOTES_SETTING_KEY },
     });
@@ -56,6 +61,10 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
     const kind = body?.kind;
     const rawReason = typeof body?.reason === 'string' ? body.reason : '';

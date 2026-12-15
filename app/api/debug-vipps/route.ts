@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function GET(req: Request) {
+  const auth = await requireStaffAuth(req, { allowedRoles: ['admin'] });
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
 

@@ -8,9 +8,14 @@ import {
   isTacticalArenaExperience,
   normalizePlayerTeams,
 } from '@/lib/tactical-arena';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const [bookings, receipts, webhookLogs] = await Promise.all([
       prisma.booking.findMany({
         orderBy: { createdAt: 'desc' },
@@ -147,6 +152,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const data = await req.json();
 
     // Ensure arrangement experience exists if one of the manual arrangements is selected

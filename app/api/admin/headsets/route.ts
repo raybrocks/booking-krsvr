@@ -4,11 +4,16 @@ import {
   DISABLED_HEADSETS_SETTING_KEY,
   normalizeDisabledHeadsets,
 } from '@/lib/tactical-arena';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const setting = await prisma.setting.findUnique({
       where: { key: DISABLED_HEADSETS_SETTING_KEY },
     });
@@ -26,6 +31,10 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const body = await req.json();
     const disabledHeadsets = normalizeDisabledHeadsets(body?.disabledHeadsets);
 

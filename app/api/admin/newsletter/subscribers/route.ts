@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,15 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const format = searchParams.get('format');
     const includeAll = searchParams.get('all') === 'true' || searchParams.get('all') === '1';
+
+    // Customer list CSV export or full booking-list lookup is admin-only; newsletter opt-in summary allows gamemaster
+    const isListExport = format === 'csv' || includeAll;
+    const auth = await requireStaffAuth(req, {
+      allowedRoles: isListExport ? ['admin'] : ['admin', 'gamemaster'],
+    });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
 
     // Fetch bookings based on filter
     const [optInBookings, allValidBookings] = await Promise.all([
@@ -100,8 +110,12 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(_req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const { addContactToNewsletter, DEFAULT_RESEND_SEGMENT_ID } = await import('@/lib/email');
 
     // Hent alle gyldige bookinger som ikke er kansellert

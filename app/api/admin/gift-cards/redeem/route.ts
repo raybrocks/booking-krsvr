@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { redeemGiftCard } from '@/lib/giftcard';
+import { requireStaffAuth } from '@/lib/admin-auth';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
     const { code, amount, note } = await req.json();
 
     const cleanCode = (code || '').trim().toUpperCase();
