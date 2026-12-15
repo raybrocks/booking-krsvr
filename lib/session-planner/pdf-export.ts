@@ -150,10 +150,10 @@ export interface SessionPlanPdfInput {
 }
 
 function formatCustomerLabel(b: SessionPlanPdfBookingInfo): string {
-  const person = `${b.firstName || ""} ${b.lastName || ""}`.trim();
   const company = (b.companyName || "").trim();
-  if (company && person) return safePdfText(`${company} (${person})`);
-  return safePdfText(company || person || "Kunde");
+  if (company) return safePdfText(company);
+  const person = `${b.firstName || ""} ${b.lastName || ""}`.trim();
+  return safePdfText(person || "Kunde");
 }
 
 async function createDocWithLogo() {

@@ -292,6 +292,9 @@ describe("Session Planner Fase 4 – PDF-generering, A4-paginering og sikker eks
       // Roster PDF headset data matches XRcade export 1:1
       const rosterStreamText = extractPdfRawStrings(rosterBuf);
       assert.match(rosterStreamText, /4632 Kristiansand/);
+      assert.match(schedStreamText, /Sørlandet Teknologi & Rådgivning AS/);
+      assert.doesNotMatch(schedStreamText, /Åse-Linn Ødegård/);
+      assert.doesNotMatch(rosterStreamText, /Åse-Linn Ødegård/);
       const jsonExport = buildTacticalArenaExportResult(
         booking.playerNames,
         booking.playerTeams,
