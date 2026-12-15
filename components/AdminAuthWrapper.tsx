@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Lock, Loader2, LogOut } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 export default function AdminAuthWrapper({ children }: { children: React.ReactNode }) {
@@ -232,16 +232,7 @@ export default function AdminAuthWrapper({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className="relative">
-      <div className="fixed bottom-4 right-4 z-50 hidden md:block">
-        <button
-          onClick={handleLogout}
-          title="Logg ut"
-          className="apple-press p-2.5 apple-chrome hover:bg-white/[0.08] text-zinc-400 hover:text-white rounded-full transition-colors cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
-      </div>
+    <div className="admin-apple min-h-screen w-full max-w-full overflow-x-clip bg-black text-white">
       {children}
     </div>
   );
