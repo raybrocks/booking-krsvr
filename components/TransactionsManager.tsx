@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, Receipt, Search, Printer, Download, CalendarDays, ChevronDown, ChevronRight, FileText, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -103,7 +103,34 @@ function printHtmlDocument(title: string, bodyHtml: string, landscape = false) {
 export default function TransactionsManager() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [dailyReport, setDailyReport] = useState<any | null>(null);
-  const [viewMode, setViewMode] = useState<"receipts" | "daily">("receipts");
+  const [viewMode, setViewModeState] = useState<"receipts" | "daily">("receipts");
+
+  const setViewMode = useCallback((mode: "receipts" | "daily") => {
+    setViewModeState(mode);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (mode === "receipts") {
+      url.searchParams.delete("view");
+    } else {
+      url.searchParams.set("view", mode);
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncViewFromUrl = () => {
+      if (typeof window === "undefined") return;
+      const view = new URLSearchParams(window.location.search).get("view");
+      setViewModeState(view === "daily" ? "daily" : "receipts");
+    };
+    syncViewFromUrl();
+    window.addEventListener("popstate", syncViewFromUrl);
+    return () => window.removeEventListener("popstate", syncViewFromUrl);
+  }, []);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");

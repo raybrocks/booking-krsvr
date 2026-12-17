@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Plus, Trash2, Save, Calendar as CalendarIcon, AlertTriangle, Lock, Unlock, Users, RotateCcw, X, ShieldAlert, Pencil, Clock, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { format, addDays } from "date-fns";
@@ -68,16 +68,60 @@ function getNextSuggestedTimeSlot(existingTimes: string[]): string {
 
 type SettingsSubTab = "hours" | "general" | "tactical" | "push" | "discounts" | "emails";
 
+const VALID_SETTINGS_SUBTABS: SettingsSubTab[] = [
+  "hours",
+  "general",
+  "tactical",
+  "push",
+  "discounts",
+  "emails",
+];
+
 export default function SettingsManager({
   initialSubTab = "hours",
 }: {
   initialSubTab?: SettingsSubTab;
 } = {}) {
-  const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsSubTab>(initialSubTab);
+  const [activeSettingsTab, setActiveSettingsTabState] = useState<SettingsSubTab>(initialSubTab);
+  const prevInitialSubTabRef = useRef(initialSubTab);
+
+  const setActiveSettingsTab = useCallback((subTab: SettingsSubTab) => {
+    setActiveSettingsTabState(subTab);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (subTab === "hours") {
+      url.searchParams.delete("subtab");
+    } else {
+      url.searchParams.set("subtab", subTab);
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, []);
 
   useEffect(() => {
-    setActiveSettingsTab(initialSubTab);
-  }, [initialSubTab]);
+    if (prevInitialSubTabRef.current !== initialSubTab) {
+      prevInitialSubTabRef.current = initialSubTab;
+      setActiveSettingsTab(initialSubTab);
+    }
+  }, [initialSubTab, setActiveSettingsTab]);
+
+  useEffect(() => {
+    const syncSubTabFromUrl = () => {
+      if (typeof window === "undefined") return;
+      const subParam = new URLSearchParams(window.location.search).get("subtab");
+      if (subParam && VALID_SETTINGS_SUBTABS.includes(subParam as SettingsSubTab)) {
+        setActiveSettingsTabState(subParam as SettingsSubTab);
+      } else {
+        setActiveSettingsTabState("hours");
+      }
+    };
+    syncSubTabFromUrl();
+    window.addEventListener("popstate", syncSubTabFromUrl);
+    return () => window.removeEventListener("popstate", syncSubTabFromUrl);
+  }, []);
   const [settings, setSettings] = useState<any>(null);
   const [voucherEmail, setVoucherEmail] = useState<string>("krs-vr-arena-as@bilag.fiken.no");
   const [savedVoucherEmail, setSavedVoucherEmail] = useState<string>("krs-vr-arena-as@bilag.fiken.no");

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
@@ -85,6 +85,21 @@ type AdminTab =
   | "manual"
   | "shifts"
   | "employees";
+
+const VALID_ADMIN_TABS: AdminTab[] = [
+  "upcoming",
+  "archive",
+  "inquiries",
+  "notifications",
+  "experiences",
+  "clients",
+  "transactions",
+  "giftcards",
+  "settings",
+  "manual",
+  "shifts",
+  "employees",
+];
 
 const playDing = () => {
   try {
@@ -200,7 +215,25 @@ export default function AdminDashboard() {
   const shouldReduceMotion = useReducedMotion();
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<AdminTab>("upcoming");
+  const [activeTab, setActiveTabState] = useState<AdminTab>("upcoming");
+
+  const setActiveTab = useCallback((tab: AdminTab) => {
+    setActiveTabState(tab);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (tab === "upcoming") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", tab);
+    }
+    if (tab !== "transactions") url.searchParams.delete("view");
+    if (tab !== "settings") url.searchParams.delete("subtab");
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.pushState({ tab }, "", nextUrl);
+    }
+  }, []);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const isFirstLoad = useRef(true);
   const notifiedBookingIds = useRef<Set<string>>(new Set());
@@ -577,22 +610,10 @@ export default function AdminDashboard() {
       if (typeof window === "undefined") return;
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab");
-      const validTabs: AdminTab[] = [
-        "upcoming",
-        "archive",
-        "inquiries",
-        "notifications",
-        "experiences",
-        "clients",
-        "transactions",
-        "giftcards",
-        "settings",
-        "manual",
-        "shifts",
-        "employees",
-      ];
-      if (tabParam && validTabs.includes(tabParam as AdminTab)) {
-        setActiveTab(tabParam as AdminTab);
+      if (tabParam && VALID_ADMIN_TABS.includes(tabParam as AdminTab)) {
+        setActiveTabState(tabParam as AdminTab);
+      } else {
+        setActiveTabState("upcoming");
       }
       const searchParam = params.get("search");
       if (searchParam) {
