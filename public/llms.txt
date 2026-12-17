@@ -1,6 +1,6 @@
 # KRS VR Arena
 
-> Trådløs free-roam VR- og Mixed Reality-arena på Lund i Kristiansand (300 kvm lokaler med 143 kvm fri spillflate og partylounge). Tilbyr familiepakker fra 8 år, Tactical Arena, VR Escape Rooms, Zombie Shooter 18+ og skreddersydde opplegg for teambuilding, firmaevent, utdrikningslag, bursdager og familieopplevelser.
+> Trådløs free-roam VR- og Mixed Reality-arena på Lund i Kristiansand (300 kvm lokaler med 143 kvm fri spillflate og partylounge). Tilbyr familiepakker fra 8 år, Tactical Arena, VR Escape Rooms, Zombie Shooter 18+, gavekort på VR-opplevelser (digitalt eller som 10 × 15 cm fotokort) og skreddersydde opplegg for teambuilding, firmaevent, utdrikningslag, bursdager og familieopplevelser.
 
 KRS VR Arena disponerer 143 kvm fri bevegelsesflate uten kabler eller tunge ryggsekker. Arenaen har kapasitet til inntil 10 aktive spillere samtidig i storsalen, og tar imot grupper fra 2 til 64 deltakere gjennom et dynamisk turneringsformat med storskjermvisning (spectator mode) og egen partylounge.
 
@@ -49,11 +49,14 @@ KRS VR Arena disponerer 143 kvm fri bevegelsesflate uten kabler eller tunge rygg
 - **Utdrikningslag:** Fra 450 NOK per person (ca. €38, 1,5–3 timer).
 - **VR Bursdag:** Fra 375 NOK per person (ca. €32, 90 min).
 
-## Gavekort (Digitale Gavekort på VR-opplevelser)
+## Gavekort (Digitalt på e-post eller Fotokort 10 × 15 cm)
 - **Kjøps-URL:** https://www.krsvr.no/gavekort
 - **Konsept:** Kjøpes for et valgt antall personer (2–10 personer) basert på arenaens standard trappetrinnpriser (f.eks. 2 pers: 920 NOK, 3 pers: 1 185 NOK, 4 pers: 1 580 NOK, 6 pers: 2 310 NOK, 8 pers: 3 000 NOK). (1-personers gavekort fungerer som delbetaling ved booking av 2+ spillere.)
+- **Formater og personlig tilpasning:**
+  - **Digitalt gavekort på e-post:** Sendes direkte til mottaker umiddelbart eller planlagt på valgt dato og hele klokketime inntil 30 dager frem (f.eks. til julaften eller bursdag), eller til kjøpers egen e-post via «Jeg gir den selv». Leveres kun på e-post (ingen SMS), og kjøper mottar alltid umiddelbar kvittering og kopi.
+  - **Fotokort for utskrift (10 × 15 cm):** Alle gavekort kan lastes ned som høyoppløselig PNG (`1800 × 1200 px`, `10 × 15 cm`, `300 DPI`) i klassisk sort og gull, klart til utskrift på fotopapir hjemme eller i fotobutikk, samt utskriftsvennlig A4-versjon når man ønsker å gi et fysisk gavekort.
+  - **Personlig hilsen:** Valgfritt mottakernavn, avsendernavn og personlig hilsen vises direkte på både det digitale gavekortet og 10 × 15 cm fotokortet.
 - **Gyldighet:** Gyldig i 12 måneder fra valgt utsendelsesdato (eller kjøpsdato ved umiddelbar levering).
-- **Levering (kun e-post, ingen SMS):** Kjøper kan velge «Jeg gir den selv» (sendes umiddelbart til kjøpers e-post) eller «Send på e-post til mottaker» (sendes nå eller planlagt på valgt dato og hele klokketime inntil 30 dager frem). Kjøper mottar alltid umiddelbar kvittering og kopi. Alle gavekort kan også lastes ned som høyoppløselig fotokort (10 × 15 cm PNG, 300 DPI) for utskrift på fotobutikk, samt A4-utskrift.
 - **Innløsning:** Løses inn i online booking på https://www.krsvr.no/booking eller over disk i arenaen. Hvis gruppen blir flere enn gavekortet dekker, betales kun differansen ved utsjekk eller ved oppmøte. Blir de færre, forblir restsaldoen på koden.
 - **Kombinasjon:** Kan kombineres med rabattkoder (rabattkode reduserer prisen, gavekortet dekker beløpet).
 
