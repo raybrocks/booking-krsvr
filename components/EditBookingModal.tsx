@@ -26,6 +26,8 @@ import {
 import { toast } from "sonner";
 import RedeemBookingGiftCardModal from "./RedeemBookingGiftCardModal";
 import TacticalSquadEditor from "./TacticalSquadEditor";
+import DurationPicker from "./DurationPicker";
+import type { DurationConflict } from "@/lib/booking-duration";
 import {
   MAX_SQUAD_COUNT,
   PlayerTeamsConfig,
@@ -104,6 +106,7 @@ export default function EditBookingModal({
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [duration, setDuration] = useState(90);
+  const [overlapConflicts, setOverlapConflicts] = useState<DurationConflict[]>([]);
 
   // Players & Names State
   const [players, setPlayers] = useState(1);
@@ -305,6 +308,7 @@ export default function EditBookingModal({
       setCustomEmailText("");
       setShowCustomEmailInput(false);
       setShowStalePlanExportAlert(false);
+      setOverlapConflicts([]);
     } else if (!isOpen) {
       initializedBookingId.current = null;
     }
@@ -367,8 +371,7 @@ export default function EditBookingModal({
   const settledAmount = Math.max(amountPaid, effectiveGiftCardUsed);
   const remainingPrice = Math.max(0, totalPrice - settledAmount);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveBooking = async (allowOverlap = false) => {
     if (!firstName.trim()) {
       toast.error("Vennligst oppgi fornavn.");
       return;
@@ -425,6 +428,7 @@ export default function EditBookingModal({
         date,
         time,
         duration: Number(duration) || 90,
+        allowOverlap,
         players: Number(players) || 1,
         playerNames: playerNames.map((n) => n.trim()),
         playerTeams: resolvedPlayerTeams,
@@ -449,10 +453,15 @@ export default function EditBookingModal({
 
       if (!res.ok) {
         const errData = await res.json();
+        if (res.status === 409 && errData?.requiresOverride && Array.isArray(errData.conflicts)) {
+          setOverlapConflicts(errData.conflicts);
+          return;
+        }
         throw new Error(errData.error || "Kunne ikke oppdatere booking");
       }
 
       const updated = await res.json();
+      setOverlapConflicts([]);
       await onSave(updated);
       toast.success(sendConfirmation && email ? "Booking oppdatert og bekreftelse sendt til kunden!" : "Booking ble oppdatert!");
       onClose();
@@ -462,6 +471,11 @@ export default function EditBookingModal({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveBooking(false);
   };
 
   return (
@@ -625,8 +639,8 @@ export default function EditBookingModal({
               Opplevelse, Dato & Tid
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-400 mb-1">
                   Valgt Opplevelse *
                 </label>
@@ -693,7 +707,10 @@ export default function EditBookingModal({
                   <input
                     type="date"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                      if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                    }}
                     className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
@@ -709,27 +726,28 @@ export default function EditBookingModal({
                     type="text"
                     value={time}
                     placeholder="12:00"
-                    onChange={(e) => setTime(e.target.value)}
+                    onChange={(e) => {
+                      setTime(e.target.value);
+                      if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                    }}
                     className="flex-1 min-w-0 w-full bg-transparent text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Varighet (minutter)
                 </label>
-                <select
+                <DurationPicker
                   value={duration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-white/35"
-                >
-                  <option value={60} className="bg-zinc-900">60 minutter</option>
-                  <option value={90} className="bg-zinc-900">90 minutter (Standard)</option>
-                  <option value={120} className="bg-zinc-900">120 minutter</option>
-                  <option value={180} className="bg-zinc-900">180 minutter (2 slots)</option>
-                  <option value={270} className="bg-zinc-900">270 minutter (3 slots)</option>
-                </select>
+                  onChange={(nextMins) => {
+                    setDuration(nextMins);
+                    if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                  }}
+                  startTime={time}
+                  disabled={saving}
+                />
               </div>
             </div>
           </div>
@@ -1219,6 +1237,46 @@ export default function EditBookingModal({
                   </div>
                 )}
               </div>
+
+          {/* Overlap Conflict Warning */}
+          {overlapConflicts.length > 0 && (
+            <div className="rounded-2xl bg-amber-500/12 border border-amber-500/30 p-3.5 space-y-2.5">
+              <div className="flex items-start gap-2.5 text-xs text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                <div className="space-y-1 min-w-0">
+                  <p className="font-semibold">
+                    Valgt tidspunkt og varighet overlapper med:
+                  </p>
+                  <ul className="space-y-0.5 text-[11px] text-amber-100/90 tabular-nums">
+                    {overlapConflicts.map((c) => (
+                      <li key={c.id}>
+                        {c.time}–{c.endTime} · {c.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setOverlapConflicts([])}
+                  className="px-3 py-1.5 rounded-lg bg-white/[0.08] text-xs text-zinc-200 cursor-pointer"
+                >
+                  Avbryt
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveBooking(true)}
+                  className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  Lagre likevel
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Footer Actions */}
           <div className="pt-4 flex items-center justify-end gap-3 border-t border-zinc-800">

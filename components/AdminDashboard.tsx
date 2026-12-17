@@ -42,6 +42,7 @@ import {
   isSquadModuleEnabled,
   normalizeDisabledHeadsets,
 } from "@/lib/tactical-arena";
+import type { DurationConflict } from "@/lib/booking-duration";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
 import SettingsManager from "./SettingsManager";
@@ -848,41 +849,43 @@ export default function AdminDashboard() {
     }
   };
 
-  const extendBooking = async (id: string) => {
+  const updateBookingDuration = async (
+    id: string,
+    nextDuration: number,
+    options?: { allowOverlap?: boolean }
+  ): Promise<{ ok: boolean; conflicts?: DurationConflict[]; error?: string }> => {
     try {
-      const response = await fetch(`/api/admin/bookings/${id}/extend`, {
-        method: "POST",
+      const response = await fetch(`/api/admin/bookings/${id}/duration`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({
+          duration: nextDuration,
+          allowOverlap: Boolean(options?.allowOverlap),
+        }),
       });
       const data = await response.json();
-      if (!response.ok) {
-        toast.error(data.error || "Feilet ved utvidelse");
-      } else {
-        toast.success(`Utvidet med 90 minutter (${data.newDuration} min totalt)`);
-        setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, duration: data.newDuration } : b)));
+      if (response.status === 409 && data?.requiresOverride) {
+        return {
+          ok: false,
+          conflicts: Array.isArray(data.conflicts) ? data.conflicts : [],
+          error: data.error,
+        };
       }
-    } catch {
-      toast.error("Nettverksfeil oppstod.");
-    }
-  };
-
-  const reduceBooking = async (id: string) => {
-    try {
-      const response = await fetch(`/api/admin/bookings/${id}/reduce`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const data = await response.json();
       if (!response.ok) {
-        toast.error(data.error || "Feilet ved fjerning av utvidet tid");
-      } else {
-        toast.success(`Redusert med 90 minutter (${data.newDuration} min totalt)`);
-        setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, duration: data.newDuration } : b)));
+        const msg = data.error || "Feilet ved oppdatering av varighet";
+        toast.error(msg);
+        return { ok: false, error: msg };
       }
+      toast.success(`Varighet oppdatert til ${data.newDuration} min`);
+      setBookings((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, duration: data.newDuration } : b))
+      );
+      fetchDataRef.current?.();
+      return { ok: true };
     } catch {
-      toast.error("Nettverksfeil oppstod.");
+      const msg = "Nettverksfeil oppstod.";
+      toast.error(msg);
+      return { ok: false, error: msg };
     }
   };
 
@@ -2502,8 +2505,7 @@ export default function AdminDashboard() {
         onCopyText={handleCopyPlainText}
         onResendConfirmation={handleResendConfirmation}
         onOpenReviewModal={(b) => setReviewModalBooking(b)}
-        onExtendDuration={extendBooking}
-        onReduceDuration={reduceBooking}
+        onUpdateDuration={updateBookingDuration}
         onUpdateStatus={updateBookingStatus}
         onSaveNote={handleSaveNote}
         onMarkTerminalPaid={handleMarkTerminalPaid}

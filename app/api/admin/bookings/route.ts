@@ -12,6 +12,7 @@ import {
   normalizePlayerTeams,
 } from '@/lib/tactical-arena';
 import { requireStaffAuth } from '@/lib/admin-auth';
+import { clampBookingDuration, findOverlappingBookings } from '@/lib/booking-duration';
 import { loadSessionPlanSummariesMap } from '@/lib/session-planner/service';
 
 export async function GET(req: NextRequest) {
@@ -197,6 +198,9 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const allowOverlap = Boolean(data.allowOverlap);
+    const resolvedDuration = clampBookingDuration(Number(data.duration) || 90);
+
     // Check if main timeslot is booked
     const existing = await prisma.booking.findUnique({
       where: {
@@ -212,8 +216,45 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Valgt tidspunkt er allerede booket.' }, { status: 400 });
     }
 
-    // Check if additional timeslots are booked (for longer durations)
-    if (data.shadowTimes && data.shadowTimes.length > 0) {
+    // Check exact minute overlap across the whole date
+    const dayBookings = await prisma.booking.findMany({
+      where: { date: data.date },
+      select: {
+        id: true,
+        time: true,
+        duration: true,
+        status: true,
+        createdAt: true,
+        parentBookingId: true,
+        bookingType: true,
+        paymentType: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        companyName: true,
+        internalNotes: true,
+        experienceId: true,
+      },
+    });
+
+    const conflicts = findOverlappingBookings(
+      { time: data.time, duration: resolvedDuration },
+      dayBookings
+    );
+
+    if (conflicts.length > 0 && !allowOverlap) {
+      return NextResponse.json(
+        {
+          error: 'Valgt tidspunkt og varighet overlapper med en annen booking eller sperret tid.',
+          requiresOverride: true,
+          conflicts,
+        },
+        { status: 409 }
+      );
+    }
+
+    // Check if additional timeslots are booked (legacy shadowTimes if provided)
+    if (Array.isArray(data.shadowTimes) && data.shadowTimes.length > 0) {
        for (const shadowTime of data.shadowTimes) {
           const shadowExisting = await prisma.booking.findUnique({
              where: {
@@ -289,7 +330,7 @@ export async function POST(req: NextRequest) {
         bookingType: data.bookingType || 'private',
         companyName: data.companyName,
         internalNotes: data.internalNotes,
-        duration: data.duration || 90,
+        duration: resolvedDuration,
         manageToken: crypto.randomBytes(32).toString('hex'),
       }
     });

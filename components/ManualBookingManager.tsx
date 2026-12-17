@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Loader2, Plus, Minus, RotateCcw, Tag, Users } from "lucide-react";
+import { AlertTriangle, Loader2, Plus, Minus, RotateCcw, Tag, Users } from "lucide-react";
 import { toast } from "sonner";
+import DurationPicker from "./DurationPicker";
+import { clampBookingDuration, type DurationConflict } from "@/lib/booking-duration";
 import {
   getAvailableTimesForDate,
   getBlockedSlotsForDate,
@@ -78,6 +80,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [duration, setDuration] = useState(90); // default 90 mins
+  const [overlapConflicts, setOverlapConflicts] = useState<DurationConflict[]>([]);
   const [players, setPlayers] = useState(2);
   const [bookingType, setBookingType] = useState("private"); // private or corporate
   const [firstName, setFirstName] = useState("");
@@ -248,38 +251,13 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
     fetchBookingsForDate();
   }, [date, settings]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const createBooking = async (allowOverlap = false) => {
     if (!experienceId || !date || !time) {
-      toast.error("Vennligst fyll ut experience, date, and time.");
+      toast.error("Vennligst fyll ut opplevelse, dato og tidspunkt.");
       return;
     }
     setSubmitting(true);
-    
-    // Calculate shadow times to block
-    const allTimes = availableTimes;
-    let shadowTimes: string[] = [];
-    if (duration > 90) {
-       const selectedIndex = allTimes.indexOf(time);
-       if (selectedIndex !== -1) {
-          const slotsToBlock = Math.ceil((duration - 90) / 90); // e.g. 180 means 1 extra slot, 270 means 2 extra.
-          for (let i = 1; i <= slotsToBlock; i++) {
-             if (selectedIndex + i < allTimes.length) {
-                shadowTimes.push(allTimes[selectedIndex + i]);
-             }
-          }
-       } else {
-         // Custom time, calculate 90 minute intervals manually
-         const [hours, minutes] = time.split(':').map(Number);
-         const slotsToBlock = Math.ceil((duration - 90) / 90);
-         for (let i = 1; i <= slotsToBlock; i++) {
-            const totalMins = hours * 60 + minutes + (i * 90);
-            const h = Math.floor(totalMins / 60) % 24;
-            const m = totalMins % 60;
-            shadowTimes.push(`${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`);
-         }
-       }
-    }
+    const safeDuration = clampBookingDuration(duration);
 
     try {
       const manualPlayerTeams = isManualArrangementSelected
@@ -297,7 +275,8 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           experienceId,
           date,
           time,
-          duration,
+          duration: safeDuration,
+          allowOverlap,
           players,
           ...(manualPlayerTeams ? { playerTeams: manualPlayerTeams } : {}),
           bookingType,
@@ -310,7 +289,6 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           totalPrice,
           paymentType: "manual",
           status: "confirmed",
-          shadowTimes,
           sendConfirmation,
           customEmailText,
           subscribeNewsletter
@@ -318,7 +296,13 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
       });
 
       const data = await response.json();
+      if (response.status === 409 && data?.requiresOverride && Array.isArray(data.conflicts)) {
+        setOverlapConflicts(data.conflicts);
+        return;
+      }
+
       if (response.ok) {
+        setOverlapConflicts([]);
         toast.success("Booking opprettet!");
         
         if (initialData?.inquiryId) {
@@ -357,8 +341,16 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
         setInitialSquadCount(2);
         if (onClearInitialData) onClearInitialData();
 
-        // refresh booked times
-        setBookedTimes([...bookedTimes, time, ...shadowTimes]);
+        // Update blocked times for all slots overlapping the created booking's duration
+        const newlyBlocked = getBlockedSlotsForDate(availableTimes, [
+          {
+            id: data?.booking?.id || "new-booking",
+            time,
+            duration: safeDuration,
+            status: "confirmed",
+          },
+        ]);
+        setBookedTimes(Array.from(new Set([...bookedTimes, time, ...newlyBlocked])));
       } else {
         toast.error(data.error || "Kunne ikke opprette booking");
       }
@@ -367,6 +359,11 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await createBooking(false);
   };
 
   if (loading) {
@@ -435,7 +432,10 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                 required
                 className="w-full max-w-full min-h-[42px] appearance-none box-border block min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                }}
               />
             </div>
             
@@ -448,6 +448,7 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   onChange={(e) => {
                     if (e.target.value !== "custom") {
                        setTime(e.target.value);
+                       if (overlapConflicts.length > 0) setOverlapConflicts([]);
                     }
                   }}
                 >
@@ -466,26 +467,28 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
                   type="time"
                   className="w-full flex-1 min-w-0 max-w-full min-h-[42px] appearance-none box-border block bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
                   value={time}
-                  onChange={(e) => setTime(e.target.value)}
+                  onChange={(e) => {
+                    setTime(e.target.value);
+                    if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                  }}
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-sm text-zinc-400 mb-1 block">Varighet (minutter)</label>
-              <select
-                 className="w-full min-w-0 max-w-full box-border bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white outline-none focus:border-white/35"
-                 value={duration}
-                 onChange={(e) => setDuration(Number(e.target.value))}
-              >
-                 <option value={90}>90 Minutter (1 blokk)</option>
-                 <option value={180}>180 Minutter (2 blokker)</option>
-                 <option value={270}>270 Minutter (3 blokker)</option>
-                 <option value={360}>360 Minutter (4 blokker)</option>
-              </select>
-              <p className="text-xs leading-relaxed text-zinc-400 mt-1">
-                 Å velge mer enn 90 min vil automatisk blokkere de påfølgende tidspunktene {time ? "etter " + time : ""} denne dagen.
+              <label className="text-sm text-zinc-400 mb-1.5 block">Varighet (minutter)</label>
+              <DurationPicker
+                value={duration}
+                onChange={(nextMins) => {
+                  setDuration(nextMins);
+                  if (overlapConflicts.length > 0) setOverlapConflicts([]);
+                }}
+                startTime={time}
+                disabled={submitting}
+              />
+              <p className="text-xs leading-relaxed text-zinc-400 mt-2">
+                Overlappende tidspunkt i kundekalenderen sperres automatisk ut fra starttid og varighet.
               </p>
             </div>
 
@@ -876,6 +879,45 @@ export default function ManualBookingManager({ initialData, onBookingCreated, on
           </div>
         </div>
         
+        {overlapConflicts.length > 0 && (
+          <div className="rounded-2xl bg-amber-500/12 border border-amber-500/30 p-4 space-y-3">
+            <div className="flex items-start gap-2.5 text-xs text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+              <div className="space-y-1 min-w-0">
+                <p className="font-semibold">
+                  Valgt tidspunkt og varighet overlapper med:
+                </p>
+                <ul className="space-y-0.5 text-[11px] text-amber-100/90 tabular-nums">
+                  {overlapConflicts.map((c) => (
+                    <li key={c.id}>
+                      {c.time}–{c.endTime} · {c.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setOverlapConflicts([])}
+                className="px-3 py-1.5 rounded-lg bg-white/[0.08] text-xs text-zinc-200 cursor-pointer"
+              >
+                Avbryt
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => createBooking(true)}
+                className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Opprett likevel
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-end pt-6 border-t border-zinc-800">
           <button
             type="submit"

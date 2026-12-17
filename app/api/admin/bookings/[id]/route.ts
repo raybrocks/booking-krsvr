@@ -9,6 +9,7 @@ import {
   mergeAdminPlayerTeamsPreservingIds,
 } from '@/lib/tactical-arena';
 import { requireStaffAuth } from '@/lib/admin-auth';
+import { clampBookingDuration, findOverlappingBookings } from '@/lib/booking-duration';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireStaffAuth(req, { allowedRoles: ['admin', 'gamemaster'] });
@@ -19,14 +20,16 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   try {
     const data = await req.json();
     
-    // Check for notification flags
+    // Check for notification & overlap flags
     const sendConfirmation = !!data.sendConfirmation;
     const shouldSendRosterReadyEmail = !!data.sendRosterReadyEmail;
     const isSilent = !!data.silent;
+    const allowOverlap = Boolean(data.allowOverlap);
     const customEmailText = typeof data.customEmailText === 'string' ? data.customEmailText.trim() : '';
     if ('sendConfirmation' in data) delete data.sendConfirmation;
     if ('sendRosterReadyEmail' in data) delete data.sendRosterReadyEmail;
     if ('silent' in data) delete data.silent;
+    if ('allowOverlap' in data) delete data.allowOverlap;
     if ('customEmailText' in data) delete data.customEmailText;
 
     // Remove complex or read-only fields
@@ -39,7 +42,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     // Type casting
     if (data.players !== undefined) data.players = parseInt(data.players, 10) || 1;
     if (data.totalPrice !== undefined) data.totalPrice = parseFloat(data.totalPrice) || 0;
-    if (data.duration !== undefined) data.duration = parseInt(data.duration, 10) || 90;
+    if (data.duration !== undefined) data.duration = clampBookingDuration(Number(data.duration));
     if (data.amountPaid !== undefined) delete data.amountPaid;
     if (data.playerNames && Array.isArray(data.playerNames)) {
       data.playerNames = data.playerNames.map((n: any) => String(n || '').trim());
@@ -49,6 +52,60 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { id: id },
       include: { experience: true }
     });
+
+    if (!existingBooking) {
+      return NextResponse.json({ error: 'Finner ikke booking' }, { status: 404 });
+    }
+
+    const targetDate = typeof data.date === 'string' ? data.date.trim() : existingBooking.date;
+    const targetTime = typeof data.time === 'string' ? data.time.trim() : existingBooking.time;
+    const targetDuration = data.duration !== undefined ? data.duration : (existingBooking.duration || 90);
+    const targetStatus = (typeof data.status === 'string' ? data.status : existingBooking.status).toLowerCase();
+    const scheduleChanged =
+      targetDate !== existingBooking.date ||
+      targetTime !== existingBooking.time ||
+      targetDuration !== (existingBooking.duration || 90);
+
+    if (
+      scheduleChanged &&
+      targetStatus !== 'cancelled' &&
+      targetStatus !== 'terminated' &&
+      !existingBooking.parentBookingId
+    ) {
+      const dayBookings = await prisma.booking.findMany({
+        where: { date: targetDate },
+        select: {
+          id: true,
+          time: true,
+          duration: true,
+          status: true,
+          createdAt: true,
+          parentBookingId: true,
+          bookingType: true,
+          paymentType: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          companyName: true,
+          internalNotes: true,
+          experienceId: true,
+        },
+      });
+      const conflicts = findOverlappingBookings(
+        { id: existingBooking.id, time: targetTime, duration: targetDuration },
+        dayBookings
+      );
+      if (conflicts.length > 0 && !allowOverlap) {
+        return NextResponse.json(
+          {
+            error: 'Valgt tidspunkt/varighet overlapper med en annen booking eller sperret tid.',
+            requiresOverride: true,
+            conflicts,
+          },
+          { status: 409 }
+        );
+      }
+    }
 
     const targetExperienceId = data.experienceId || existingBooking?.experienceId;
     const targetExperience =
@@ -84,17 +141,25 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       include: { experience: true }
     });
 
-    // Cascade status and details to shadow bookings 
-    const shadowUpdate: any = {};
-    if (data.status) shadowUpdate.status = data.status;
-    if (data.experienceId) shadowUpdate.experienceId = data.experienceId;
-    if (data.date) shadowUpdate.date = data.date;
-    
-    if (Object.keys(shadowUpdate).length > 0) {
-      await prisma.booking.updateMany({
+    // When schedule or duration changes on a main booking, remove legacy shadow blocks
+    // so booking.duration stays the single source of truth.
+    if (scheduleChanged && !existingBooking.parentBookingId) {
+      await prisma.booking.deleteMany({
         where: { parentBookingId: id },
-        data: shadowUpdate
       });
+    } else {
+      // Cascade status and details to remaining shadow bookings (if any)
+      const shadowUpdate: any = {};
+      if (data.status) shadowUpdate.status = data.status;
+      if (data.experienceId) shadowUpdate.experienceId = data.experienceId;
+      if (data.date) shadowUpdate.date = data.date;
+
+      if (Object.keys(shadowUpdate).length > 0) {
+        await prisma.booking.updateMany({
+          where: { parentBookingId: id },
+          data: shadowUpdate
+        });
+      }
     }
 
     if (data.status === 'cancelled') {
@@ -167,8 +232,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
     
     return NextResponse.json(updatedBooking);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Failed to update booking:", error);
+    if (error?.code === 'P2002') {
+      return NextResponse.json(
+        { error: 'Det finnes allerede en booking på akkurat dette tidspunktet for samme opplevelse.' },
+        { status: 409 }
+      );
+    }
     return NextResponse.json({ error: 'Failed to update booking' }, { status: 500 });
   }
 }

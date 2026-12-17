@@ -31,7 +31,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
+import type { DurationConflict } from "@/lib/booking-duration";
 import { FORMAT_LABELS, type TournamentFormat } from "@/lib/session-planner";
+import DurationPicker from "./DurationPicker";
 import {
   ALL_HEADSETS,
   MAX_SQUAD_COUNT,
@@ -78,8 +80,11 @@ interface BookingInspectorSheetProps {
   onCopyText: (label: string, text: string) => void;
   onResendConfirmation: (booking: any) => void;
   onOpenReviewModal: (booking: any) => void;
-  onExtendDuration: (id: string) => Promise<void>;
-  onReduceDuration: (id: string) => Promise<void>;
+  onUpdateDuration: (
+    id: string,
+    nextDuration: number,
+    options?: { allowOverlap?: boolean }
+  ) => Promise<{ ok: boolean; conflicts?: DurationConflict[]; error?: string }>;
   onUpdateStatus: (id: string, newStatus: string) => Promise<void>;
   onSaveNote: (id: string, note: string) => Promise<boolean>;
   onMarkTerminalPaid: (id: string) => Promise<void>;
@@ -130,8 +135,7 @@ function BookingInspectorContent({
   onCopyText,
   onResendConfirmation,
   onOpenReviewModal,
-  onExtendDuration,
-  onReduceDuration,
+  onUpdateDuration,
   onUpdateStatus,
   onSaveNote,
   onMarkTerminalPaid,
@@ -153,12 +157,17 @@ function BookingInspectorContent({
   // Progressive disclosure & header menus
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const [durationMenuOpen, setDurationMenuOpen] = useState(false);
+  const [durationDraft, setDurationDraft] = useState(() => booking.duration || 90);
+  const [durationConflicts, setDurationConflicts] = useState<DurationConflict[]>([]);
+  const [savingDuration, setSavingDuration] = useState(false);
   const [showHeadsetControls, setShowHeadsetControls] = useState(false);
   const [showRosterTools, setShowRosterTools] = useState(false);
   const [showSquadSetup, setShowSquadSetup] = useState(false);
 
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const statusMenuRef = useRef<HTMLDivElement | null>(null);
+  const durationMenuRef = useRef<HTMLDivElement | null>(null);
 
   const syncedSquadCount =
     normalizePlayerTeams(booking.playerTeams, booking.players || 1)?.squadCount ?? 2;
@@ -190,10 +199,12 @@ function BookingInspectorContent({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (moreMenuOpen || statusMenuOpen || confirmAction !== null) {
+      if (moreMenuOpen || statusMenuOpen || durationMenuOpen || confirmAction !== null) {
         e.stopPropagation();
         setMoreMenuOpen(false);
         setStatusMenuOpen(false);
+        setDurationMenuOpen(false);
+        setDurationConflicts([]);
         setConfirmAction(null);
         return;
       }
@@ -201,10 +212,10 @@ function BookingInspectorContent({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, moreMenuOpen, statusMenuOpen, confirmAction]);
+  }, [onClose, moreMenuOpen, statusMenuOpen, durationMenuOpen, confirmAction]);
 
   useEffect(() => {
-    if (!moreMenuOpen && !statusMenuOpen) return;
+    if (!moreMenuOpen && !statusMenuOpen && !durationMenuOpen) return;
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (moreMenuOpen && moreMenuRef.current && target && !moreMenuRef.current.contains(target)) {
@@ -213,10 +224,34 @@ function BookingInspectorContent({
       if (statusMenuOpen && statusMenuRef.current && target && !statusMenuRef.current.contains(target)) {
         setStatusMenuOpen(false);
       }
+      if (durationMenuOpen && durationMenuRef.current && target && !durationMenuRef.current.contains(target)) {
+        setDurationMenuOpen(false);
+        setDurationConflicts([]);
+      }
     };
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [moreMenuOpen, statusMenuOpen]);
+  }, [moreMenuOpen, statusMenuOpen, durationMenuOpen]);
+
+  const openDurationPopover = () => {
+    setMoreMenuOpen(false);
+    setStatusMenuOpen(false);
+    setDurationDraft(booking.duration || 90);
+    setDurationConflicts([]);
+    setDurationMenuOpen(true);
+  };
+
+  const handleSaveDuration = async (allowOverlap = false) => {
+    setSavingDuration(true);
+    const res = await onUpdateDuration(booking.id, durationDraft, { allowOverlap });
+    setSavingDuration(false);
+    if (res.ok) {
+      setDurationConflicts([]);
+      setDurationMenuOpen(false);
+    } else if (res.conflicts && res.conflicts.length > 0) {
+      setDurationConflicts(res.conflicts);
+    }
+  };
 
   const handleMobileDragEnd = (_: any, info: PanInfo) => {
     if (info.velocity.y > 420 || info.offset.y > 110) {
@@ -531,7 +566,7 @@ function BookingInspectorContent({
         </div>
 
         {/* Sticky Workspace Header */}
-        <header className="apple-chrome px-4 sm:px-6 py-4 border-b border-white/[0.08] shrink-0 space-y-3">
+        <header className="apple-chrome relative px-4 sm:px-6 py-4 border-b border-white/[0.08] shrink-0 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="apple-display text-lg sm:text-xl font-semibold text-white truncate">
@@ -580,6 +615,7 @@ function BookingInspectorContent({
                   type="button"
                   onClick={() => {
                     setStatusMenuOpen(false);
+                    setDurationMenuOpen(false);
                     setMoreMenuOpen((prev) => !prev);
                   }}
                   aria-label="Flere handlinger"
@@ -597,32 +633,16 @@ function BookingInspectorContent({
                   <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#1a1a1f] border border-white/12 shadow-2xl p-1.5 z-40 text-xs">
                     {booking.status !== "cancelled" && (
                       <div className="pb-1 mb-1 border-b border-white/[0.07]">
-                        <div className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500 flex items-center justify-between">
-                          <span>Varighet</span>
+                        <button
+                          type="button"
+                          onClick={openDurationPopover}
+                          className="w-full px-2.5 py-2 rounded-xl text-left text-zinc-200 hover:bg-white/[0.08] flex items-center justify-between gap-2 cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Clock className="w-3.5 h-3.5 text-zinc-400" />
+                            <span>Endre varighet</span>
+                          </span>
                           <span className="tabular-nums text-zinc-400">{booking.duration || 90} min</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            setMoreMenuOpen(false);
-                            await onExtendDuration(booking.id);
-                          }}
-                          className="w-full px-2.5 py-2 rounded-xl text-left text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5 text-zinc-400" />
-                          <span>Utvid varighet (+90 min)</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!booking.duration || booking.duration <= 90}
-                          onClick={async () => {
-                            setMoreMenuOpen(false);
-                            await onReduceDuration(booking.id);
-                          }}
-                          className="w-full px-2.5 py-2 rounded-xl text-left text-zinc-200 hover:bg-white/[0.08] disabled:opacity-35 disabled:pointer-events-none flex items-center gap-2 cursor-pointer"
-                        >
-                          <Minus className="w-3.5 h-3.5 text-zinc-400" />
-                          <span>Reduser varighet (−90 min)</span>
                         </button>
                       </div>
                     )}
@@ -776,6 +796,7 @@ function BookingInspectorContent({
                 type="button"
                 onClick={() => {
                   setMoreMenuOpen(false);
+                  setDurationMenuOpen(false);
                   setStatusMenuOpen((prev) => !prev);
                 }}
                 aria-expanded={statusMenuOpen}
@@ -817,6 +838,118 @@ function BookingInspectorContent({
                 </div>
               )}
             </div>
+
+            {/* Duration Popover Pill */}
+            {booking.status !== "cancelled" && (
+              <div ref={durationMenuRef} className="sm:relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (durationMenuOpen) {
+                      setDurationMenuOpen(false);
+                      setDurationConflicts([]);
+                    } else {
+                      openDurationPopover();
+                    }
+                  }}
+                  aria-expanded={durationMenuOpen}
+                  className={`apple-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium tabular-nums cursor-pointer transition-colors ${
+                    durationMenuOpen
+                      ? "bg-white/[0.15] border-white/25 text-white"
+                      : "bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.09] text-zinc-200"
+                  }`}
+                >
+                  <Clock className="w-3 h-3 text-zinc-400" />
+                  <span>{booking.duration || 90} min</span>
+                  <ChevronDown className="w-3 h-3 opacity-75" />
+                </button>
+
+                {durationMenuOpen && (
+                  <div className="absolute left-4 right-4 sm:left-0 sm:right-auto top-full mt-1.5 sm:w-[356px] rounded-2xl bg-[#1a1a1f] border border-white/14 shadow-2xl p-4 z-50 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">Endre varighet</span>
+                      <span className="text-[11px] text-zinc-400 tabular-nums">
+                        Nå: {booking.duration || 90} min
+                      </span>
+                    </div>
+
+                    <DurationPicker
+                      value={durationDraft}
+                      onChange={(nextMins) => {
+                        setDurationDraft(nextMins);
+                        if (durationConflicts.length > 0) setDurationConflicts([]);
+                      }}
+                      startTime={booking.time}
+                      disabled={savingDuration}
+                      compact
+                    />
+
+                    {durationConflicts.length > 0 ? (
+                      <div className="rounded-xl bg-amber-500/12 border border-amber-500/30 p-3 space-y-2">
+                        <div className="flex items-start gap-2 text-xs text-amber-200">
+                          <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                          <div className="space-y-1 min-w-0">
+                            <p className="font-semibold">Overlapper med annen booking eller sperret tid:</p>
+                            <ul className="space-y-0.5 text-[11px] text-amber-100/90 tabular-nums">
+                              {durationConflicts.map((c) => (
+                                <li key={c.id} className="truncate">
+                                  {c.time}–{c.endTime} · {c.label}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={savingDuration}
+                            onClick={() => {
+                              setDurationConflicts([]);
+                              setDurationMenuOpen(false);
+                            }}
+                            className="apple-press px-3 py-1.5 rounded-lg bg-white/[0.08] text-xs text-zinc-200 cursor-pointer"
+                          >
+                            Avbryt
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingDuration}
+                            onClick={() => handleSaveDuration(true)}
+                            className="apple-press px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            {savingDuration && <Loader2 className="w-3 h-3 animate-spin" />}
+                            Lagre likevel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/[0.07]">
+                        <button
+                          type="button"
+                          disabled={savingDuration}
+                          onClick={() => {
+                            setDurationConflicts([]);
+                            setDurationMenuOpen(false);
+                          }}
+                          className="apple-press px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-xs text-zinc-300 cursor-pointer"
+                        >
+                          Avbryt
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingDuration || durationDraft === (booking.duration || 90)}
+                          onClick={() => handleSaveDuration(false)}
+                          className="apple-press px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {savingDuration && <Loader2 className="w-3 h-3 animate-spin" />}
+                          Lagre
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Session Plan Pill */}
             {!isSystem &&
