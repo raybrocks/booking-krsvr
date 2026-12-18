@@ -726,10 +726,15 @@ export default function TournamentsManager({
                       href={`/turnering/${selectedTournament.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="apple-press inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs font-medium"
-                      title="Åpne offentlig påmeldingsside"
+                      className="apple-press inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs font-medium"
+                      title={
+                        selectedTournament.status === "draft"
+                          ? "Forhåndsvis utkast (kun synlig for innloggede ansatte)"
+                          : "Åpne offentlig påmeldingsside"
+                      }
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
+                      {selectedTournament.status === "draft" && <span>Forhåndsvis</span>}
                     </a>
 
                     <button

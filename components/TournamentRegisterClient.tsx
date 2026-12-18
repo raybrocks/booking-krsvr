@@ -21,6 +21,7 @@ import {
 
 interface TournamentRegisterClientProps {
   initialTournament: PublicTournamentDetail;
+  isDraftPreview?: boolean;
 }
 
 function formatDateNo(dateStr: string): string {
@@ -31,6 +32,7 @@ function formatDateNo(dateStr: string): string {
 
 export default function TournamentRegisterClient({
   initialTournament,
+  isDraftPreview = false,
 }: TournamentRegisterClientProps) {
   const [tournament, setTournament] = useState<PublicTournamentDetail>(initialTournament);
   const [teamName, setTeamName] = useState("");
@@ -91,6 +93,10 @@ export default function TournamentRegisterClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDraftPreview) {
+      toast.info("Forhåndsvisning av utkast – åpne turneringen i admin for å ta imot påmeldinger.");
+      return;
+    }
     setSubmitError(null);
     setSubmitting(true);
 
@@ -160,22 +166,26 @@ export default function TournamentRegisterClient({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
-              !isOpen
-                ? "bg-zinc-800 border-zinc-700 text-zinc-300"
-                : tournament.isFull
-                  ? "bg-amber-500/15 border-amber-500/30 text-amber-200"
-                  : "bg-emerald-500/15 border-emerald-500/30 text-emerald-200"
+              isDraftPreview
+                ? "bg-amber-500/15 border-amber-500/30 text-amber-200"
+                : !isOpen
+                  ? "bg-zinc-800 border-zinc-700 text-zinc-300"
+                  : tournament.isFull
+                    ? "bg-amber-500/15 border-amber-500/30 text-amber-200"
+                    : "bg-emerald-500/15 border-emerald-500/30 text-emerald-200"
             }`}
           >
             <Trophy className="w-3.5 h-3.5" />
             <span>
-              {!isOpen
-                ? "Påmelding stengt"
-                : tournament.isFull
-                  ? tournament.allowWaitlist
-                    ? "Turneringen er full · Venteliste åpen"
-                    : "Turneringen er fullbooket"
-                  : `${tournament.spotsLeft} av ${tournament.maxTeams} lagplasser ledig`}
+              {isDraftPreview
+                ? "Utkast · Forhåndsvisning"
+                : !isOpen
+                  ? "Påmelding stengt"
+                  : tournament.isFull
+                    ? tournament.allowWaitlist
+                      ? "Turneringen er full · Venteliste åpen"
+                      : "Turneringen er fullbooket"
+                    : `${tournament.spotsLeft} av ${tournament.maxTeams} lagplasser ledig`}
             </span>
           </span>
           <span className="px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-300">
@@ -265,7 +275,7 @@ export default function TournamentRegisterClient({
                 </Link>
               </div>
             </div>
-          ) : !canRegister ? (
+          ) : !(canRegister || isDraftPreview) ? (
             <div className="rounded-3xl bg-[#111114] border border-white/10 p-6 sm:p-8 space-y-4">
               <h2 className="text-xl font-medium text-white">
                 {isOpen ? "Turneringen er fullbooket" : "Påmeldingen er stengt"}
@@ -502,16 +512,18 @@ export default function TournamentRegisterClient({
 
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 px-6 rounded-full bg-[#9C39FF] hover:bg-[#8b32e6] disabled:opacity-50 text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                disabled={submitting || isDraftPreview}
+                className="w-full py-3.5 px-6 rounded-full bg-[#9C39FF] hover:bg-[#8b32e6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>
-                  {tournament.isFull
-                    ? "Sett laget på venteliste"
-                    : paymentType === "vipps" && totalPrice > 0
-                      ? `Meld på lag og betal med Vipps (${totalPrice.toLocaleString("nb-NO")} kr)`
-                      : `Bekreft lagpåmelding (${totalPrice.toLocaleString("nb-NO")} kr ved oppmøte)`}
+                  {isDraftPreview
+                    ? "Forhåndsvisning (utkast)"
+                    : tournament.isFull
+                      ? "Sett laget på venteliste"
+                      : paymentType === "vipps" && totalPrice > 0
+                        ? `Meld på lag og betal med Vipps (${totalPrice.toLocaleString("nb-NO")} kr)`
+                        : `Bekreft lagpåmelding (${totalPrice.toLocaleString("nb-NO")} kr ved oppmøte)`}
                 </span>
               </button>
             </form>

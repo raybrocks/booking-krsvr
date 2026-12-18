@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     '/vr-opplevelser/vipps-test',
     '/booking/manage/',
     '/en/booking/manage/',
+    '/turnering/manage/',
     '/checkout/',
     '/gavekort/kvittering',
     '/gavekort/print/',

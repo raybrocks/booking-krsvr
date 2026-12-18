@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/faq',
     '/kontakt',
     '/booking',
+    '/turnering',
     '/personvern',
     '/vilkar',
     // English static routes
@@ -125,9 +126,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Error fetching experiences for sitemap:", error);
   }
 
+  // Published open tournaments
+  let tournamentUrls: MetadataRoute.Sitemap = [];
+  try {
+    const publishedTournaments = await prisma.tournament.findMany({
+      where: { status: { in: ['open', 'closed'] } },
+      select: { slug: true, updatedAt: true },
+    });
+
+    tournamentUrls = publishedTournaments.map((t) => ({
+      url: `${baseUrl}/turnering/${t.slug}`,
+      lastModified: t.updatedAt || STATIC_LAST_MODIFIED,
+      changeFrequency: 'daily' as const,
+      priority: 0.7,
+    }));
+  } catch (error) {
+    console.error("Error fetching tournaments for sitemap:", error);
+  }
+
   // Deduplicate by URL (keeping the first entry with higher priority)
   const uniqueMap = new Map<string, MetadataRoute.Sitemap[number]>();
-  for (const item of [...routes, ...experiencesUrls]) {
+  for (const item of [...routes, ...experiencesUrls, ...tournamentUrls]) {
     if (!uniqueMap.has(item.url)) {
       uniqueMap.set(item.url, item);
     }

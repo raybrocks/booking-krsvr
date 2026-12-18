@@ -2,8 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { requireStaffAuth } from '@/lib/admin-auth';
 import { sanitizePublicTournament } from '@/lib/tournaments';
 import TournamentRegisterClient from '@/components/TournamentRegisterClient';
 
@@ -24,12 +25,16 @@ export async function generateMetadata({
   if (!t || t.status === 'draft') {
     return {
       title: 'Turnering ikke funnet',
+      robots: { index: false, follow: false },
     };
   }
 
   return {
     title: t.title,
     description: t.description.slice(0, 155),
+    ...(t.status === 'archived'
+      ? { robots: { index: false, follow: false } }
+      : {}),
     alternates: {
       canonical: `https://www.krsvr.no/turnering/${t.slug}`,
     },
@@ -70,8 +75,17 @@ export default async function TournamentDetailPage({
     },
   });
 
-  if (!tournament || tournament.status === 'draft') {
+  if (!tournament) {
     notFound();
+  }
+
+  let isDraftPreview = false;
+  if (tournament.status === 'draft') {
+    const staff = await requireStaffAuth();
+    if (!staff.ok) {
+      notFound();
+    }
+    isDraftPreview = true;
   }
 
   const publicTournament = sanitizePublicTournament(
@@ -81,7 +95,7 @@ export default async function TournamentDetailPage({
 
   return (
     <main className="min-h-screen bg-[#08080A] text-white pt-24 pb-24 px-4">
-      <div className="max-w-5xl mx-auto mb-6">
+      <div className="max-w-5xl mx-auto mb-6 space-y-4">
         <Link
           href="/turnering"
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-zinc-400 hover:text-white transition-colors"
@@ -89,8 +103,19 @@ export default async function TournamentDetailPage({
           <ArrowLeft className="w-4 h-4" />
           <span>Alle turneringer</span>
         </Link>
+        {isDraftPreview && (
+          <div className="rounded-2xl border border-amber-500/35 bg-amber-500/12 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-amber-100">
+            <Eye className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <span>
+              Forhåndsvisning av utkast – kun synlig for innloggede ansatte. Siden returnerer 404 for vanlige besøkende og indekseres ikke før status settes til Åpen for påmelding.
+            </span>
+          </div>
+        )}
       </div>
-      <TournamentRegisterClient initialTournament={publicTournament} />
+      <TournamentRegisterClient
+        initialTournament={publicTournament}
+        isDraftPreview={isDraftPreview}
+      />
     </main>
   );
 }
