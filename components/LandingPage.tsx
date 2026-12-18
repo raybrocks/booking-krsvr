@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import HomeCarousel from "@/components/HomeCarousel";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
+import OpenTournamentBanner from "@/components/OpenTournamentBanner";
 import { motion, useReducedMotion } from "motion/react";
 import { 
   ArrowRight, 
@@ -207,6 +208,8 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
               {isEn ? "Explore Games" : "Se opplevelser"}
             </Button>
           </div>
+
+          <OpenTournamentBanner locale={locale} />
 
           {/* 3-Photo Showcase Row Above the Fold */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 md:gap-5 pt-4 md:pt-6 max-w-5xl mx-auto text-left">

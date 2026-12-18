@@ -6,6 +6,10 @@ import {
   confirmPaidVippsBookingAtomically,
   recordVippsRefundAtomically,
 } from '@/lib/vipps';
+import {
+  confirmPaidTournamentRegistrationAtomically,
+  recordTournamentVippsRefundAtomically,
+} from '@/lib/tournament-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +64,88 @@ export async function POST(req: Request) {
       });
 
       if (!booking) {
-        console.warn(`Vipps webhook mottatt for ukjent referanse: ${reference}`);
+        const tournamentReg = await prisma.tournamentRegistration
+          .findFirst({
+            where: {
+              OR: [{ paymentRef: reference }, { id: reference }],
+            },
+          })
+          .catch(() => null);
+
+        if (!tournamentReg) {
+          console.warn(`Vipps webhook mottatt for ukjent referanse: ${reference}`);
+          continue;
+        }
+
+        const isSupersededTrnRef = Boolean(
+          tournamentReg.paymentRef && tournamentReg.paymentRef !== reference
+        );
+
+        if (!globalAccessToken) {
+          console.error(
+            `Mangler Vipps access token – kan ikke verifisere turneringsbetaling for ${reference}`
+          );
+          continue;
+        }
+
+        try {
+          const summary = await ensureVippsCaptured(reference, globalAccessToken);
+
+          if (summary.capturedOre > 0 && summary.netCapturedOre > 0) {
+            await confirmPaidTournamentRegistrationAtomically({
+              registrationId: tournamentReg.id,
+              vippsRef: reference,
+              capturedOre: summary.capturedOre,
+              netCapturedOre: summary.netCapturedOre,
+            });
+
+            if (summary.refundedOre > 0) {
+              await recordTournamentVippsRefundAtomically({
+                registrationId: tournamentReg.id,
+                vippsRef: reference,
+                capturedOre: summary.capturedOre,
+                refundedOre: summary.refundedOre,
+              });
+            }
+            continue;
+          }
+
+          if (summary.normalizedStatus === 'REFUNDED' && summary.refundedOre > 0) {
+            await recordTournamentVippsRefundAtomically({
+              registrationId: tournamentReg.id,
+              vippsRef: reference,
+              capturedOre: summary.capturedOre,
+              refundedOre: summary.refundedOre,
+            });
+            continue;
+          }
+
+          if (isSupersededTrnRef) {
+            continue;
+          }
+
+          if (
+            summary.normalizedStatus === 'EXPIRED' ||
+            summary.normalizedStatus === 'ABORTED' ||
+            summary.normalizedStatus === 'CANCELLED'
+          ) {
+            await prisma.tournamentRegistration.updateMany({
+              where: {
+                id: tournamentReg.id,
+                status: 'pending_payment',
+              },
+              data: {
+                status: 'cancelled',
+                amountPaid: 0,
+              },
+            });
+          }
+        } catch (verifyErr) {
+          console.error(
+            `Feil ved verifisering av turneringsbetaling i webhook for ${reference}:`,
+            verifyErr
+          );
+        }
         continue;
       }
 

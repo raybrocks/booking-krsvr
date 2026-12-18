@@ -17,6 +17,8 @@ import { GiftCardCustomerEmail } from './GiftCardCustomerEmail';
 import { GiftCardBuyerReceiptEmail } from './GiftCardBuyerReceiptEmail';
 import { AdminNewGiftCardEmail } from './AdminNewGiftCardEmail';
 import { RosterReadyEmail } from './RosterReadyEmail';
+import { TournamentRegistrationEmail } from './TournamentRegistrationEmail';
+import { TournamentCancellationEmail } from './TournamentCancellationEmail';
 
 export interface EmailTemplateDefinition {
   id: string;
@@ -315,6 +317,51 @@ export const EMAIL_TEMPLATES: EmailTemplateDefinition[] = [
       refundAmount: 1800,
       paymentRef: 'VIPPS-REF-8921738',
       date: '18. september 2026',
+      time: '16:00',
+      adminEmail: 'post@krsvr.no',
+    },
+  },
+  {
+    id: 'tournament-registration',
+    title: 'Turneringspåmelding (Bekreftet / Venteliste)',
+    category: 'customer',
+    categoryLabel: 'Bekreftelser til kunder',
+    subject: 'Påmeldingsbekreftelse: 2. juledag VR-turnering - Team Ribbe',
+    trigger: 'Sendes automatisk til lagkaptein når et lag meldes på en turnering (ved oppmøtebetaling, verifisert Vipps-betaling eller venteliste) eller rykkes opp fra venteliste.',
+    filePath: 'components/emails/TournamentRegistrationEmail.tsx',
+    Component: TournamentRegistrationEmail,
+    mockProps: {
+      captainName: 'Ola Nordmann',
+      tournamentTitle: '2. juledag VR-turnering',
+      date: '26. desember 2026',
+      time: '16:00',
+      duration: 180,
+      teamName: 'Team Ribbe',
+      players: 4,
+      playerNames: ['Ola', 'Kari', 'Per', 'Pål'],
+      status: 'confirmed',
+      paymentType: 'terminal',
+      totalPrice: 1500,
+      amountPaid: 0,
+      isPaid: false,
+      manageUrl: 'https://www.krsvr.no/turnering/manage/sample-reg-id?token=sample-token-123',
+      adminEmail: 'post@krsvr.no',
+    },
+  },
+  {
+    id: 'tournament-cancellation',
+    title: 'Avmelding fra turnering',
+    category: 'customer',
+    categoryLabel: 'Bekreftelser til kunder',
+    subject: 'Avmelding fra turnering - KRS VR Arena',
+    trigger: 'Sendes til lagkaptein når et lag meldes av via selvbetjeningslenke eller av administrator/gamemaster.',
+    filePath: 'components/emails/TournamentCancellationEmail.tsx',
+    Component: TournamentCancellationEmail,
+    mockProps: {
+      captainName: 'Ola Nordmann',
+      tournamentTitle: '2. juledag VR-turnering',
+      teamName: 'Team Ribbe',
+      date: '26. desember 2026',
       time: '16:00',
       adminEmail: 'post@krsvr.no',
     },

@@ -7,6 +7,7 @@ export interface EnrichedReceiptRecord {
   receiptCode: string;
   bookingId: string | null;
   giftCardId: string | null;
+  tournamentRegistrationId: string | null;
   orderType: string;
   amount: number;
   vatRate: number;
@@ -19,6 +20,7 @@ export interface EnrichedReceiptRecord {
   createdAt: Date;
   booking: any | null;
   giftCard: any | null;
+  tournamentRegistration: any | null;
   firstName: string;
   lastName: string;
   companyName: string;
@@ -243,7 +245,7 @@ export async function getEnrichedAccountingReceipts(options?: {
   const order = options?.order ?? 'desc';
   const limit = options?.limit;
 
-  const [receipts, bookings, giftCards] = await Promise.all([
+  const [receipts, bookings, giftCards, tournamentRegistrations] = await Promise.all([
     prisma.receipt.findMany({
       where: {
         status: { in: ['CAPTURED', 'REFUNDED'] },
@@ -258,6 +260,15 @@ export async function getEnrichedAccountingReceipts(options?: {
       include: { experience: true },
     }),
     prisma.giftCard.findMany(),
+    prisma.tournamentRegistration
+      .findMany({
+        include: {
+          tournament: {
+            select: { id: true, title: true, date: true, time: true, slug: true },
+          },
+        },
+      })
+      .catch(() => []),
   ]);
 
   const bookingMap = new Map<string, any>();
@@ -276,6 +287,14 @@ export async function getEnrichedAccountingReceipts(options?: {
     }
   });
 
+  const tournamentRegMap = new Map<string, any>();
+  tournamentRegistrations.forEach((tr) => {
+    tournamentRegMap.set(tr.id, tr);
+    if (tr.paymentRef) {
+      tournamentRegMap.set(tr.paymentRef, tr);
+    }
+  });
+
   return receipts.map((r) => {
     const b = r.bookingId
       ? bookingMap.get(r.bookingId) || (r.paymentRef ? bookingMap.get(r.paymentRef) : null)
@@ -283,8 +302,13 @@ export async function getEnrichedAccountingReceipts(options?: {
     const gc = r.giftCardId
       ? giftCardMap.get(r.giftCardId) || (r.paymentRef ? giftCardMap.get(r.paymentRef) : null)
       : null;
+    const tr = r.tournamentRegistrationId
+      ? tournamentRegMap.get(r.tournamentRegistrationId) ||
+        (r.paymentRef ? tournamentRegMap.get(r.paymentRef) : null)
+      : null;
 
     const isGiftCard = Boolean(r.orderType === 'gift_card' || r.giftCardId || gc);
+    const isTournament = Boolean(!isGiftCard && (r.orderType === 'tournament' || r.tournamentRegistrationId || tr));
     const vatRate = typeof r.vatRate === 'number' ? r.vatRate : 0;
     const vatAmount = typeof r.vatAmount === 'number' ? roundOre(r.vatAmount) : 0;
     const netAmount =
@@ -297,7 +321,8 @@ export async function getEnrichedAccountingReceipts(options?: {
       receiptCode: formatReceiptNumber(r.receiptNumber),
       bookingId: r.bookingId,
       giftCardId: r.giftCardId,
-      orderType: r.orderType || (isGiftCard ? 'gift_card' : 'booking'),
+      tournamentRegistrationId: r.tournamentRegistrationId ?? null,
+      orderType: r.orderType || (isGiftCard ? 'gift_card' : isTournament ? 'tournament' : 'booking'),
       amount: r.amount,
       vatRate,
       vatAmount,
@@ -309,23 +334,56 @@ export async function getEnrichedAccountingReceipts(options?: {
       createdAt: r.createdAt,
       booking: b || null,
       giftCard: gc || null,
-      firstName: isGiftCard ? gc?.buyerName || 'Gavekortkunde' : b?.firstName || 'Kunde',
-      lastName: isGiftCard ? '' : b?.lastName || '',
-      companyName: b?.companyName || '',
-      email: isGiftCard ? gc?.buyerEmail || '' : b?.email || '',
-      phone: isGiftCard ? gc?.buyerPhone || '' : b?.phone || '',
-      experienceId: isGiftCard ? 'gift_card' : b?.experienceId || '',
+      tournamentRegistration: tr || null,
+      firstName: isGiftCard
+        ? gc?.buyerName || 'Gavekortkunde'
+        : isTournament
+          ? tr?.captainName || 'Lagkaptein'
+          : b?.firstName || 'Kunde',
+      lastName: isGiftCard || isTournament ? '' : b?.lastName || '',
+      companyName: isTournament ? tr?.teamName || '' : b?.companyName || '',
+      email: isGiftCard
+        ? gc?.buyerEmail || ''
+        : isTournament
+          ? tr?.captainEmail || ''
+          : b?.email || '',
+      phone: isGiftCard
+        ? gc?.buyerPhone || ''
+        : isTournament
+          ? tr?.captainPhone || ''
+          : b?.phone || '',
+      experienceId: isGiftCard
+        ? 'gift_card'
+        : isTournament
+          ? 'tournament'
+          : b?.experienceId || '',
       experienceName: isGiftCard
         ? `Gavekort ${gc?.targetPersons ? `(${gc.targetPersons} pers)` : ''} · Kode: ${gc?.code || ''}`
-        : b?.experience?.name || 'VR Opplevelse',
-      totalPrice: isGiftCard ? gc?.initialAmount || Math.abs(r.amount) : b?.totalPrice || Math.abs(r.amount),
-      amountPaid: isGiftCard ? Math.abs(r.amount) : b?.amountPaid || 0,
+        : isTournament
+          ? `Turnering: ${tr?.tournament?.title || 'VR Turnering'} · ${tr?.teamName || 'Lag'} (${tr?.players || 0} pers)`
+          : b?.experience?.name || 'VR Opplevelse',
+      totalPrice: isGiftCard
+        ? gc?.initialAmount || Math.abs(r.amount)
+        : isTournament
+          ? tr?.totalPrice || Math.abs(r.amount)
+          : b?.totalPrice || Math.abs(r.amount),
+      amountPaid: isGiftCard || isTournament ? Math.abs(r.amount) : b?.amountPaid || 0,
       paymentType: 'vipps',
-      date: isGiftCard ? (gc?.createdAt ? new Date(gc.createdAt).toISOString().split('T')[0] : '') : b?.date || '',
-      time: isGiftCard ? 'Nettbutikk' : b?.time || '',
-      discountCode: isGiftCard ? null : b?.discountCode || null,
-      giftCardCode: isGiftCard ? gc?.code || null : b?.giftCardCode || null,
-      giftCardAmount: isGiftCard ? 0 : Number(b?.giftCardAmount || 0),
+      date: isGiftCard
+        ? gc?.createdAt
+          ? new Date(gc.createdAt).toISOString().split('T')[0]
+          : ''
+        : isTournament
+          ? tr?.tournament?.date || ''
+          : b?.date || '',
+      time: isGiftCard
+        ? 'Nettbutikk'
+        : isTournament
+          ? tr?.tournament?.time || ''
+          : b?.time || '',
+      discountCode: isGiftCard || isTournament ? null : b?.discountCode || null,
+      giftCardCode: isGiftCard ? gc?.code || null : isTournament ? null : b?.giftCardCode || null,
+      giftCardAmount: isGiftCard || isTournament ? 0 : Number(b?.giftCardAmount || 0),
     };
   });
 }

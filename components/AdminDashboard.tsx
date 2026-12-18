@@ -62,6 +62,7 @@ import BookingInspectorSheet from "./BookingInspectorSheet";
 import ClosedScheduleInspectorSheet from "./ClosedScheduleInspectorSheet";
 import AdminNotificationsManager from "./AdminNotificationsManager";
 import SessionPlannerModal from "./SessionPlannerModal";
+import TournamentsManager from "./TournamentsManager";
 import { getBookingPaymentBreakdown, getPaymentDisplayFlags } from "@/lib/booking-utils";
 import {
   buildClosedScheduleItems,
@@ -74,6 +75,7 @@ import {
 
 type AdminTab =
   | "upcoming"
+  | "tournaments"
   | "archive"
   | "inquiries"
   | "notifications"
@@ -88,6 +90,7 @@ type AdminTab =
 
 const VALID_ADMIN_TABS: AdminTab[] = [
   "upcoming",
+  "tournaments",
   "archive",
   "inquiries",
   "notifications",
@@ -242,6 +245,7 @@ export default function AdminDashboard() {
   const [manualBookingInitialData, setManualBookingInitialData] = useState<ManualBookingInitialData | null>(null);
   const [newInquiriesCount, setNewInquiriesCount] = useState<number>(0);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
+  const [currentUserRole, setCurrentUserRole] = useState<string>("gamemaster");
   const [settingsInitialSubTab, setSettingsInitialSubTab] = useState<"hours" | "general" | "tactical" | "push" | "discounts" | "emails">("hours");
 
   // Sorting and Filtering State
@@ -625,13 +629,21 @@ export default function AdminDashboard() {
 
     const fetchData = async () => {
       try {
-        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes, headsetsRes] = await Promise.all([
+        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes, headsetsRes, meRes] = await Promise.all([
           fetch("/api/admin/bookings"),
           fetch("/api/experiences?include_test=true"),
           fetch("/api/settings"),
           fetch("/api/admin/closed-notes"),
           fetch("/api/admin/headsets"),
+          fetch("/api/admin/me"),
         ]);
+
+        if (meRes.ok) {
+          const meData = await meRes.json().catch(() => null);
+          if (meData?.user?.role) {
+            setCurrentUserRole(meData.user.role);
+          }
+        }
 
         if (bookingsRes.ok) {
           const data = await bookingsRes.json();
@@ -1727,6 +1739,7 @@ export default function AdminDashboard() {
             setSortConfig({ key: "dateTime", direction: "asc" });
           },
         },
+        { id: "tournaments", label: "Turneringer", icon: Trophy },
         { id: "manual", label: "Ny booking", icon: Plus },
         {
           id: "inquiries",
@@ -1774,6 +1787,7 @@ export default function AdminDashboard() {
 
   const tabTitles: Record<AdminTab, string> = {
     upcoming: "Kommende bookinger",
+    tournaments: "Turneringer",
     archive: "Arkiv",
     inquiries: "Forespørsler & Arrangementer",
     notifications: "Varsler",
@@ -2292,6 +2306,14 @@ export default function AdminDashboard() {
             />
           )}
           {activeTab === "experiences" && <ExperiencesManager />}
+          {activeTab === "tournaments" && (
+            <TournamentsManager
+              experiences={experiencesList}
+              currentUserRole={currentUserRole}
+              onOpenSessionPlanner={(bookingId) => setSessionPlannerBookingId(bookingId)}
+              onRefreshBookings={() => fetchDataRef.current?.()}
+            />
+          )}
           {activeTab === "clients" && <ClientsManager />}
           {activeTab === "transactions" && <TransactionsManager />}
           {activeTab === "giftcards" && <AdminGiftCardsTab />}

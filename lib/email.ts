@@ -17,6 +17,8 @@ import { GiftCardCustomerEmail } from '@/components/emails/GiftCardCustomerEmail
 import { GiftCardBuyerReceiptEmail } from '@/components/emails/GiftCardBuyerReceiptEmail';
 import { AdminNewGiftCardEmail } from '@/components/emails/AdminNewGiftCardEmail';
 import { RosterReadyEmail } from '@/components/emails/RosterReadyEmail';
+import { TournamentRegistrationEmail } from '@/components/emails/TournamentRegistrationEmail';
+import { TournamentCancellationEmail } from '@/components/emails/TournamentCancellationEmail';
 import { formatOsloDate, formatOsloDateTime } from '@/lib/giftcard-schedule';
 import { isRosterSquadEditorReady, normalizePlayerTeams } from '@/lib/tactical-arena';
 
@@ -1429,5 +1431,117 @@ export async function sendDailySettlementAdminAlertEmail(params: {
     pdfBuffer,
   });
 }
+
+export async function sendTournamentRegistrationEmail(
+  to: string,
+  params: {
+    registrationId: string;
+    manageToken: string;
+    captainName: string;
+    tournamentTitle: string;
+    date: string;
+    time: string;
+    duration: number;
+    teamName: string;
+    players: number;
+    playerNames: string[];
+    status: 'confirmed' | 'waitlist';
+    paymentType: string;
+    totalPrice: number;
+    amountPaid: number;
+    isPaid: boolean;
+  }
+) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('RESEND_API_KEY is not set. Tournament email not sent.');
+    return null;
+  }
+  if (!to || !to.includes('@')) return null;
+
+  try {
+    const adminEmail = await getAdminEmail();
+    const manageUrl = `https://www.krsvr.no/turnering/manage/${params.registrationId}?token=${params.manageToken}`;
+    const html = await render(
+      React.createElement(TournamentRegistrationEmail, {
+        captainName: params.captainName,
+        tournamentTitle: params.tournamentTitle,
+        date: params.date,
+        time: params.time,
+        duration: params.duration,
+        teamName: params.teamName,
+        players: params.players,
+        playerNames: params.playerNames,
+        status: params.status,
+        paymentType: params.paymentType,
+        totalPrice: params.totalPrice,
+        amountPaid: params.amountPaid,
+        isPaid: params.isPaid,
+        manageUrl,
+        adminEmail,
+      })
+    );
+
+    const subject =
+      params.status === 'waitlist'
+        ? `Venteliste: ${params.tournamentTitle} – ${params.teamName}`
+        : `Påmeldingsbekreftelse: ${params.tournamentTitle} – ${params.teamName}`;
+
+    return await resend.emails.send({
+      from: 'KRS VR Arena <post@krsvr.no>',
+      to: [to],
+      replyTo: adminEmail,
+      subject,
+      html,
+    });
+  } catch (err) {
+    console.error('Failed to send tournament registration email:', err);
+    return null;
+  }
+}
+
+export async function sendTournamentCancellationEmail(
+  to: string,
+  params: {
+    captainName: string;
+    tournamentTitle: string;
+    teamName: string;
+    date: string;
+    time: string;
+    amountRefunded?: number;
+  }
+) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('RESEND_API_KEY is not set. Tournament cancellation email not sent.');
+    return null;
+  }
+  if (!to || !to.includes('@')) return null;
+
+  try {
+    const adminEmail = await getAdminEmail();
+    const html = await render(
+      React.createElement(TournamentCancellationEmail, {
+        captainName: params.captainName,
+        tournamentTitle: params.tournamentTitle,
+        teamName: params.teamName,
+        date: params.date,
+        time: params.time,
+        amountRefunded: params.amountRefunded,
+        adminEmail,
+      })
+    );
+
+    return await resend.emails.send({
+      from: 'KRS VR Arena <post@krsvr.no>',
+      to: [to],
+      replyTo: adminEmail,
+      subject: `Avmelding fra ${params.tournamentTitle} – ${params.teamName}`,
+      html,
+    });
+  } catch (err) {
+    console.error('Failed to send tournament cancellation email:', err);
+    return null;
+  }
+}
+
 
 

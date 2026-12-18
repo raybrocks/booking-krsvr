@@ -57,6 +57,7 @@ model Experience {
   updatedAt          DateTime @updatedAt
   
   bookings           Booking[]
+  tournaments        Tournament[]
 }
 
 model Booking {
@@ -101,6 +102,7 @@ model Booking {
   experience        Experience @relation(fields: [experienceId], references: [id])
   giftCardRedemptions GiftCardRedemption[]
   sessionPlan       SessionPlan?
+  tournament        Tournament?
   
   @@unique([experienceId, date, time])
   @@index([status])
@@ -127,22 +129,92 @@ model SessionPlan {
 }
 
 model Receipt {
-  id                String    @id @default(cuid())
-  receiptNumber     Int       @unique @default(autoincrement())
-  bookingId         String?
-  giftCardId        String?
-  orderType         String    @default("booking")
-  amount            Float
-  vatRate           Int       @default(0)
-  vatAmount         Float     @default(0)
-  netAmount         Float?
-  currency          String    @default("NOK")
-  status            String
-  paymentRef        String
-  type              String    @default("payment") 
+  id                       String                  @id @default(cuid())
+  receiptNumber            Int                     @unique @default(autoincrement())
+  bookingId                String?
+  giftCardId               String?
+  tournamentRegistrationId String?
+  orderType                String                  @default("booking")
+  amount                   Float
+  vatRate                  Int                     @default(0)
+  vatAmount                Float                   @default(0)
+  netAmount                Float?
+  currency                 String                  @default("NOK")
+  status                   String
+  paymentRef               String
+  type                     String                  @default("payment") 
   
-  giftCard          GiftCard? @relation(fields: [giftCardId], references: [id])
-  createdAt         DateTime  @default(now())
+  giftCard                 GiftCard?               @relation(fields: [giftCardId], references: [id])
+  tournamentRegistration   TournamentRegistration? @relation(fields: [tournamentRegistrationId], references: [id])
+  createdAt                DateTime                @default(now())
+
+  @@index([tournamentRegistrationId])
+}
+
+model Tournament {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  title             String
+  subtitle          String?
+  description       String
+  practicalInfo     String?
+  date              String
+  time              String
+  duration          Int      @default(180)
+  experienceId      String   @default("tactical-arena")
+  ageLimit          String?
+  minPlayersPerTeam Int      @default(3)
+  maxPlayersPerTeam Int      @default(4)
+  maxTeams          Int      @default(8)
+  pricingMode       String   @default("per_player") // 'per_player' | 'per_team'
+  priceAmount       Float    @default(375)
+  allowVipps        Boolean  @default(true)
+  allowTerminal     Boolean  @default(true)
+  showPublicTeams   Boolean  @default(true)
+  allowWaitlist     Boolean  @default(true)
+  status            String   @default("draft") // 'draft' | 'open' | 'closed' | 'completed' | 'cancelled'
+  bookingId         String?  @unique
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  experience        Experience               @relation(fields: [experienceId], references: [id])
+  booking           Booking?                 @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  registrations     TournamentRegistration[]
+
+  @@index([status])
+  @@index([date])
+}
+
+model TournamentRegistration {
+  id                 String    @id @default(cuid())
+  tournamentId       String
+  teamName           String
+  players            Int
+  playerNames        String[]  @default([])
+  captainName        String
+  captainEmail       String
+  captainPhone       String
+  note               String?
+  status             String    @default("confirmed") // 'pending_payment' | 'confirmed' | 'waitlist' | 'cancelled'
+  paymentType        String    @default("terminal") // 'vipps' | 'terminal'
+  totalPrice         Float
+  amountPaid         Float     @default(0)
+  paymentRef         String?
+  isPaid             Boolean   @default(false)
+  paidAt             DateTime?
+  manageToken        String    @unique
+  acceptedTerms      Boolean   @default(true)
+  acceptedNewsletter Boolean   @default(false)
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  tournament         Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  receipts           Receipt[]
+
+  @@index([tournamentId, status])
+  @@index([paymentRef])
 }
 
 model StoreSettings {
