@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import {
   calculateTournamentTeamPrice,
+  formatPlayersPerTeamRange,
   type PublicTournamentDetail,
 } from "@/lib/tournaments";
 
@@ -38,6 +39,9 @@ export default function TournamentRegisterClient({
   const [teamName, setTeamName] = useState("");
   const [players, setPlayers] = useState<number>(initialTournament.minPlayersPerTeam);
   const [playerNames, setPlayerNames] = useState<string[]>(() =>
+    Array.from({ length: initialTournament.minPlayersPerTeam }, () => "")
+  );
+  const [playerBirthYears, setPlayerBirthYears] = useState<string[]>(() =>
     Array.from({ length: initialTournament.minPlayersPerTeam }, () => "")
   );
   const [captainName, setCaptainName] = useState("");
@@ -89,6 +93,9 @@ export default function TournamentRegisterClient({
     setPlayerNames((prev) =>
       Array.from({ length: nextCount }, (_, idx) => prev[idx] || "")
     );
+    setPlayerBirthYears((prev) =>
+      Array.from({ length: nextCount }, (_, idx) => prev[idx] || "")
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,6 +115,7 @@ export default function TournamentRegisterClient({
           teamName,
           players,
           playerNames,
+          playerBirthYears,
           captainName,
           captainEmail,
           captainPhone,
@@ -162,8 +170,26 @@ export default function TournamentRegisterClient({
   return (
     <div className="max-w-5xl mx-auto space-y-8">
       {/* Header Hero Card */}
-      <div className="rounded-3xl bg-[#111114] border border-white/10 p-6 sm:p-8 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="rounded-3xl bg-[#111114] border border-white/10 overflow-hidden">
+        {tournament.bannerImage ? (
+          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] max-h-[380px] bg-zinc-950 overflow-hidden">
+            <img
+              src={tournament.bannerImage}
+              alt={tournament.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/20 to-transparent" />
+          </div>
+        ) : isDraftPreview ? (
+          <div className="w-full aspect-[21/9] max-h-[220px] bg-zinc-950/80 border-b border-dashed border-amber-500/35 flex items-center justify-center px-6 text-center">
+            <p className="text-xs sm:text-sm text-amber-200/90">
+              Ingen bannerbilde lastet opp ennå – last opp i admin før du åpner for påmelding.
+            </p>
+          </div>
+        ) : null}
+
+        <div className="p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
               isDraftPreview
@@ -216,12 +242,17 @@ export default function TournamentRegisterClient({
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="w-4 h-4 text-[#c48fff]" />
-            {tournament.minPlayersPerTeam}–{tournament.maxPlayersPerTeam} spillere per lag
+            {formatPlayersPerTeamRange(
+              tournament.minPlayersPerTeam,
+              tournament.maxPlayersPerTeam
+            )}{" "}
+            spillere per lag
           </span>
           <span className="inline-flex items-center gap-2">
             <MapPin className="w-4 h-4 text-[#c48fff]" />
             Industrigata 12, 4632 Kristiansand
           </span>
+        </div>
         </div>
       </div>
 
@@ -324,7 +355,7 @@ export default function TournamentRegisterClient({
                     maxLength={50}
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
-                    placeholder="F.eks. Team Sørlandet"
+                    placeholder="F.eks. Neon Phantoms"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
                   />
                 </div>
@@ -354,30 +385,48 @@ export default function TournamentRegisterClient({
                 </div>
               </div>
 
-              {/* Optional Player Names */}
+              {/* Optional Player Names & Birth Years */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-medium text-zinc-300">
-                    Fornavn på spillerne (valgfritt nå)
+                    Spillere – fornavn og fødselsår (valgfritt nå)
                   </label>
                   <span className="text-[11px] text-zinc-500">
                     Kan endres senere via e-postlenke
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5">
                   {playerNames.map((name, idx) => (
-                    <input
-                      key={idx}
-                      type="text"
-                      value={name}
-                      onChange={(e) => {
-                        const next = [...playerNames];
-                        next[idx] = e.target.value;
-                        setPlayerNames(next);
-                      }}
-                      placeholder={`Spiller ${idx + 1}${idx === 0 ? " (kaptein)" : ""}`}
-                      className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
-                    />
+                    <div key={idx} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => {
+                          const next = [...playerNames];
+                          next[idx] = e.target.value;
+                          setPlayerNames(next);
+                        }}
+                        placeholder={`Spiller ${idx + 1}${idx === 0 ? " (kaptein)" : ""}`}
+                        className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-black/50 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                      />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]{4}"
+                        maxLength={4}
+                        value={playerBirthYears[idx] ?? ""}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                          const next = [...playerBirthYears];
+                          next[idx] = digits;
+                          setPlayerBirthYears(next);
+                        }}
+                        placeholder="Fødselsår"
+                        aria-label={`Fødselsår spiller ${idx + 1}`}
+                        required={name.trim().length > 0}
+                        className="w-28 shrink-0 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500 tabular-nums focus:outline-none focus:border-[#9C39FF]"
+                      />
+                    </div>
                   ))}
                 </div>
               </div>

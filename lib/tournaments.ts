@@ -33,6 +33,7 @@ export interface TournamentLike {
   slug: string;
   title: string;
   subtitle?: string | null;
+  bannerImage?: string | null;
   description: string;
   practicalInfo?: string | null;
   date: string;
@@ -86,6 +87,7 @@ export interface PublicTournamentSummary {
   slug: string;
   title: string;
   subtitle: string | null;
+  bannerImage: string | null;
   description: string;
   practicalInfo: string | null;
   date: string;
@@ -137,6 +139,10 @@ export function slugifyTournamentTitle(input: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
   return normalized || "turnering";
+}
+
+export function formatPlayersPerTeamRange(min: number, max: number): string {
+  return min === max ? String(min) : `${min}–${max}`;
 }
 
 /**
@@ -332,6 +338,7 @@ export function sanitizePublicTournament(
     slug: tournament.slug,
     title: tournament.title,
     subtitle: tournament.subtitle ?? null,
+    bannerImage: tournament.bannerImage ?? null,
     description: tournament.description,
     practicalInfo: tournament.practicalInfo ?? null,
     date: tournament.date,
@@ -366,6 +373,7 @@ export interface ValidatedTournamentInput {
   title: string;
   slug: string;
   subtitle: string | null;
+  bannerImage: string | null;
   description: string;
   practicalInfo: string | null;
   date: string;
@@ -437,10 +445,31 @@ export function validateTournamentInput(
     return { ok: false, error: "Minst én betalingsmåte (Vipps eller Kortterminal) må være aktiv." };
   }
 
+  const rawBanner =
+    typeof body.bannerImage === "string" ? body.bannerImage.trim() : "";
+  let bannerImage: string | null = null;
+  if (rawBanner) {
+    const validScheme =
+      rawBanner.startsWith("https://") ||
+      rawBanner.startsWith("http://") ||
+      rawBanner.startsWith("/");
+    if (!validScheme || rawBanner.length > 1000) {
+      return { ok: false, error: "Ugyldig bilde-URL for bannerbilde." };
+    }
+    bannerImage = rawBanner;
+  }
+
   const rawStatus = typeof body.status === "string" ? body.status.trim() : "draft";
   const status: TournamentStatus = (TOURNAMENT_STATUSES as readonly string[]).includes(rawStatus)
     ? (rawStatus as TournamentStatus)
     : "draft";
+
+  if (status === "open" && !bannerImage) {
+    return {
+      ok: false,
+      error: "Last opp et bannerbilde før du åpner turneringen for påmelding.",
+    };
+  }
 
   const experienceId =
     typeof body.experienceId === "string" && body.experienceId.trim()
@@ -453,6 +482,7 @@ export function validateTournamentInput(
       title,
       slug,
       subtitle: typeof body.subtitle === "string" && body.subtitle.trim() ? body.subtitle.trim() : null,
+      bannerImage,
       description,
       practicalInfo:
         typeof body.practicalInfo === "string" && body.practicalInfo.trim()
@@ -481,6 +511,7 @@ export interface ValidatedRegistrationInput {
   teamName: string;
   players: number;
   playerNames: string[];
+  playerBirthYears: string[];
   captainName: string;
   captainEmail: string;
   captainPhone: string;
@@ -488,6 +519,121 @@ export interface ValidatedRegistrationInput {
   paymentType: TournamentPaymentType;
   acceptedTerms: boolean;
   acceptedNewsletter: boolean;
+}
+
+export function normalizeAndValidateBirthYears(
+  rawYears: unknown,
+  players: number,
+  playerNames?: string[],
+  options?: { requireWhenNamed?: boolean; referenceYear?: number }
+): { ok: true; data: string[] } | { ok: false; error: string } {
+  const refYear = options?.referenceYear ?? new Date().getFullYear();
+  const requireWhenNamed = options?.requireWhenNamed ?? false;
+  const arr = Array.isArray(rawYears) ? rawYears : [];
+  const result: string[] = [];
+
+  for (let idx = 0; idx < players; idx++) {
+    const rawVal = arr[idx];
+    const trimmed =
+      typeof rawVal === "string"
+        ? rawVal.trim()
+        : typeof rawVal === "number" && Number.isFinite(rawVal)
+          ? String(Math.round(rawVal))
+          : "";
+
+    if (!trimmed) {
+      const playerName = playerNames?.[idx]?.trim();
+      if (requireWhenNamed && playerName) {
+        return {
+          ok: false,
+          error: `Oppgi 4-sifret fødselsår for ${playerName}.`,
+        };
+      }
+      result.push("");
+      continue;
+    }
+
+    if (!/^\d{4}$/.test(trimmed)) {
+      return {
+        ok: false,
+        error: "Fødselsår må være 4 siffer (f.eks. 1998).",
+      };
+    }
+
+    const yearNum = Number(trimmed);
+    if (yearNum < 1920 || yearNum > refYear) {
+      return {
+        ok: false,
+        error: `Ugyldig fødselsår (${yearNum}).`,
+      };
+    }
+
+    result.push(trimmed);
+  }
+
+  return { ok: true, data: result };
+}
+
+export function calculateAgeFromBirthYear(
+  birthYear: string | null | undefined,
+  referenceDateOrYear?: string | number
+): number | null {
+  if (!birthYear) return null;
+  const trimmed = String(birthYear).trim();
+  if (!/^\d{4}$/.test(trimmed)) return null;
+  const year = Number(trimmed);
+
+  let refYear: number;
+  if (typeof referenceDateOrYear === "number" && Number.isFinite(referenceDateOrYear)) {
+    refYear = Math.round(referenceDateOrYear);
+  } else if (
+    typeof referenceDateOrYear === "string" &&
+    /^\d{4}/.test(referenceDateOrYear.trim())
+  ) {
+    refYear = Number(referenceDateOrYear.trim().slice(0, 4));
+  } else {
+    refYear = new Date().getFullYear();
+  }
+
+  const age = refYear - year;
+  if (age < 0 || age > 120) return null;
+  return age;
+}
+
+export function summarizeTournamentAges(
+  registrations: Array<{ status: string; playerBirthYears?: string[] }>,
+  referenceDate?: string
+): {
+  count: number;
+  minAge: number | null;
+  maxAge: number | null;
+  under18Count: number;
+  allAdult: boolean;
+} {
+  let count = 0;
+  let minAge: number | null = null;
+  let maxAge: number | null = null;
+  let under18Count = 0;
+
+  for (const reg of registrations) {
+    if (reg.status !== "confirmed") continue;
+    for (const rawYear of reg.playerBirthYears || []) {
+      const age = calculateAgeFromBirthYear(rawYear, referenceDate);
+      if (age === null) continue;
+      count++;
+      if (minAge === null || age < minAge) minAge = age;
+      if (maxAge === null || age > maxAge) maxAge = age;
+      if (age < 18) under18Count++;
+    }
+  }
+
+  return {
+    count,
+    minAge,
+    maxAge,
+    under18Count,
+    allAdult: count > 0 && under18Count === 0,
+  };
 }
 
 export function validateRegistrationInput(
@@ -512,7 +658,10 @@ export function validateRegistrationInput(
   ) {
     return {
       ok: false,
-      error: `Antall spillere på laget må være mellom ${tournament.minPlayersPerTeam} og ${tournament.maxPlayersPerTeam}.`,
+      error:
+        tournament.minPlayersPerTeam === tournament.maxPlayersPerTeam
+          ? `Antall spillere på laget må være ${tournament.minPlayersPerTeam}.`
+          : `Antall spillere på laget må være mellom ${tournament.minPlayersPerTeam} og ${tournament.maxPlayersPerTeam}.`,
     };
   }
 
@@ -520,6 +669,17 @@ export function validateRegistrationInput(
   const playerNames = Array.from({ length: players }, (_, idx) =>
     typeof rawNames[idx] === "string" ? rawNames[idx].trim().slice(0, 60) : ""
   );
+
+  const birthYearsResult = normalizeAndValidateBirthYears(
+    body.playerBirthYears,
+    players,
+    playerNames,
+    { requireWhenNamed: true }
+  );
+  if (!birthYearsResult.ok) {
+    return { ok: false, error: birthYearsResult.error };
+  }
+  const playerBirthYears = birthYearsResult.data;
 
   const captainName = typeof body.captainName === "string" ? body.captainName.trim() : "";
   if (captainName.length < 2) {
@@ -564,6 +724,7 @@ export function validateRegistrationInput(
       teamName,
       players,
       playerNames,
+      playerBirthYears,
       captainName,
       captainEmail,
       captainPhone,

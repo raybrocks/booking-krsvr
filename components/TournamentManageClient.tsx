@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { formatPlayersPerTeamRange } from "@/lib/tournaments";
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,6 +24,7 @@ interface ManageResponse {
     teamName: string;
     players: number;
     playerNames: string[];
+    playerBirthYears?: string[];
     captainName: string;
     captainEmail: string;
     captainPhone: string;
@@ -97,6 +99,7 @@ export default function TournamentManageClient() {
   const [teamName, setTeamName] = useState("");
   const [players, setPlayers] = useState(3);
   const [playerNames, setPlayerNames] = useState<string[]>([]);
+  const [playerBirthYears, setPlayerBirthYears] = useState<string[]>([]);
   const [note, setNote] = useState("");
 
   const [saving, setSaving] = useState(false);
@@ -136,6 +139,10 @@ export default function TournamentManageClient() {
         return typed.registration.playerNames[i] ?? "";
       });
       setPlayerNames(names);
+      const years = Array.from({ length: typed.registration.players }, (_, i) => {
+        return typed.registration.playerBirthYears?.[i] ?? "";
+      });
+      setPlayerBirthYears(years);
       setNote(typed.registration.note ?? "");
     } catch {
       setLoadError("Kunne ikke hente lagdetaljer akkurat nå.");
@@ -156,6 +163,9 @@ export default function TournamentManageClient() {
     );
     setPlayers(bounded);
     setPlayerNames((prev) =>
+      Array.from({ length: bounded }, (_, idx) => prev[idx] ?? "")
+    );
+    setPlayerBirthYears((prev) =>
       Array.from({ length: bounded }, (_, idx) => prev[idx] ?? "")
     );
   };
@@ -180,10 +190,12 @@ export default function TournamentManageClient() {
         teamName: string;
         players?: number;
         playerNames: string[];
+        playerBirthYears: string[];
         note: string;
       } = {
         teamName: teamName.trim(),
         playerNames: playerNames.map((n) => n.trim()),
+        playerBirthYears: playerBirthYears.map((y) => y.trim()),
         note: note.trim(),
       };
       if (data.canChangePlayers) {
@@ -374,7 +386,10 @@ export default function TournamentManageClient() {
                     Antall spillere på laget
                   </span>
                   <span className="text-xs text-zinc-400">
-                    {tournament.minPlayersPerTeam}–{tournament.maxPlayersPerTeam}{" "}
+                    {formatPlayersPerTeamRange(
+                      tournament.minPlayersPerTeam,
+                      tournament.maxPlayersPerTeam
+                    )}{" "}
                     spillere
                   </span>
                 </div>
@@ -419,19 +434,39 @@ export default function TournamentManageClient() {
 
               <div className="space-y-3">
                 <label className="block text-sm font-medium text-zinc-300">
-                  Spillernavn (brukes i kampsystemet)
+                  Spillernavn og fødselsår (brukes i kampsystemet)
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   {playerNames.map((name, idx) => (
-                    <input
-                      key={idx}
-                      type="text"
-                      value={name}
-                      maxLength={40}
-                      placeholder={`Spiller ${idx + 1}`}
-                      onChange={(e) => handlePlayerNameChange(idx, e.target.value)}
-                      className="w-full rounded-xl bg-[#08080A] border border-white/15 px-4 py-3 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
-                    />
+                    <div key={idx} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={name}
+                        maxLength={40}
+                        placeholder={`Spiller ${idx + 1}`}
+                        onChange={(e) => handlePlayerNameChange(idx, e.target.value)}
+                        className="flex-1 min-w-0 rounded-xl bg-[#08080A] border border-white/15 px-4 py-3 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#9C39FF]"
+                      />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]{4}"
+                        maxLength={4}
+                        value={playerBirthYears[idx] ?? ""}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                          setPlayerBirthYears((prev) => {
+                            const next = [...prev];
+                            next[idx] = digits;
+                            return next;
+                          });
+                        }}
+                        placeholder="Fødselsår"
+                        aria-label={`Fødselsår spiller ${idx + 1}`}
+                        required={name.trim().length > 0}
+                        className="w-28 shrink-0 rounded-xl bg-[#08080A] border border-white/15 px-3 py-3 text-base sm:text-sm text-white placeholder:text-zinc-500 tabular-nums focus:outline-none focus:border-[#9C39FF]"
+                      />
+                    </div>
                   ))}
                 </div>
                 <p className="text-xs text-zinc-500">

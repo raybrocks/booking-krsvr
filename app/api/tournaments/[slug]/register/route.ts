@@ -114,6 +114,7 @@ export async function POST(
           teamName: input.teamName,
           players: input.players,
           playerNames: input.playerNames,
+          playerBirthYears: input.playerBirthYears,
           captainName: input.captainName,
           captainEmail: input.captainEmail,
           captainPhone: input.captainPhone,

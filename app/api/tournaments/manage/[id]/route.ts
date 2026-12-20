@@ -6,6 +6,7 @@ import { syncTournamentLinkedBooking } from '@/lib/tournament-service';
 import {
   calculateTournamentTeamPrice,
   canCaptainSelfManageCancellation,
+  normalizeAndValidateBirthYears,
 } from '@/lib/tournaments';
 
 export const dynamic = 'force-dynamic';
@@ -76,6 +77,7 @@ export async function GET(
         teamName: registration.teamName,
         players: registration.players,
         playerNames: registration.playerNames,
+        playerBirthYears: registration.playerBirthYears || [],
         captainName: registration.captainName,
         captainEmail: registration.captainEmail,
         captainPhone: registration.captainPhone,
@@ -192,7 +194,11 @@ export async function PUT(
       ) {
         return NextResponse.json(
           {
-            error: `Antall spillere må være mellom ${registration.tournament.minPlayersPerTeam} og ${registration.tournament.maxPlayersPerTeam}.`,
+            error:
+              registration.tournament.minPlayersPerTeam ===
+              registration.tournament.maxPlayersPerTeam
+                ? `Antall spillere må være ${registration.tournament.minPlayersPerTeam}.`
+                : `Antall spillere må være mellom ${registration.tournament.minPlayersPerTeam} og ${registration.tournament.maxPlayersPerTeam}.`,
           },
           { status: 400 }
         );
@@ -212,12 +218,26 @@ export async function PUT(
       typeof rawNames[idx] === 'string' ? rawNames[idx].trim().slice(0, 60) : ''
     );
 
+    const birthYearsResult = normalizeAndValidateBirthYears(
+      body.playerBirthYears !== undefined
+        ? body.playerBirthYears
+        : registration.playerBirthYears,
+      nextPlayers,
+      nextPlayerNames,
+      { requireWhenNamed: true }
+    );
+    if (!birthYearsResult.ok) {
+      return NextResponse.json({ error: birthYearsResult.error }, { status: 400 });
+    }
+    const nextBirthYears = birthYearsResult.data;
+
     const updated = await prisma.tournamentRegistration.update({
       where: { id: registration.id },
       data: {
         teamName: nextTeamName,
         players: nextPlayers,
         playerNames: nextPlayerNames,
+        playerBirthYears: nextBirthYears,
         totalPrice: nextTotalPrice,
         note:
           body.note !== undefined
@@ -239,6 +259,7 @@ export async function PUT(
         teamName: updated.teamName,
         players: updated.players,
         playerNames: updated.playerNames,
+        playerBirthYears: updated.playerBirthYears,
         note: updated.note,
         totalPrice: updated.totalPrice,
       },

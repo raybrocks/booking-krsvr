@@ -4,11 +4,15 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   buildLinkedBookingTeamsPayload,
+  calculateAgeFromBirthYear,
   calculateTournamentTeamPrice,
   canCaptainSelfManageCancellation,
+  formatPlayersPerTeamRange,
   isActivePendingReservation,
+  normalizeAndValidateBirthYears,
   sanitizePublicTournament,
   slugifyTournamentTitle,
+  summarizeTournamentAges,
   validateRegistrationInput,
   validateTournamentInput,
 } from "../lib/tournaments.ts";
@@ -27,6 +31,8 @@ describe("Tournament domain & privacy helpers", () => {
     assert.equal(calculateTournamentTeamPrice("per_player", 375, 4), 1500);
     assert.equal(calculateTournamentTeamPrice("per_team", 1400, 3), 1400);
     assert.equal(calculateTournamentTeamPrice("per_team", 1400, 4), 1400);
+    assert.equal(formatPlayersPerTeamRange(4, 4), "4");
+    assert.equal(formatPlayersPerTeamRange(3, 4), "3–4");
   });
 
   it("enforces 48-hour Oslo timezone cancellation cutoff for captains", () => {
@@ -145,6 +151,7 @@ describe("Tournament domain & privacy helpers", () => {
         id: "r1",
         teamName: "Team Ribbe",
         players: 4,
+        playerBirthYears: ["1995", "2008", "2001", "1999"],
         captainName: "Hemmelig Kaptein",
         captainEmail: "kaptein@example.com",
         captainPhone: "99887766",
@@ -182,6 +189,14 @@ describe("Tournament domain & privacy helpers", () => {
 
     const publicDto = sanitizePublicTournament(tournament, regs, nowMs);
     assert.equal(publicDto.confirmedTeamCount, 1);
+    assert.equal(publicDto.bannerImage, null);
+
+    const publicWithBanner = sanitizePublicTournament(
+      { ...tournament, bannerImage: "https://example.com/banner.jpg" },
+      regs,
+      nowMs
+    );
+    assert.equal(publicWithBanner.bannerImage, "https://example.com/banner.jpg");
     assert.equal(publicDto.activeReservedCount, 2);
     assert.equal(publicDto.spotsLeft, 1);
     assert.equal(publicDto.waitlistCount, 1);
@@ -192,6 +207,8 @@ describe("Tournament domain & privacy helpers", () => {
     assert.equal(serialized.includes("kaptein@example.com"), false);
     assert.equal(serialized.includes("99887766"), false);
     assert.equal(serialized.includes("secret-token"), false);
+    assert.equal(serialized.includes("1995"), false);
+    assert.equal(serialized.includes("playerBirthYears"), false);
 
     const hiddenTeamsDto = sanitizePublicTournament(
       { ...tournament, showPublicTeams: false },
@@ -227,7 +244,49 @@ describe("Tournament domain & privacy helpers", () => {
     if (tGood.ok) {
       assert.equal(tGood.data.time, "09:30");
       assert.equal(tGood.data.slug, "2-juledag-cup");
+      assert.equal(tGood.data.bannerImage, null);
     }
+
+    const tOpenNoBanner = validateTournamentInput({
+      title: "2. juledag Cup",
+      description: "Stor turnering",
+      date: "2026-12-26",
+      time: "16:00",
+      status: "open",
+    });
+    assert.equal(tOpenNoBanner.ok, false);
+
+    const tBadBanner = validateTournamentInput({
+      title: "2. juledag Cup",
+      description: "Stor turnering",
+      date: "2026-12-26",
+      time: "16:00",
+      bannerImage: "javascript:alert(1)",
+      status: "draft",
+    });
+    assert.equal(tBadBanner.ok, false);
+
+    const tOpenWithBanner = validateTournamentInput({
+      title: "2. juledag Cup",
+      description: "Stor turnering",
+      date: "2026-12-26",
+      time: "16:00",
+      priceAmount: 375,
+      bannerImage: "https://example.supabase.co/storage/v1/object/public/krsvr-images/tournaments/banner.jpg",
+      status: "open",
+    });
+    assert.equal(tOpenWithBanner.ok, true);
+
+    const tOpenWithRelativeBanner = validateTournamentInput({
+      title: "2. juledag Cup",
+      description: "Stor turnering",
+      date: "2026-12-26",
+      time: "16:00",
+      priceAmount: 375,
+      bannerImage: "/images/turnering-banner.jpg",
+      status: "open",
+    });
+    assert.equal(tOpenWithRelativeBanner.ok, true);
 
     const rBadSize = validateRegistrationInput(
       {
@@ -241,6 +300,109 @@ describe("Tournament domain & privacy helpers", () => {
       { minPlayersPerTeam: 3, maxPlayersPerTeam: 4, allowVipps: true, allowTerminal: true }
     );
     assert.equal(rBadSize.ok, false);
+
+    const rMissingYear = validateRegistrationInput(
+      {
+        teamName: "Neon Phantoms",
+        players: 3,
+        playerNames: ["Ola", "Kari", ""],
+        playerBirthYears: ["2000", "", ""],
+        captainName: "Ola",
+        captainEmail: "ola@example.com",
+        captainPhone: "12345678",
+        acceptedTerms: true,
+      },
+      { minPlayersPerTeam: 3, maxPlayersPerTeam: 4, allowVipps: true, allowTerminal: true }
+    );
+    assert.equal(rMissingYear.ok, false);
+
+    const rValidWithYears = validateRegistrationInput(
+      {
+        teamName: "Neon Phantoms",
+        players: 3,
+        playerNames: ["Ola", "Kari", ""],
+        playerBirthYears: ["2000", "2010", ""],
+        captainName: "Ola",
+        captainEmail: "ola@example.com",
+        captainPhone: "12345678",
+        acceptedTerms: true,
+      },
+      { minPlayersPerTeam: 3, maxPlayersPerTeam: 4, allowVipps: true, allowTerminal: true }
+    );
+    assert.equal(rValidWithYears.ok, true);
+    if (rValidWithYears.ok) {
+      assert.deepEqual(rValidWithYears.data.playerBirthYears, ["2000", "2010", ""]);
+    }
+  });
+
+  it("validates birth years and computes player ages and tournament summary", () => {
+    const okYears = normalizeAndValidateBirthYears(
+      ["1998", 2009, ""],
+      3,
+      ["Ola", "Kari", ""],
+      { requireWhenNamed: true, referenceYear: 2026 }
+    );
+    assert.equal(okYears.ok, true);
+    if (okYears.ok) {
+      assert.deepEqual(okYears.data, ["1998", "2009", ""]);
+    }
+
+    const shortYear = normalizeAndValidateBirthYears(["98"], 1, ["Ola"], {
+      referenceYear: 2026,
+    });
+    assert.equal(shortYear.ok, false);
+
+    const futureYear = normalizeAndValidateBirthYears(["2030"], 1, ["Ola"], {
+      referenceYear: 2026,
+    });
+    assert.equal(futureYear.ok, false);
+
+    const tooOldYear = normalizeAndValidateBirthYears(["1910"], 1, ["Ola"], {
+      referenceYear: 2026,
+    });
+    assert.equal(tooOldYear.ok, false);
+
+    const namedMissingAllowed = normalizeAndValidateBirthYears(
+      [""],
+      1,
+      ["Ola"],
+      { requireWhenNamed: false, referenceYear: 2026 }
+    );
+    assert.equal(namedMissingAllowed.ok, true);
+
+    assert.equal(calculateAgeFromBirthYear("2000", "2026-12-26"), 26);
+    assert.equal(calculateAgeFromBirthYear("2010", 2026), 16);
+    assert.equal(calculateAgeFromBirthYear("99", "2026-12-26"), null);
+    assert.equal(calculateAgeFromBirthYear("", "2026-12-26"), null);
+
+    const summary = summarizeTournamentAges(
+      [
+        { status: "confirmed", playerBirthYears: ["2000", "2010", ""] },
+        { status: "confirmed", playerBirthYears: ["1994"] },
+        { status: "waitlist", playerBirthYears: ["2015"] },
+        { status: "cancelled", playerBirthYears: ["2016"] },
+      ],
+      "2026-12-26"
+    );
+    assert.deepEqual(summary, {
+      count: 3,
+      minAge: 16,
+      maxAge: 32,
+      under18Count: 1,
+      allAdult: false,
+    });
+
+    const allAdultSummary = summarizeTournamentAges(
+      [{ status: "confirmed", playerBirthYears: ["2000", "1998"] }],
+      "2026-12-26"
+    );
+    assert.deepEqual(allAdultSummary, {
+      count: 2,
+      minAge: 26,
+      maxAge: 28,
+      under18Count: 0,
+      allAdult: true,
+    });
   });
 });
 

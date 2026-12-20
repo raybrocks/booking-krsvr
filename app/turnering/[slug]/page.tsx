@@ -19,7 +19,13 @@ export async function generateMetadata({
   const cleanSlug = (slug || '').trim().toLowerCase();
   const t = await prisma.tournament.findUnique({
     where: { slug: cleanSlug },
-    select: { title: true, description: true, status: true, slug: true },
+    select: {
+      title: true,
+      description: true,
+      bannerImage: true,
+      status: true,
+      slug: true,
+    },
   });
 
   if (!t || t.status === 'draft') {
@@ -45,7 +51,29 @@ export async function generateMetadata({
       siteName: 'KRS VR Arena',
       locale: 'nb_NO',
       type: 'website',
+      ...(t.bannerImage
+        ? {
+            images: [
+              {
+                url: t.bannerImage,
+                width: 1200,
+                height: 630,
+                alt: t.title,
+              },
+            ],
+          }
+        : {}),
     },
+    ...(t.bannerImage
+      ? {
+          twitter: {
+            card: 'summary_large_image',
+            title: `${t.title} | KRS VR Arena`,
+            description: t.description.slice(0, 155),
+            images: [t.bannerImage],
+          },
+        }
+      : {}),
   };
 }
 

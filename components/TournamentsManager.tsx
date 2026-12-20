@@ -11,6 +11,7 @@ import {
   Copy,
   Edit3,
   ExternalLink,
+  Image as ImageIcon,
   Loader2,
   Mail,
   Pencil,
@@ -19,6 +20,7 @@ import {
   RefreshCw,
   Trash2,
   Trophy,
+  Upload,
   Users,
   X,
   XCircle,
@@ -30,7 +32,12 @@ import {
   isTacticalArenaExperience,
   TACTICAL_ARENA_EXPERIENCE_ID,
 } from "@/lib/tactical-arena";
-import { slugifyTournamentTitle } from "@/lib/tournaments";
+import {
+  calculateAgeFromBirthYear,
+  formatPlayersPerTeamRange,
+  slugifyTournamentTitle,
+  summarizeTournamentAges,
+} from "@/lib/tournaments";
 
 interface TournamentRegistrationItem {
   id: string;
@@ -38,6 +45,7 @@ interface TournamentRegistrationItem {
   teamName: string;
   players: number;
   playerNames: string[];
+  playerBirthYears?: string[];
   captainName: string;
   captainEmail: string;
   captainPhone: string;
@@ -58,6 +66,7 @@ interface TournamentItem {
   slug: string;
   title: string;
   subtitle: string | null;
+  bannerImage: string | null;
   description: string;
   practicalInfo: string | null;
   date: string;
@@ -174,6 +183,7 @@ export default function TournamentsManager({
   const [editingTournament, setEditingTournament] = useState<TournamentItem | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [savingForm, setSavingForm] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [overlapConflicts, setOverlapConflicts] = useState<DurationConflict[]>([]);
 
   const defaultExperienceId = useMemo(() => {
@@ -185,6 +195,7 @@ export default function TournamentsManager({
     title: "",
     slug: "",
     subtitle: "",
+    bannerImage: "",
     description: "",
     practicalInfo: "",
     date: "2026-12-26",
@@ -210,6 +221,7 @@ export default function TournamentsManager({
     teamName: string;
     players: number;
     playerNames: string[];
+    playerBirthYears: string[];
     captainName: string;
     captainEmail: string;
     captainPhone: string;
@@ -263,6 +275,7 @@ export default function TournamentsManager({
       title: "",
       slug: "",
       subtitle: "3–4 spillere per lag",
+      bannerImage: "",
       description:
         "Meld på laget ditt til en sosial og fartsfylt VR-turnering i Tactical Arena. Alle møter flere lag, og mellom kampene følger dere poengtavlen direkte fra loungen.",
       practicalInfo: "Møt presist 10 minutter før start i Industrigata 12, Kristiansand.",
@@ -293,6 +306,7 @@ export default function TournamentsManager({
       title: t.title,
       slug: t.slug,
       subtitle: t.subtitle || "",
+      bannerImage: t.bannerImage || "",
       description: t.description,
       practicalInfo: t.practicalInfo || "",
       date: t.date,
@@ -357,7 +371,36 @@ export default function TournamentsManager({
     }
   };
 
+  const handleBannerUpload = async (file: File) => {
+    setUploadingBanner(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("pathPrefix", "tournaments");
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        toast.error(data?.error || "Kunne ikke laste opp bannerbilde");
+        return;
+      }
+      setFormState((prev) => ({ ...prev, bannerImage: data.url }));
+      toast.success("Bannerbilde lastet opp!");
+    } catch {
+      toast.error("Nettverksfeil ved opplasting av bannerbilde");
+    } finally {
+      setUploadingBanner(false);
+    }
+  };
+
   const handleQuickStatusChange = async (t: TournamentItem, nextStatus: string) => {
+    if (nextStatus === "open" && !t.bannerImage) {
+      toast.error("Last opp et bannerbilde før du åpner turneringen for påmelding.");
+      openEditModal(t);
+      return;
+    }
     try {
       const res = await fetch(`/api/admin/tournaments/${t.id}`, {
         method: "PUT",
@@ -421,6 +464,10 @@ export default function TournamentsManager({
       teamName: reg.teamName,
       players: reg.players,
       playerNames: Array.from({ length: reg.players }, (_, idx) => reg.playerNames[idx] || ""),
+      playerBirthYears: Array.from(
+        { length: reg.players },
+        (_, idx) => reg.playerBirthYears?.[idx] || ""
+      ),
       captainName: reg.captainName,
       captainEmail: reg.captainEmail,
       captainPhone: reg.captainPhone,
@@ -442,6 +489,7 @@ export default function TournamentsManager({
             teamName: regDraft.teamName,
             players: regDraft.players,
             playerNames: regDraft.playerNames,
+            playerBirthYears: regDraft.playerBirthYears,
             captainName: regDraft.captainName,
             captainEmail: regDraft.captainEmail,
             captainPhone: regDraft.captainPhone,
@@ -661,6 +709,30 @@ export default function TournamentsManager({
             <div className="space-y-5 min-w-0">
               {/* Tournament Header Card */}
               <div className="apple-surface rounded-2xl p-4 sm:p-5 space-y-4">
+                {selectedTournament.bannerImage ? (
+                  <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-zinc-950 aspect-[21/9] max-h-[200px] w-full">
+                    <img
+                      src={selectedTournament.bannerImage}
+                      alt={selectedTournament.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : selectedTournament.status === "draft" ? (
+                  <div className="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-200">
+                    <span className="inline-flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 shrink-0 text-amber-300" />
+                      <span>Mangler bannerbilde – må lastes opp før turneringen kan åpnes.</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(selectedTournament)}
+                      className="apple-press shrink-0 px-2.5 py-1 rounded-lg bg-white/[0.1] hover:bg-white/[0.16] text-white font-medium cursor-pointer"
+                    >
+                      Last opp
+                    </button>
+                  </div>
+                ) : null}
+
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -685,7 +757,11 @@ export default function TournamentsManager({
                     </div>
                     <p className="text-xs text-zinc-400 tabular-nums">
                       {formatDateNo(selectedTournament.date)} · kl. {selectedTournament.time} ({selectedTournament.duration} min) ·{" "}
-                      {selectedTournament.minPlayersPerTeam}–{selectedTournament.maxPlayersPerTeam} spillere/lag ·{" "}
+                      {formatPlayersPerTeamRange(
+                        selectedTournament.minPlayersPerTeam,
+                        selectedTournament.maxPlayersPerTeam
+                      )}{" "}
+                      spillere/lag ·{" "}
                       {selectedTournament.priceAmount.toLocaleString("nb-NO")} kr{" "}
                       {selectedTournament.pricingMode === "per_team" ? "per lag" : "per spiller"}
                     </p>
@@ -843,6 +919,36 @@ export default function TournamentsManager({
                     </div>
                   </div>
                 </div>
+
+                {(() => {
+                  const ageSummary = summarizeTournamentAges(
+                    selectedTournament.registrations || [],
+                    selectedTournament.date
+                  );
+                  if (ageSummary.count === 0) return null;
+                  return (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/[0.03] border border-white/[0.06] px-3 py-2 text-xs">
+                      <span className="text-zinc-400">Alder (bekreftede):</span>
+                      <span className="font-semibold text-white tabular-nums">
+                        {ageSummary.minAge === ageSummary.maxAge
+                          ? `${ageSummary.minAge} år`
+                          : `${ageSummary.minAge}–${ageSummary.maxAge} år`}
+                      </span>
+                      {ageSummary.under18Count > 0 ? (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25 font-medium tabular-nums">
+                          {ageSummary.under18Count} under 18 år
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-medium">
+                          Alle registrerte 18+
+                        </span>
+                      )}
+                      <span className="text-zinc-500 tabular-nums">
+                        ({ageSummary.count} av {selectedTournament.stats.confirmedPlayers} registrert)
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Filter Pills for Registrations */}
@@ -967,16 +1073,33 @@ export default function TournamentsManager({
                             <div className="flex flex-wrap gap-1.5">
                               {Array.from({ length: reg.players }, (_, idx) => {
                                 const name = reg.playerNames?.[idx]?.trim();
+                                const birthYear = reg.playerBirthYears?.[idx]?.trim();
+                                const age = calculateAgeFromBirthYear(
+                                  birthYear,
+                                  selectedTournament.date
+                                );
                                 return (
                                   <span
                                     key={idx}
-                                    className={`px-2.5 py-1 rounded-lg text-xs ${
+                                    title={birthYear ? `Født ${birthYear}` : undefined}
+                                    className={`px-2.5 py-1 rounded-lg text-xs inline-flex items-center gap-1.5 ${
                                       name
                                         ? "bg-white/[0.07] text-zinc-100"
                                         : "bg-white/[0.03] text-zinc-500 italic"
                                     }`}
                                   >
-                                    {name || `Spiller ${idx + 1} (ikke utfylt)`}
+                                    <span>{name || `Spiller ${idx + 1} (ikke utfylt)`}</span>
+                                    {age !== null && (
+                                      <span
+                                        className={`tabular-nums not-italic ${
+                                          age < 18
+                                            ? "text-amber-300 font-medium"
+                                            : "text-zinc-400"
+                                        }`}
+                                      >
+                                        · {age} år
+                                      </span>
+                                    )}
                                   </span>
                                 );
                               })}
@@ -1032,6 +1155,10 @@ export default function TournamentsManager({
                                         { length: nextCnt },
                                         (_, i) => regDraft.playerNames[i] || ""
                                       ),
+                                      playerBirthYears: Array.from(
+                                        { length: nextCnt },
+                                        (_, i) => regDraft.playerBirthYears[i] || ""
+                                      ),
                                     });
                                   }}
                                   className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-base sm:text-sm text-white tabular-nums"
@@ -1039,20 +1166,39 @@ export default function TournamentsManager({
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 gap-2">
                               {regDraft.playerNames.map((pname, idx) => (
-                                <input
-                                  key={idx}
-                                  type="text"
-                                  value={pname}
-                                  placeholder={`Spiller ${idx + 1}`}
-                                  onChange={(e) => {
-                                    const copy = [...regDraft.playerNames];
-                                    copy[idx] = e.target.value;
-                                    setRegDraft({ ...regDraft, playerNames: copy });
-                                  }}
-                                  className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500"
-                                />
+                                <div key={idx} className="flex gap-2">
+                                  <input
+                                    type="text"
+                                    value={pname}
+                                    placeholder={`Spiller ${idx + 1}`}
+                                    onChange={(e) => {
+                                      const copy = [...regDraft.playerNames];
+                                      copy[idx] = e.target.value;
+                                      setRegDraft({ ...regDraft, playerNames: copy });
+                                    }}
+                                    className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500"
+                                  />
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{4}"
+                                    maxLength={4}
+                                    value={regDraft.playerBirthYears[idx] || ""}
+                                    placeholder="Fødselsår"
+                                    aria-label={`Fødselsår spiller ${idx + 1}`}
+                                    onChange={(e) => {
+                                      const digits = e.target.value
+                                        .replace(/\D/g, "")
+                                        .slice(0, 4);
+                                      const copy = [...regDraft.playerBirthYears];
+                                      copy[idx] = digits;
+                                      setRegDraft({ ...regDraft, playerBirthYears: copy });
+                                    }}
+                                    className="w-28 shrink-0 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500 tabular-nums"
+                                  />
+                                </div>
                               ))}
                             </div>
 
@@ -1434,6 +1580,96 @@ export default function TournamentsManager({
                     className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-base sm:text-sm text-white font-mono"
                   />
                 </div>
+              </div>
+
+              {/* Bannerbilde */}
+              <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>
+                      Bannerbilde {formState.status === "open" ? "*" : "(påkrevd ved publisering)"}
+                    </span>
+                  </label>
+                  {formState.bannerImage && (
+                    <button
+                      type="button"
+                      onClick={() => setFormState({ ...formState, bannerImage: "" })}
+                      className="text-[11px] text-zinc-400 hover:text-red-300 cursor-pointer"
+                    >
+                      Fjern bilde
+                    </button>
+                  )}
+                </div>
+
+                {formState.bannerImage ? (
+                  <div className="space-y-2.5">
+                    <div className="relative rounded-xl overflow-hidden border border-white/[0.1] bg-zinc-950 aspect-[16/9] max-h-[220px] w-full">
+                      <img
+                        src={formState.bannerImage}
+                        alt="Forhåndsvisning av bannerbilde"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <label className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-zinc-100 cursor-pointer">
+                      {uploadingBanner ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5 text-zinc-400" />
+                      )}
+                      <span>{uploadingBanner ? "Laster opp..." : "Bytt bilde"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingBanner}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            void handleBannerUpload(file);
+                          }
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 hover:border-white/30 bg-black/40 px-4 py-6 text-center cursor-pointer transition-colors">
+                    {uploadingBanner ? (
+                      <Loader2 className="w-6 h-6 animate-spin text-zinc-300" />
+                    ) : (
+                      <Upload className="w-6 h-6 text-zinc-400" />
+                    )}
+                    <div className="text-xs font-medium text-zinc-200">
+                      {uploadingBanner ? "Laster opp bannerbilde..." : "Klikk for å laste opp bannerbilde"}
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingBanner}
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          void handleBannerUpload(file);
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                )}
+
+                <p className="text-[11px] text-zinc-500">
+                  Anbefalt format: 16:9 / Facebook-arrangement (f.eks. 1920×1005 px). Brukes også som forhåndsvisning ved deling på Facebook.
+                </p>
+
+                <input
+                  type="text"
+                  value={formState.bannerImage}
+                  onChange={(e) => setFormState({ ...formState, bannerImage: e.target.value })}
+                  placeholder="Eller lim inn direkte bilde-URL (https://...)"
+                  className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-base sm:text-sm text-white placeholder:text-zinc-500"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

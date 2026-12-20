@@ -3,7 +3,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, Clock, MapPin, Trophy, Users, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { sanitizePublicTournament } from '@/lib/tournaments';
+import {
+  formatPlayersPerTeamRange,
+  sanitizePublicTournament,
+} from '@/lib/tournaments';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,9 +106,19 @@ export default async function TournamentsOverviewPage() {
                 <Link
                   key={t.id}
                   href={`/turnering/${t.slug}`}
-                  className="group block rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 p-6 sm:p-7 transition-colors"
+                  className="group block rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 overflow-hidden transition-colors"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  {t.bannerImage && (
+                    <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden bg-zinc-950">
+                      <img
+                        src={t.bannerImage}
+                        alt={t.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent" />
+                    </div>
+                  )}
+                  <div className="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -153,7 +166,11 @@ export default async function TournamentsOverviewPage() {
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="w-4 h-4 text-zinc-400" />
-                          {t.minPlayersPerTeam}–{t.maxPlayersPerTeam} spillere per lag
+                          {formatPlayersPerTeamRange(
+                            t.minPlayersPerTeam,
+                            t.maxPlayersPerTeam
+                          )}{' '}
+                          spillere per lag
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="w-4 h-4 text-zinc-400" />

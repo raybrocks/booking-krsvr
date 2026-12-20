@@ -4,6 +4,7 @@ import { requireStaffAuth } from '@/lib/admin-auth';
 import { syncTournamentLinkedBooking } from '@/lib/tournament-service';
 import {
   calculateTournamentTeamPrice,
+  normalizeAndValidateBirthYears,
   TOURNAMENT_STATUSES,
   type TournamentRegistrationStatus,
 } from '@/lib/tournaments';
@@ -145,6 +146,19 @@ export async function PATCH(
       typeof rawNames[idx] === 'string' ? rawNames[idx].trim().slice(0, 60) : ''
     );
 
+    const birthYearsResult = normalizeAndValidateBirthYears(
+      body.playerBirthYears !== undefined
+        ? body.playerBirthYears
+        : reg.playerBirthYears,
+      nextPlayers,
+      nextPlayerNames,
+      { requireWhenNamed: false }
+    );
+    if (!birthYearsResult.ok) {
+      return NextResponse.json({ error: birthYearsResult.error }, { status: 400 });
+    }
+    const nextBirthYears = birthYearsResult.data;
+
     let nextStatus = reg.status as TournamentRegistrationStatus;
     if (typeof body.status === 'string') {
       const candidate = body.status.trim() as TournamentRegistrationStatus;
@@ -182,6 +196,7 @@ export async function PATCH(
         teamName: nextTeamName,
         players: nextPlayers,
         playerNames: nextPlayerNames,
+        playerBirthYears: nextBirthYears,
         captainName:
           typeof body.captainName === 'string' && body.captainName.trim()
             ? body.captainName.trim()

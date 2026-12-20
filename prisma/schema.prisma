@@ -156,6 +156,7 @@ model Tournament {
   slug              String   @unique
   title             String
   subtitle          String?
+  bannerImage       String?
   description       String
   practicalInfo     String?
   date              String
@@ -192,6 +193,7 @@ model TournamentRegistration {
   teamName           String
   players            Int
   playerNames        String[]  @default([])
+  playerBirthYears   String[]  @default([])
   captainName        String
   captainEmail       String
   captainPhone       String
