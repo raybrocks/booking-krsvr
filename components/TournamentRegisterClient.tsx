@@ -221,7 +221,7 @@ export default function TournamentRegisterClient({
                     ? tournament.allowWaitlist
                       ? "Turneringen er full · Venteliste åpen"
                       : "Turneringen er fullbooket"
-                    : `${tournament.spotsLeft} av ${tournament.maxTeams} lagplasser ledig`}
+                    : `Kun ${tournament.spotsLeft} ${tournament.spotsLeft === 1 ? "lagplass" : "lagplasser"} igjen`}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-200">

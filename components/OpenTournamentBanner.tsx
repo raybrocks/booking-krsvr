@@ -69,9 +69,9 @@ export default function OpenTournamentBanner({
 
   const availabilityLabel = tournament.isFull
     ? "Venteliste åpen"
-    : `${tournament.spotsLeft} ${
+    : `Kun ${tournament.spotsLeft} ${
         tournament.spotsLeft === 1 ? "lagplass" : "lagplasser"
-      } ledig`;
+      } igjen`;
 
   return (
     <div className="pt-2 flex justify-center">

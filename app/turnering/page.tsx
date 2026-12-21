@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Calendar, Clock, Crosshair, Trophy, Users, ArrowRight } from 'lucide-react';
+import { Clock, Crosshair, Trophy, Users, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { formatBookingTimeRange } from '@/lib/booking-duration';
 import { TACTICAL_ARENA_EXPERIENCE_ID } from '@/lib/tactical-arena';
@@ -30,10 +30,31 @@ export const metadata: Metadata = {
   },
 };
 
-function formatDateNo(dateStr: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
-  const [y, m, d] = dateStr.split('-');
-  return `${d}.${m}.${y}`;
+const MONTHS_NO = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MAI',
+  'JUN',
+  'JUL',
+  'AUG',
+  'SEP',
+  'OKT',
+  'NOV',
+  'DES',
+];
+
+function getNorwegianDateParts(dateStr: string): { monthShort: string; day: string } {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return { monthShort: '', day: dateStr };
+  }
+  const [, mStr, dStr] = dateStr.split('-');
+  const monthIdx = Math.max(0, Math.min(11, Number(mStr) - 1));
+  return {
+    monthShort: MONTHS_NO[monthIdx] || mStr,
+    day: String(Number(dStr)),
+  };
 }
 
 export default async function TournamentsOverviewPage() {
@@ -70,32 +91,32 @@ export default async function TournamentsOverviewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#08080A] text-white pt-24 pb-24 px-4">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#111114]">
-          {heroGameImage && (
-            <>
-              <img
-                src={heroGameImage}
-                alt="Tactical Arena hos KRS VR Arena"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/75 to-[#111114]/40 sm:bg-gradient-to-r sm:from-[#111114] sm:via-[#111114]/85 sm:to-[#111114]/25" />
-            </>
-          )}
-          <div className="relative p-6 sm:p-10 space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c48fff]">
-              <Crosshair className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>Tactical Arena · Lund, Kristiansand</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-white">
-              Åpne lagturneringer
+    <main className="min-h-screen bg-[#08080A] text-white pb-24">
+      <section className="relative w-full h-[220px] sm:h-[300px] md:h-[340px] overflow-hidden bg-zinc-950 border-b border-white/10">
+        {heroGameImage && (
+          <>
+            <img
+              src={heroGameImage}
+              alt="Tactical Arena hos KRS VR Arena"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-black/35 to-black/25" />
+          </>
+        )}
+        <div className="relative h-full w-full flex items-center justify-center px-4">
+          <div className="rounded-2xl bg-black/60 backdrop-blur-md border border-white/15 px-7 py-4 sm:px-10 sm:py-5 text-center">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[0.06em] uppercase text-white leading-[1.12]">
+              <span className="block">TACTICAL ARENA</span>
+              <span className="block text-[#c48fff] mt-0.5">TURNERINGER</span>
             </h1>
-            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-              Still med eget lag i trådløs Free-Roam VR. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
-            </p>
           </div>
         </div>
+      </section>
+
+      <div className="max-w-4xl mx-auto px-4 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
+        <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
+          Still med eget lag i trådløs Free-Roam VR på Lund i Kristiansand. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
+        </p>
 
         {tournaments.length === 0 ? (
           <div className="rounded-3xl bg-[#111114] border border-white/10 p-8 sm:p-10 text-center space-y-4">
@@ -133,12 +154,27 @@ export default async function TournamentsOverviewPage() {
               const showSubtitle =
                 Boolean(t.subtitle) &&
                 t.subtitle!.trim().toLowerCase() !== playersLabel.toLowerCase();
+              const dateParts = getNorwegianDateParts(t.date);
               return (
                 <Link
                   key={t.id}
                   href={`/turnering/${t.slug}`}
                   className="group block rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 overflow-hidden transition-colors"
                 >
+                  <div className="flex items-center justify-between px-5 py-3 sm:px-6 bg-[#141418] border-b border-white/[0.08]">
+                    <div className="flex flex-col items-center justify-center min-w-[2.5rem] leading-none">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                        {dateParts.monthShort}
+                      </span>
+                      <span className="text-2xl font-bold text-white tabular-nums mt-0.5">
+                        {dateParts.day}
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-zinc-100 tabular-nums">
+                      <Clock className="w-4 h-4 text-[#c48fff]" />
+                      kl. {formatBookingTimeRange(t.time, t.duration)}
+                    </span>
+                  </div>
                   {t.bannerImage && (
                     <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden bg-zinc-950">
                       <img
@@ -167,7 +203,7 @@ export default async function TournamentsOverviewPage() {
                               ? t.allowWaitlist
                                 ? 'Fullt · Venteliste åpen'
                                 : 'Fullbooket'
-                              : `${t.spotsLeft} av ${t.maxTeams} lagplasser ledig`}
+                              : `Kun ${t.spotsLeft} ${t.spotsLeft === 1 ? 'lagplass' : 'lagplasser'} igjen`}
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-200">
                           <Crosshair className="w-3 h-3 text-[#c48fff]" strokeWidth={1.75} />
@@ -191,14 +227,6 @@ export default async function TournamentsOverviewPage() {
                       </p>
 
                       <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-zinc-300 tabular-nums">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="w-4 h-4 text-zinc-400" />
-                          {formatDateNo(t.date)}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="w-4 h-4 text-zinc-400" />
-                          kl. {formatBookingTimeRange(t.time, t.duration)}
-                        </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="w-4 h-4 text-zinc-400" />
                           {playersLabel}
