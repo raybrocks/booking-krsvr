@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "sonner";
 import { ConditionalHeader, ConditionalFooter } from "@/components/LayoutVisibilityWrapper";
 import ScrollToTop from "@/components/ScrollToTop";
-import { Analytics } from "@vercel/analytics/react";
+import VercelAnalytics from "@/components/VercelAnalytics";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -302,7 +302,7 @@ export default async function RootLayout({children}: {children: React.ReactNode}
             }}
           />
           <ScrollToTop />
-          <Analytics />
+          <VercelAnalytics />
       </body>
     </html>
   );
