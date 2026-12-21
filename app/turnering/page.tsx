@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { Clock, Crosshair, Trophy, Users, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { formatBookingTimeRange } from '@/lib/booking-duration';
-import { TACTICAL_ARENA_EXPERIENCE_ID } from '@/lib/tactical-arena';
 import {
   formatPlayersPerTeamRange,
   sanitizePublicTournament,
 } from '@/lib/tournaments';
 import TournamentExpandableDescription from '@/components/TournamentExpandableDescription';
+import TournamentParallaxHero from '@/components/TournamentParallaxHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,38 +81,14 @@ export default async function TournamentsOverviewPage() {
 
   const tournaments = raw.map((t) => sanitizePublicTournament(t, t.registrations));
 
-  let heroGameImage =
-    tournaments.find((t) => t.experiencePicture)?.experiencePicture ?? null;
-  if (!heroGameImage) {
-    const tac = await prisma.experience.findUnique({
-      where: { id: TACTICAL_ARENA_EXPERIENCE_ID },
-      select: { picture: true },
-    });
-    heroGameImage = tac?.picture ?? null;
-  }
-
   return (
     <main className="min-h-screen bg-[#08080A] text-white pb-24">
-      <section className="relative w-full h-[250px] sm:h-[340px] md:h-[380px] overflow-hidden bg-zinc-950">
-        {heroGameImage && (
-          <>
-            <img
-              src={heroGameImage}
-              alt="Tactical Arena hos KRS VR Arena"
-              className="absolute inset-0 w-full h-full object-cover object-[center_20%]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-[#08080A]/55 via-35% to-transparent" />
-          </>
-        )}
-        <div className="relative h-full max-w-4xl mx-auto px-4 pb-4 sm:pb-6 flex items-end">
-          <h1 className="text-3xl sm:text-5xl md:text-[54px] font-semibold tracking-[0.05em] uppercase text-white leading-[1.06] [text-shadow:0_2px_18px_rgba(0,0,0,0.9),0_1px_3px_rgba(0,0,0,0.95)]">
-            <span className="block">TACTICAL ARENA</span>
-            <span className="block text-[#c48fff]">TURNERINGER</span>
-          </h1>
-        </div>
-      </section>
+      <TournamentParallaxHero />
 
-      <div className="max-w-4xl mx-auto px-4 pt-3 sm:pt-4 space-y-6 sm:space-y-8">
+      <div
+        id="turneringer"
+        className="scroll-mt-24 max-w-4xl mx-auto px-4 pt-3 sm:pt-4 space-y-6 sm:space-y-8"
+      >
         <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
           Still med eget lag i trådløs Free-Roam VR på Lund i Kristiansand. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
         </p>
