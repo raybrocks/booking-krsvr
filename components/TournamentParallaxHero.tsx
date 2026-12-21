@@ -2,40 +2,41 @@
 
 import React from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ChevronDown, Crosshair } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 export default function TournamentParallaxHero() {
   const prefersReduced = useReducedMotion();
   const { scrollY } = useScroll();
 
   // Layer 1: Background moves slower downward and scales subtly out
-  const bgY = useTransform(scrollY, [0, 420], [0, 110]);
-  const bgScale = useTransform(scrollY, [0, 420], [1.1, 1.0]);
+  const bgY = useTransform(scrollY, [0, 480], [0, 120]);
+  const bgScale = useTransform(scrollY, [0, 480], [1.1, 1.0]);
 
-  // Layer 3a: Back smoke drifts right and slightly down
-  const backSmokeX = useTransform(scrollY, [0, 420], [-24, 64]);
-  const backSmokeY = useTransform(scrollY, [0, 420], [0, 70]);
-  const backSmokeScale = useTransform(scrollY, [0, 420], [1.08, 1.26]);
+  // Layer 3a: Back circular hollow smoke ring rotates and expands around the clear center
+  const backSmokeScale = useTransform(scrollY, [0, 480], [1.05, 1.48]);
+  const backSmokeRotate = useTransform(scrollY, [0, 480], [0, 18]);
+  const backSmokeOpacity = useTransform(scrollY, [0, 480], [0.85, 0.3]);
 
   // Layer 4a/4b: "TURNERINGER" behind soldier (plus faint outline echo in front)
-  const wordY = useTransform(scrollY, [0, 420], [0, -140]);
-  const wordScale = useTransform(scrollY, [0, 420], [1, 0.88]);
-  const wordOpacity = useTransform(scrollY, [0, 360], [1, 0.2]);
+  const wordY = useTransform(scrollY, [0, 480], [0, -140]);
+  const wordScale = useTransform(scrollY, [0, 480], [1, 0.88]);
+  const wordOpacity = useTransform(scrollY, [0, 380], [1, 0.2]);
 
-  // Layer 2: Soldier comes closer toward camera on scroll
-  const soldierY = useTransform(scrollY, [0, 420], [0, -32]);
-  const soldierScale = useTransform(scrollY, [0, 420], [1.0, 1.22]);
+  // Layer 2: Soldier comes closer toward camera through the clear smoke center
+  const soldierY = useTransform(scrollY, [0, 480], [0, -32]);
+  const soldierScale = useTransform(scrollY, [0, 480], [1.0, 1.22]);
 
-  // Layer 3b: Front smoke drifts left and rises
-  const frontSmokeX = useTransform(scrollY, [0, 420], [28, -68]);
-  const frontSmokeY = useTransform(scrollY, [0, 420], [16, -80]);
+  // Layer 3b: Front circular hollow smoke ring counter-rotates and expands
+  const frontSmokeScale = useTransform(scrollY, [0, 480], [1.12, 1.62]);
+  const frontSmokeRotate = useTransform(scrollY, [0, 480], [0, -22]);
+  const frontSmokeOpacity = useTransform(scrollY, [0, 480], [0.6, 0.15]);
 
   // Foreground title & scroll hint
-  const titleY = useTransform(scrollY, [0, 420], [0, -70]);
+  const titleY = useTransform(scrollY, [0, 480], [0, -70]);
   const hintOpacity = useTransform(scrollY, [0, 90], [1, 0]);
 
   return (
-    <section className="relative w-full h-[76svh] sm:h-[82svh] min-h-[480px] max-h-[820px] overflow-hidden bg-[#08080A]">
+    <section className="relative w-full h-[calc(100svh-76px)] sm:h-[calc(100svh-88px)] min-h-[580px] overflow-hidden bg-[#08080A]">
       {/* Layer 1: Clean diagonal split background (soldier removed) */}
       <motion.div
         style={prefersReduced ? undefined : { y: bgY, scale: bgScale }}
@@ -50,22 +51,30 @@ export default function TournamentParallaxHero() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-[#08080A]/50" />
       </motion.div>
 
-      {/* Layer 3a: Atmospheric back smoke */}
-      <motion.div
+      {/* Layer 3a: Back circular hollow smoke ring */}
+      <div
         aria-hidden="true"
-        style={
-          prefersReduced
-            ? undefined
-            : { x: backSmokeX, y: backSmokeY, scale: backSmokeScale }
-        }
-        className="absolute inset-0 z-10 pointer-events-none mix-blend-screen opacity-75 will-change-transform"
+        className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden"
       >
-        <img
-          src="/images/tactical-hero-smoke.jpg"
-          alt=""
-          className="w-full h-full object-cover object-center"
-        />
-      </motion.div>
+        <motion.div
+          style={
+            prefersReduced
+              ? { opacity: 0.75 }
+              : {
+                  scale: backSmokeScale,
+                  rotate: backSmokeRotate,
+                  opacity: backSmokeOpacity,
+                }
+          }
+          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[4%] mix-blend-screen will-change-transform"
+        >
+          <img
+            src="/images/tactical-hero-smoke.jpg"
+            alt=""
+            className="w-full h-full object-contain"
+          />
+        </motion.div>
+      </div>
 
       {/* Layer 4a: Huge "TURNERINGER" behind soldier's helmet and shoulder */}
       <motion.div
@@ -75,7 +84,7 @@ export default function TournamentParallaxHero() {
             ? undefined
             : { y: wordY, scale: wordScale, opacity: wordOpacity }
         }
-        className="absolute inset-x-0 bottom-[260px] sm:bottom-[44%] md:bottom-[50%] z-20 flex justify-center px-2 pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[292px] sm:bottom-[44%] md:bottom-[50%] z-20 flex justify-center px-2 pointer-events-none will-change-transform"
       >
         <span className="block text-[11.2vw] sm:text-[10.8vw] lg:text-[134px] font-bold tracking-[0.04em] uppercase text-white/95 leading-none select-none whitespace-nowrap [text-shadow:0_8px_32px_rgba(0,0,0,0.45)]">
           TURNERINGER
@@ -85,7 +94,7 @@ export default function TournamentParallaxHero() {
       {/* Layer 2: Cutout soldier (comes forward on scroll) */}
       <motion.div
         style={prefersReduced ? undefined : { y: soldierY, scale: soldierScale }}
-        className="absolute inset-x-0 bottom-[11%] sm:bottom-0 z-30 flex justify-center items-end pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[96px] sm:bottom-0 z-30 flex justify-center items-end pointer-events-none will-change-transform"
       >
         <img
           src="/images/tactical-hero-soldier.png"
@@ -102,25 +111,37 @@ export default function TournamentParallaxHero() {
             ? undefined
             : { y: wordY, scale: wordScale, opacity: wordOpacity }
         }
-        className="absolute inset-x-0 bottom-[260px] sm:bottom-[44%] md:bottom-[50%] z-[35] flex justify-center px-2 pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[292px] sm:bottom-[44%] md:bottom-[50%] z-[35] flex justify-center px-2 pointer-events-none will-change-transform"
       >
         <span className="block text-[11.2vw] sm:text-[10.8vw] lg:text-[134px] font-bold tracking-[0.04em] uppercase text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.36)] leading-none select-none whitespace-nowrap">
           TURNERINGER
         </span>
       </motion.div>
 
-      {/* Layer 3b: Foreground drifting smoke + seamless bottom blend */}
-      <motion.div
+      {/* Layer 3b: Front circular hollow smoke ring (counter-rotating) */}
+      <div
         aria-hidden="true"
-        style={prefersReduced ? undefined : { x: frontSmokeX, y: frontSmokeY }}
-        className="absolute inset-x-0 bottom-0 h-[60%] z-40 pointer-events-none mix-blend-screen opacity-60 will-change-transform"
+        className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none overflow-hidden"
       >
-        <img
-          src="/images/tactical-hero-smoke.jpg"
-          alt=""
-          className="w-full h-full object-cover object-bottom scale-x-[-1]"
-        />
-      </motion.div>
+        <motion.div
+          style={
+            prefersReduced
+              ? { opacity: 0.45 }
+              : {
+                  scale: frontSmokeScale,
+                  rotate: frontSmokeRotate,
+                  opacity: frontSmokeOpacity,
+                }
+          }
+          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[6%] mix-blend-screen will-change-transform"
+        >
+          <img
+            src="/images/tactical-hero-smoke.jpg"
+            alt=""
+            className="w-full h-full object-contain scale-x-[-1]"
+          />
+        </motion.div>
+      </div>
 
       <div
         aria-hidden="true"
@@ -130,15 +151,11 @@ export default function TournamentParallaxHero() {
       {/* Layer 4c: Foreground title & scroll hint */}
       <motion.div
         style={prefersReduced ? undefined : { y: titleY }}
-        className="relative z-50 h-full max-w-4xl mx-auto px-4 pb-6 sm:pb-9 flex flex-col justify-end items-center text-center will-change-transform"
+        className="relative z-50 h-full max-w-4xl mx-auto px-4 pb-8 sm:pb-10 flex flex-col justify-end items-center text-center will-change-transform"
       >
-        <h1 className="inline-flex items-center gap-2 sm:gap-3 text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[0.12em] uppercase text-[#c48fff] [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_1px_4px_rgba(0,0,0,1)]">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[0.14em] uppercase text-[#c48fff] [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_1px_4px_rgba(0,0,0,1)]">
           <span className="sr-only">TURNERINGER – </span>
-          <Crosshair
-            className="w-5 h-5 sm:w-7 sm:h-7 text-[#c48fff] shrink-0"
-            strokeWidth={1.85}
-          />
-          <span>TACTICAL ARENA</span>
+          TACTICAL ARENA
         </h1>
 
         <motion.a
