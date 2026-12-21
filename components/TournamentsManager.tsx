@@ -27,7 +27,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DurationPicker from "./DurationPicker";
-import type { DurationConflict } from "@/lib/booking-duration";
+import {
+  formatBookingTimeRange,
+  type DurationConflict,
+} from "@/lib/booking-duration";
 import {
   isTacticalArenaExperience,
   TACTICAL_ARENA_EXPERIENCE_ID,
@@ -756,7 +759,12 @@ export default function TournamentsManager({
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400 tabular-nums">
-                      {formatDateNo(selectedTournament.date)} · kl. {selectedTournament.time} ({selectedTournament.duration} min) ·{" "}
+                      {formatDateNo(selectedTournament.date)} · kl.{" "}
+                      {formatBookingTimeRange(
+                        selectedTournament.time,
+                        selectedTournament.duration
+                      )}{" "}
+                      ·{" "}
                       {formatPlayersPerTeamRange(
                         selectedTournament.minPlayersPerTeam,
                         selectedTournament.maxPlayersPerTeam

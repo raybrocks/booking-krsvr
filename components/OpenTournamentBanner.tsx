@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, Crosshair } from "lucide-react";
+import { formatBookingTimeRange } from "@/lib/booking-duration";
 
 interface PublicTournamentSummary {
   id: string;
@@ -79,17 +80,25 @@ export default function OpenTournamentBanner({
         className="group inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-[#9C39FF]/35 bg-[#111114]/90 hover:bg-[#17171d] hover:border-[#9C39FF]/60 px-4 py-2 text-xs sm:text-sm text-zinc-200 transition-colors"
       >
         <span className="inline-flex items-center gap-1.5 text-[#c78cff] font-medium">
-          <Trophy className="w-3.5 h-3.5" />
-          Åpen turnering
+          <Crosshair className="w-3.5 h-3.5" strokeWidth={1.75} />
+          {count > 1 ? "Tactical Arena" : "Åpen lagturnering"}
         </span>
         <span className="text-zinc-600 hidden sm:inline">•</span>
-        <span className="font-medium text-white">
-          {tournament.title} ({formatDateNb(tournament.date)} kl.{" "}
-          {tournament.time})
-        </span>
-        <span className="text-zinc-400">— {availabilityLabel}</span>
-        <span className="inline-flex items-center gap-1 text-[#c78cff] group-hover:translate-x-0.5 transition-transform font-medium">
-          Meld på lag
+        {count > 1 ? (
+          <span className="font-medium text-white">
+            {count} åpne lagturneringer
+          </span>
+        ) : (
+          <>
+            <span className="font-medium text-white">
+              {tournament.title} ({formatDateNb(tournament.date)} kl.{" "}
+              {formatBookingTimeRange(tournament.time, tournament.duration)})
+            </span>
+            <span className="text-zinc-400">— {availabilityLabel}</span>
+          </>
+        )}
+        <span className="inline-flex items-center gap-1 text-[#c78cff] motion-safe:group-hover:translate-x-0.5 motion-safe:transition-transform font-medium">
+          {count > 1 ? "Se turneringer" : "Meld på lag"}
           <ArrowRight className="w-3.5 h-3.5" />
         </span>
       </Link>

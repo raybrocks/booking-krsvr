@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { formatBookingTimeRange } from "@/lib/booking-duration";
 import {
   ArrowLeft,
   Calendar,
@@ -145,7 +146,7 @@ function TournamentReceiptContent() {
                   <Clock className="w-4 h-4" /> Tidspunkt
                 </span>
                 <span className="font-medium">
-                  kl. {reg.tournament.time} ({reg.tournament.duration} min)
+                  kl. {formatBookingTimeRange(reg.tournament.time, reg.tournament.duration)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">

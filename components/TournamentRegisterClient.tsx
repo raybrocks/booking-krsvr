@@ -4,9 +4,11 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   Clock,
+  Crosshair,
   Loader2,
   MapPin,
   ShieldCheck,
@@ -14,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatBookingTimeRange } from "@/lib/booking-duration";
 import {
   calculateTournamentTeamPrice,
   formatPlayersPerTeamRange,
@@ -166,6 +169,13 @@ export default function TournamentRegisterClient({
 
   const isOpen = tournament.status === "open";
   const canRegister = isOpen && (!tournament.isFull || tournament.allowWaitlist);
+  const playersRangeLabel = `${formatPlayersPerTeamRange(
+    tournament.minPlayersPerTeam,
+    tournament.maxPlayersPerTeam
+  )} spillere per lag`;
+  const showSubtitle =
+    Boolean(tournament.subtitle) &&
+    tournament.subtitle!.trim().toLowerCase() !== playersRangeLabel.toLowerCase();
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
@@ -214,8 +224,9 @@ export default function TournamentRegisterClient({
                     : `${tournament.spotsLeft} av ${tournament.maxTeams} lagplasser ledig`}
             </span>
           </span>
-          <span className="px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-300">
-            {tournament.experienceName}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-200">
+            <Crosshair className="w-3.5 h-3.5 text-[#c48fff]" strokeWidth={1.75} />
+            <span>{tournament.experienceName}</span>
           </span>
           {tournament.ageLimit && (
             <span className="px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-300">
@@ -227,7 +238,7 @@ export default function TournamentRegisterClient({
         <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-white">
           {tournament.title}
         </h1>
-        {tournament.subtitle && (
+        {showSubtitle && (
           <p className="text-base text-zinc-300">{tournament.subtitle}</p>
         )}
 
@@ -238,15 +249,11 @@ export default function TournamentRegisterClient({
           </span>
           <span className="inline-flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#c48fff]" />
-            kl. {tournament.time} ({tournament.duration} min)
+            kl. {formatBookingTimeRange(tournament.time, tournament.duration)}
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="w-4 h-4 text-[#c48fff]" />
-            {formatPlayersPerTeamRange(
-              tournament.minPlayersPerTeam,
-              tournament.maxPlayersPerTeam
-            )}{" "}
-            spillere per lag
+            {playersRangeLabel}
           </span>
           <span className="inline-flex items-center gap-2">
             <MapPin className="w-4 h-4 text-[#c48fff]" />
@@ -601,6 +608,35 @@ export default function TournamentRegisterClient({
               <span>Møt presist for å ikke miste spilletid.</span>
             </div>
           </div>
+
+          {tournament.experiencePicture && (
+            <div className="rounded-3xl bg-[#111114] border border-white/10 overflow-hidden">
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-950">
+                <img
+                  src={tournament.experiencePicture}
+                  alt={tournament.experienceName}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/20 to-transparent" />
+              </div>
+              <div className="p-5 space-y-2.5">
+                <div className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+                  <Crosshair className="w-4 h-4 text-[#c48fff]" strokeWidth={1.75} />
+                  <span>{tournament.experienceName}</span>
+                </div>
+                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  Trådløs Free-Roam lagkamp på 143 kvm spillflate der hele laget beveger seg fritt, tar dekning og samarbeider direkte mot motstanderlaget.
+                </p>
+                <Link
+                  href="/vr-opplevelser/action-strategi/tactical-arena"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#c48fff] hover:text-white transition-colors"
+                >
+                  <span>Les mer om Tactical Arena</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
 
           {tournament.showPublicTeams && (
             <div className="rounded-3xl bg-[#111114] border border-white/10 p-6 space-y-3">

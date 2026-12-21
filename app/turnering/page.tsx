@@ -1,8 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Calendar, Clock, MapPin, Trophy, Users, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, Crosshair, Trophy, Users, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { formatBookingTimeRange } from '@/lib/booking-duration';
+import { TACTICAL_ARENA_EXPERIENCE_ID } from '@/lib/tactical-arena';
 import {
   formatPlayersPerTeamRange,
   sanitizePublicTournament,
@@ -40,7 +42,7 @@ export default async function TournamentsOverviewPage() {
       status: { in: ['open', 'closed'] },
     },
     include: {
-      experience: { select: { id: true, name: true, nameEn: true } },
+      experience: { select: { id: true, name: true, nameEn: true, picture: true } },
       registrations: {
         where: { status: { in: ['confirmed', 'pending_payment', 'waitlist'] } },
         select: {
@@ -57,20 +59,42 @@ export default async function TournamentsOverviewPage() {
 
   const tournaments = raw.map((t) => sanitizePublicTournament(t, t.registrations));
 
+  let heroGameImage =
+    tournaments.find((t) => t.experiencePicture)?.experiencePicture ?? null;
+  if (!heroGameImage) {
+    const tac = await prisma.experience.findUnique({
+      where: { id: TACTICAL_ARENA_EXPERIENCE_ID },
+      select: { picture: true },
+    });
+    heroGameImage = tac?.picture ?? null;
+  }
+
   return (
     <main className="min-h-screen bg-[#08080A] text-white pt-24 pb-24 px-4">
-      <div className="max-w-4xl mx-auto space-y-10">
-        <div className="space-y-3 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs font-medium text-zinc-200">
-            <Trophy className="w-3.5 h-3.5 text-[#c48fff]" />
-            <span>KRS VR Arena · Turneringer</span>
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-white">
-            Åpne VR-turneringer
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-400 max-w-2xl mx-auto">
-            Samle venner, familie eller kolleger og meld på eget lag til våre åpne turneringer på Lund i Kristiansand.
-          </p>
+      <div className="max-w-4xl mx-auto space-y-8">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#111114]">
+          {heroGameImage && (
+            <>
+              <img
+                src={heroGameImage}
+                alt="Tactical Arena hos KRS VR Arena"
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/75 to-[#111114]/40 sm:bg-gradient-to-r sm:from-[#111114] sm:via-[#111114]/85 sm:to-[#111114]/25" />
+            </>
+          )}
+          <div className="relative p-6 sm:p-10 space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c48fff]">
+              <Crosshair className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Tactical Arena · Lund, Kristiansand</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-white">
+              Åpne lagturneringer
+            </h1>
+            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+              Still med eget lag i trådløs Free-Roam VR. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
+            </p>
+          </div>
         </div>
 
         {tournaments.length === 0 ? (
@@ -102,6 +126,13 @@ export default async function TournamentsOverviewPage() {
           <div className="grid grid-cols-1 gap-5">
             {tournaments.map((t) => {
               const isOpen = t.status === 'open';
+              const playersLabel = `${formatPlayersPerTeamRange(
+                t.minPlayersPerTeam,
+                t.maxPlayersPerTeam
+              )} spillere per lag`;
+              const showSubtitle =
+                Boolean(t.subtitle) &&
+                t.subtitle!.trim().toLowerCase() !== playersLabel.toLowerCase();
               return (
                 <Link
                   key={t.id}
@@ -113,7 +144,7 @@ export default async function TournamentsOverviewPage() {
                       <img
                         src={t.bannerImage}
                         alt={t.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        className="w-full h-full object-cover motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform motion-safe:duration-300"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent" />
                     </div>
@@ -138,6 +169,10 @@ export default async function TournamentsOverviewPage() {
                                 : 'Fullbooket'
                               : `${t.spotsLeft} av ${t.maxTeams} lagplasser ledig`}
                         </span>
+                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-200">
+                          <Crosshair className="w-3 h-3 text-[#c48fff]" strokeWidth={1.75} />
+                          <span>{t.experienceName}</span>
+                        </span>
                         {t.ageLimit && (
                           <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-300">
                             Aldersgrense {t.ageLimit}
@@ -148,7 +183,7 @@ export default async function TournamentsOverviewPage() {
                       <h2 className="text-2xl font-medium text-white group-hover:text-[#c48fff] transition-colors">
                         {t.title}
                       </h2>
-                      {t.subtitle && (
+                      {showSubtitle && (
                         <p className="text-sm text-zinc-300">{t.subtitle}</p>
                       )}
                       <p className="text-sm text-zinc-400 line-clamp-2 max-w-2xl">
@@ -162,19 +197,11 @@ export default async function TournamentsOverviewPage() {
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Clock className="w-4 h-4 text-zinc-400" />
-                          kl. {t.time} ({t.duration} min)
+                          kl. {formatBookingTimeRange(t.time, t.duration)}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="w-4 h-4 text-zinc-400" />
-                          {formatPlayersPerTeamRange(
-                            t.minPlayersPerTeam,
-                            t.maxPlayersPerTeam
-                          )}{' '}
-                          spillere per lag
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4 text-zinc-400" />
-                          Lund, Kristiansand
+                          {playersLabel}
                         </span>
                       </div>
                     </div>
@@ -188,8 +215,8 @@ export default async function TournamentsOverviewPage() {
                           {t.pricingMode === 'per_team' ? 'per lag' : 'per spiller'}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9C39FF] group-hover:bg-[#8b32e6] text-white text-xs sm:text-sm font-medium transition-colors">
-                        <span>{isOpen ? 'Se info & meld på lag' : 'Se detaljer'}</span>
+                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9C39FF] group-hover:bg-[#8b32e6] text-white text-xs sm:text-sm font-medium transition-colors active:scale-[0.96]">
+                        <span>{isOpen ? 'Meld på lag' : 'Se detaljer'}</span>
                         <ArrowRight className="w-4 h-4" />
                       </span>
                     </div>

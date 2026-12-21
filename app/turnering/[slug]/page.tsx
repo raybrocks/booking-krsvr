@@ -88,7 +88,7 @@ export default async function TournamentDetailPage({
   const tournament = await prisma.tournament.findUnique({
     where: { slug: cleanSlug },
     include: {
-      experience: { select: { id: true, name: true, nameEn: true } },
+      experience: { select: { id: true, name: true, nameEn: true, picture: true } },
       registrations: {
         where: { status: { in: ['confirmed', 'pending_payment', 'waitlist'] } },
         select: {

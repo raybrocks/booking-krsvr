@@ -133,7 +133,7 @@ export default function DutchLandingPage() {
   const experiences = [
     {
       title: "Familiepakket Kinderen (8–12 jaar)",
-      badge: "Ideaal voor gezinnen · 2–10 spelers",
+      badge: "Ideaal voor gezinnen · 2–6 spelers",
       description:
         "Veilige, fantasierijke en coöperatieve spellen waarin kinderen en ouders samen opdrachten oplossen. Inclusief rustige begeleiding door onze Engelstalige gamemaster en 30 minuten in de lounge.",
       image: "/images/vr-familiepakke-8-12-aar.jpg",

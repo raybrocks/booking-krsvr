@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Heading, Text, Section, Link, Button } from '@react-email/components';
+import { formatBookingTimeRange } from '@/lib/booking-duration';
 import { EmailLayout } from './EmailLayout';
 
 export interface TournamentRegistrationEmailProps {
@@ -90,7 +91,7 @@ export const TournamentRegistrationEmail: React.FC<TournamentRegistrationEmailPr
           <strong>Dato:</strong> {date}
         </Text>
         <Text style={detailRowStyle}>
-          <strong>Tidspunkt:</strong> kl. {time} ({duration} min)
+          <strong>Tidspunkt:</strong> kl. {formatBookingTimeRange(time, duration)}
         </Text>
         <Text style={detailRowStyle}>
           <strong>Lagnavn:</strong> {teamName}

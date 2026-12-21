@@ -52,7 +52,12 @@ export interface TournamentLike {
   allowWaitlist: boolean;
   status: string;
   bookingId?: string | null;
-  experience?: { id?: string; name?: string | null; nameEn?: string | null } | null;
+  experience?: {
+    id?: string;
+    name?: string | null;
+    nameEn?: string | null;
+    picture?: string | null;
+  } | null;
 }
 
 export interface TournamentRegistrationLike {
@@ -95,6 +100,7 @@ export interface PublicTournamentSummary {
   duration: number;
   experienceId: string;
   experienceName: string;
+  experiencePicture: string | null;
   ageLimit: string | null;
   minPlayersPerTeam: number;
   maxPlayersPerTeam: number;
@@ -346,6 +352,7 @@ export function sanitizePublicTournament(
     duration: Number(tournament.duration) || 180,
     experienceId: tournament.experienceId,
     experienceName: tournament.experience?.name || "Tactical Arena",
+    experiencePicture: tournament.experience?.picture ?? null,
     ageLimit: tournament.ageLimit ?? null,
     minPlayersPerTeam: Number(tournament.minPlayersPerTeam) || 3,
     maxPlayersPerTeam: Number(tournament.maxPlayersPerTeam) || 4,

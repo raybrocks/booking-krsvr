@@ -144,7 +144,7 @@ export default function GermanLandingPage() {
     },
     {
       title: "Familienpaket Jugend (ab 12 Jahren)",
-      badge: "Teenager & Eltern · 2–10 Spieler",
+      badge: "Teenager & Eltern · 2–6 Spieler",
       description:
         "Mehr Action, Bogenschießen gegen Trolle & Drachen (Elven Arrows) sowie spannende Team-Herausforderungen für Familien mit Teenagern.",
       image: "/images/vr-familiepakke-ungdom-12pluss.jpg",

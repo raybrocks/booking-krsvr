@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { formatBookingTimeRange } from "@/lib/booking-duration";
 import { formatPlayersPerTeamRange } from "@/lib/tournaments";
 import {
   AlertCircle,
@@ -329,7 +330,7 @@ export default function TournamentManageClient() {
               </div>
               <div className="flex sm:justify-end items-center gap-1.5">
                 <Clock className="w-4 h-4 text-zinc-400" />
-                kl. {tournament.time} ({tournament.duration} min)
+                kl. {formatBookingTimeRange(tournament.time, tournament.duration)}
               </div>
             </div>
           </div>
