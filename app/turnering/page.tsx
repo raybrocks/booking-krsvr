@@ -10,6 +10,12 @@ import {
 } from '@/lib/tournaments';
 import TournamentExpandableDescription from '@/components/TournamentExpandableDescription';
 import TournamentParallaxHero from '@/components/TournamentParallaxHero';
+import {
+  TournamentBannerParallax,
+  TournamentCardReveal,
+  TournamentDateBadgeReveal,
+  TournamentIntroReveal,
+} from '@/components/TournamentScrollReveal';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,18 +86,25 @@ export default async function TournamentsOverviewPage() {
   });
 
   const tournaments = raw.map((t) => sanitizePublicTournament(t, t.registrations));
+  const secondaryHeroImage =
+    tournaments.find((t) => t.bannerImage && t.bannerImage.includes('IMG_7296'))
+      ?.bannerImage ??
+    tournaments.find((t) => t.bannerImage)?.bannerImage ??
+    '/images/vr-vennegjeng.jpg';
 
   return (
     <main className="min-h-screen bg-[#08080A] text-white pb-24">
-      <TournamentParallaxHero />
+      <TournamentParallaxHero secondaryImage={secondaryHeroImage} />
 
       <div
         id="turneringer"
-        className="scroll-mt-24 max-w-4xl mx-auto px-4 pt-3 sm:pt-4 space-y-6 sm:space-y-8"
+        className="scroll-mt-24 max-w-4xl mx-auto px-4 pt-10 sm:pt-14 space-y-6 sm:space-y-8"
       >
-        <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
-          Still med eget lag i trådløs Free-Roam VR på Lund i Kristiansand. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
-        </p>
+        <TournamentIntroReveal>
+          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
+            Still med eget lag i trådløs Free-Roam VR på Lund i Kristiansand. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
+          </p>
+        </TournamentIntroReveal>
 
         {tournaments.length === 0 ? (
           <div className="rounded-3xl bg-[#111114] border border-white/10 p-8 sm:p-10 text-center space-y-4">
@@ -137,20 +150,22 @@ export default async function TournamentsOverviewPage() {
                 t.subtitle!.trim().toLowerCase() !== playersLabel.toLowerCase();
               const dateParts = getNorwegianDateParts(t.date);
               return (
+                <TournamentCardReveal key={t.id}>
                 <article
-                  key={t.id}
                   className="group rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 overflow-hidden transition-colors"
                 >
                   <Link href={`/turnering/${t.slug}`} className="block">
                     <div className="flex items-center justify-between px-5 py-3 sm:px-6 bg-[#141418] border-b border-white/[0.08]">
-                      <div className="flex flex-col items-center justify-center min-w-[2.5rem] leading-none">
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                          {dateParts.monthShort}
-                        </span>
-                        <span className="text-2xl font-bold text-white tabular-nums mt-0.5">
-                          {dateParts.day}
-                        </span>
-                      </div>
+                      <TournamentDateBadgeReveal>
+                        <div className="flex flex-col items-center justify-center min-w-[2.5rem] leading-none">
+                          <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                            {dateParts.monthShort}
+                          </span>
+                          <span className="text-2xl font-bold text-white tabular-nums mt-0.5">
+                            {dateParts.day}
+                          </span>
+                        </div>
+                      </TournamentDateBadgeReveal>
                       <span className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-zinc-100 tabular-nums">
                         <Clock className="w-4 h-4 text-[#c48fff]" />
                         kl. {formatBookingTimeRange(t.time, t.duration)}
@@ -158,12 +173,14 @@ export default async function TournamentsOverviewPage() {
                     </div>
                     {t.bannerImage && (
                       <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden bg-zinc-950">
-                        <img
-                          src={t.bannerImage}
-                          alt={t.title}
-                          className="w-full h-full object-cover motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform motion-safe:duration-300"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent" />
+                        <TournamentBannerParallax className="w-full h-full">
+                          <img
+                            src={t.bannerImage}
+                            alt={t.title}
+                            className="w-full h-full object-cover motion-safe:group-hover:scale-[1.03] motion-safe:transition-transform motion-safe:duration-300"
+                          />
+                        </TournamentBannerParallax>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent pointer-events-none" />
                       </div>
                     )}
                   </Link>
@@ -246,6 +263,7 @@ export default async function TournamentsOverviewPage() {
                     </div>
                   </div>
                 </article>
+                </TournamentCardReveal>
               );
             })}
           </div>
