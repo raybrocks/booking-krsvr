@@ -153,7 +153,7 @@ export default function TournamentParallaxHero() {
         style={prefersReduced ? undefined : { y: titleY }}
         className="relative z-50 h-full max-w-4xl mx-auto px-4 pb-8 sm:pb-10 flex flex-col justify-end items-center text-center will-change-transform"
       >
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[0.14em] uppercase text-[#c48fff] [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_1px_4px_rgba(0,0,0,1)]">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-[0.14em] uppercase text-[#c48fff]">
           <span className="sr-only">TURNERINGER – </span>
           TACTICAL ARENA
         </h1>
