@@ -173,6 +173,12 @@ export default function TournamentRegisterClient({
     tournament.minPlayersPerTeam,
     tournament.maxPlayersPerTeam
   )} spillere per lag`;
+  const vsBadge =
+    tournament.minPlayersPerTeam === tournament.maxPlayersPerTeam &&
+    tournament.minPlayersPerTeam >= 1 &&
+    tournament.minPlayersPerTeam <= 5
+      ? `${tournament.minPlayersPerTeam} vs ${tournament.minPlayersPerTeam}`
+      : null;
   const showSubtitle =
     Boolean(tournament.subtitle) &&
     tournament.subtitle!.trim().toLowerCase() !== playersRangeLabel.toLowerCase();
@@ -231,6 +237,12 @@ export default function TournamentRegisterClient({
           {tournament.ageLimit && (
             <span className="px-3 py-1 rounded-full bg-white/[0.06] text-xs text-zinc-300">
               Aldersgrense {tournament.ageLimit}
+            </span>
+          )}
+          {vsBadge && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.08] text-xs font-medium text-zinc-100 tabular-nums">
+              <Users className="w-3.5 h-3.5 text-[#c48fff]" />
+              <span>{vsBadge}</span>
             </span>
           )}
         </div>

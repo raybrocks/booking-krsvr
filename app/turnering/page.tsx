@@ -9,6 +9,7 @@ import {
   formatPlayersPerTeamRange,
   sanitizePublicTournament,
 } from '@/lib/tournaments';
+import TournamentExpandableDescription from '@/components/TournamentExpandableDescription';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,28 +93,26 @@ export default async function TournamentsOverviewPage() {
 
   return (
     <main className="min-h-screen bg-[#08080A] text-white pb-24">
-      <section className="relative w-full h-[220px] sm:h-[300px] md:h-[340px] overflow-hidden bg-zinc-950 border-b border-white/10">
+      <section className="relative w-full h-[250px] sm:h-[340px] md:h-[380px] overflow-hidden bg-zinc-950">
         {heroGameImage && (
           <>
             <img
               src={heroGameImage}
               alt="Tactical Arena hos KRS VR Arena"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0 w-full h-full object-cover object-[center_20%]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-black/35 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-[#08080A]/55 via-35% to-transparent" />
           </>
         )}
-        <div className="relative h-full w-full flex items-center justify-center px-4">
-          <div className="rounded-2xl bg-black/60 backdrop-blur-md border border-white/15 px-7 py-4 sm:px-10 sm:py-5 text-center">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[0.06em] uppercase text-white leading-[1.12]">
-              <span className="block">TACTICAL ARENA</span>
-              <span className="block text-[#c48fff] mt-0.5">TURNERINGER</span>
-            </h1>
-          </div>
+        <div className="relative h-full max-w-4xl mx-auto px-4 pb-4 sm:pb-6 flex items-end">
+          <h1 className="text-3xl sm:text-5xl md:text-[54px] font-semibold tracking-[0.05em] uppercase text-white leading-[1.06] [text-shadow:0_2px_18px_rgba(0,0,0,0.9),0_1px_3px_rgba(0,0,0,0.95)]">
+            <span className="block">TACTICAL ARENA</span>
+            <span className="block text-[#c48fff]">TURNERINGER</span>
+          </h1>
         </div>
       </section>
 
-      <div className="max-w-4xl mx-auto px-4 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
+      <div className="max-w-4xl mx-auto px-4 pt-3 sm:pt-4 space-y-6 sm:space-y-8">
         <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
           Still med eget lag i trådløs Free-Roam VR på Lund i Kristiansand. Flere kamper mot ulike motstandere, direkte poengtavle i loungen og kåring av vinnerlag.
         </p>
@@ -151,40 +150,47 @@ export default async function TournamentsOverviewPage() {
                 t.minPlayersPerTeam,
                 t.maxPlayersPerTeam
               )} spillere per lag`;
+              const vsBadge =
+                t.minPlayersPerTeam === t.maxPlayersPerTeam &&
+                t.minPlayersPerTeam >= 1 &&
+                t.minPlayersPerTeam <= 5
+                  ? `${t.minPlayersPerTeam} vs ${t.minPlayersPerTeam}`
+                  : null;
               const showSubtitle =
                 Boolean(t.subtitle) &&
                 t.subtitle!.trim().toLowerCase() !== playersLabel.toLowerCase();
               const dateParts = getNorwegianDateParts(t.date);
               return (
-                <Link
+                <article
                   key={t.id}
-                  href={`/turnering/${t.slug}`}
-                  className="group block rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 overflow-hidden transition-colors"
+                  className="group rounded-3xl bg-[#111114] border border-white/10 hover:border-[#9C39FF]/60 overflow-hidden transition-colors"
                 >
-                  <div className="flex items-center justify-between px-5 py-3 sm:px-6 bg-[#141418] border-b border-white/[0.08]">
-                    <div className="flex flex-col items-center justify-center min-w-[2.5rem] leading-none">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                        {dateParts.monthShort}
-                      </span>
-                      <span className="text-2xl font-bold text-white tabular-nums mt-0.5">
-                        {dateParts.day}
+                  <Link href={`/turnering/${t.slug}`} className="block">
+                    <div className="flex items-center justify-between px-5 py-3 sm:px-6 bg-[#141418] border-b border-white/[0.08]">
+                      <div className="flex flex-col items-center justify-center min-w-[2.5rem] leading-none">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                          {dateParts.monthShort}
+                        </span>
+                        <span className="text-2xl font-bold text-white tabular-nums mt-0.5">
+                          {dateParts.day}
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-zinc-100 tabular-nums">
+                        <Clock className="w-4 h-4 text-[#c48fff]" />
+                        kl. {formatBookingTimeRange(t.time, t.duration)}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-zinc-100 tabular-nums">
-                      <Clock className="w-4 h-4 text-[#c48fff]" />
-                      kl. {formatBookingTimeRange(t.time, t.duration)}
-                    </span>
-                  </div>
-                  {t.bannerImage && (
-                    <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden bg-zinc-950">
-                      <img
-                        src={t.bannerImage}
-                        alt={t.title}
-                        className="w-full h-full object-cover motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform motion-safe:duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent" />
-                    </div>
-                  )}
+                    {t.bannerImage && (
+                      <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden bg-zinc-950">
+                        <img
+                          src={t.bannerImage}
+                          alt={t.title}
+                          className="w-full h-full object-cover motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform motion-safe:duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/15 to-transparent" />
+                      </div>
+                    )}
+                  </Link>
                   <div className="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -214,24 +220,35 @@ export default async function TournamentsOverviewPage() {
                             Aldersgrense {t.ageLimit}
                           </span>
                         )}
+                        {vsBadge && (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 tabular-nums">
+                            <Users className="w-3 h-3 text-[#c48fff]" />
+                            <span>{vsBadge}</span>
+                          </span>
+                        )}
                       </div>
 
-                      <h2 className="text-2xl font-medium text-white group-hover:text-[#c48fff] transition-colors">
-                        {t.title}
+                      <h2 className="text-2xl font-medium text-white">
+                        <Link
+                          href={`/turnering/${t.slug}`}
+                          className="hover:text-[#c48fff] transition-colors"
+                        >
+                          {t.title}
+                        </Link>
                       </h2>
                       {showSubtitle && (
                         <p className="text-sm text-zinc-300">{t.subtitle}</p>
                       )}
-                      <p className="text-sm text-zinc-400 line-clamp-2 max-w-2xl">
-                        {t.description}
-                      </p>
+                      <TournamentExpandableDescription text={t.description} />
 
-                      <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-zinc-300 tabular-nums">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Users className="w-4 h-4 text-zinc-400" />
-                          {playersLabel}
-                        </span>
-                      </div>
+                      {!vsBadge && (
+                        <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-zinc-300 tabular-nums">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users className="w-4 h-4 text-zinc-400" />
+                            {playersLabel}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0">
@@ -243,13 +260,16 @@ export default async function TournamentsOverviewPage() {
                           {t.pricingMode === 'per_team' ? 'per lag' : 'per spiller'}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9C39FF] group-hover:bg-[#8b32e6] text-white text-xs sm:text-sm font-medium transition-colors active:scale-[0.96]">
+                      <Link
+                        href={`/turnering/${t.slug}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9C39FF] hover:bg-[#8b32e6] text-white text-xs sm:text-sm font-medium transition-colors active:scale-[0.96]"
+                      >
                         <span>{isOpen ? 'Meld på lag' : 'Se detaljer'}</span>
                         <ArrowRight className="w-4 h-4" />
-                      </span>
+                      </Link>
                     </div>
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
