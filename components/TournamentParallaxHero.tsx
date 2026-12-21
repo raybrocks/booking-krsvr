@@ -8,14 +8,14 @@ export default function TournamentParallaxHero() {
   const prefersReduced = useReducedMotion();
   const { scrollY } = useScroll();
 
-  // Layer 1: Background moves slower downward and scales subtly out
-  const bgY = useTransform(scrollY, [0, 480], [0, 120]);
-  const bgScale = useTransform(scrollY, [0, 480], [1.1, 1.0]);
+  // Layer 1: Background moves slower downward and scales subtly out (extra vertical bleed prevents top seam)
+  const bgY = useTransform(scrollY, [0, 480], [0, 96]);
+  const bgScale = useTransform(scrollY, [0, 480], [1.14, 1.02]);
 
-  // Layer 3a: Back circular hollow smoke ring rotates and expands around the clear center
+  // Layer 3a: Back circular hollow smoke ring (true alpha PNG — no mix-blend-screen artifact on iOS Safari)
   const backSmokeScale = useTransform(scrollY, [0, 480], [1.05, 1.48]);
   const backSmokeRotate = useTransform(scrollY, [0, 480], [0, 18]);
-  const backSmokeOpacity = useTransform(scrollY, [0, 480], [0.85, 0.3]);
+  const backSmokeOpacity = useTransform(scrollY, [0, 480], [0.72, 0.25]);
 
   // Layer 4a/4b: "TURNERINGER" behind soldier (plus faint outline echo in front)
   const wordY = useTransform(scrollY, [0, 480], [0, -140]);
@@ -29,18 +29,18 @@ export default function TournamentParallaxHero() {
   // Layer 3b: Front circular hollow smoke ring counter-rotates and expands
   const frontSmokeScale = useTransform(scrollY, [0, 480], [1.12, 1.62]);
   const frontSmokeRotate = useTransform(scrollY, [0, 480], [0, -22]);
-  const frontSmokeOpacity = useTransform(scrollY, [0, 480], [0.6, 0.15]);
+  const frontSmokeOpacity = useTransform(scrollY, [0, 480], [0.48, 0.12]);
 
   // Foreground title & scroll hint
   const titleY = useTransform(scrollY, [0, 480], [0, -70]);
   const hintOpacity = useTransform(scrollY, [0, 90], [1, 0]);
 
   return (
-    <section className="relative w-full h-[calc(100svh-76px)] sm:h-[calc(100svh-88px)] min-h-[580px] overflow-hidden bg-[#08080A]">
-      {/* Layer 1: Clean diagonal split background (soldier removed) */}
+    <section className="relative w-full h-[calc(100dvh-68px)] sm:h-[calc(100dvh-84px)] min-h-[640px] overflow-hidden bg-[#08080A]">
+      {/* Layer 1: Clean diagonal split background (extra bleed so scroll never exposes top/bottom edges) */}
       <motion.div
         style={prefersReduced ? undefined : { y: bgY, scale: bgScale }}
-        className="absolute inset-0 z-0 will-change-transform"
+        className="absolute -inset-y-16 inset-x-0 z-0 will-change-transform"
       >
         <img
           src="/images/tactical-hero-bg.jpg"
@@ -48,10 +48,10 @@ export default function TournamentParallaxHero() {
           aria-hidden="true"
           className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-[#08080A]/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-transparent" />
       </motion.div>
 
-      {/* Layer 3a: Back circular hollow smoke ring */}
+      {/* Layer 3a: Back circular hollow smoke ring (true RGBA alpha PNG) */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden"
@@ -59,17 +59,17 @@ export default function TournamentParallaxHero() {
         <motion.div
           style={
             prefersReduced
-              ? { opacity: 0.75 }
+              ? { opacity: 0.65 }
               : {
                   scale: backSmokeScale,
                   rotate: backSmokeRotate,
                   opacity: backSmokeOpacity,
                 }
           }
-          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[4%] mix-blend-screen will-change-transform"
+          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[4%] will-change-transform"
         >
           <img
-            src="/images/tactical-hero-smoke.jpg"
+            src="/images/tactical-hero-smoke.png"
             alt=""
             className="w-full h-full object-contain"
           />
@@ -84,7 +84,7 @@ export default function TournamentParallaxHero() {
             ? undefined
             : { y: wordY, scale: wordScale, opacity: wordOpacity }
         }
-        className="absolute inset-x-0 bottom-[292px] sm:bottom-[44%] md:bottom-[50%] z-20 flex justify-center px-2 pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[312px] sm:bottom-[44%] md:bottom-[50%] z-20 flex justify-center px-2 pointer-events-none will-change-transform"
       >
         <span className="block text-[11.2vw] sm:text-[10.8vw] lg:text-[134px] font-bold tracking-[0.04em] uppercase text-white/95 leading-none select-none whitespace-nowrap [text-shadow:0_8px_32px_rgba(0,0,0,0.45)]">
           TURNERINGER
@@ -94,7 +94,7 @@ export default function TournamentParallaxHero() {
       {/* Layer 2: Cutout soldier (comes forward on scroll) */}
       <motion.div
         style={prefersReduced ? undefined : { y: soldierY, scale: soldierScale }}
-        className="absolute inset-x-0 bottom-[96px] sm:bottom-0 z-30 flex justify-center items-end pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[120px] sm:bottom-0 z-30 flex justify-center items-end pointer-events-none will-change-transform"
       >
         <img
           src="/images/tactical-hero-soldier.png"
@@ -111,14 +111,14 @@ export default function TournamentParallaxHero() {
             ? undefined
             : { y: wordY, scale: wordScale, opacity: wordOpacity }
         }
-        className="absolute inset-x-0 bottom-[292px] sm:bottom-[44%] md:bottom-[50%] z-[35] flex justify-center px-2 pointer-events-none will-change-transform"
+        className="absolute inset-x-0 bottom-[312px] sm:bottom-[44%] md:bottom-[50%] z-[35] flex justify-center px-2 pointer-events-none will-change-transform"
       >
         <span className="block text-[11.2vw] sm:text-[10.8vw] lg:text-[134px] font-bold tracking-[0.04em] uppercase text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.36)] leading-none select-none whitespace-nowrap">
           TURNERINGER
         </span>
       </motion.div>
 
-      {/* Layer 3b: Front circular hollow smoke ring (counter-rotating) */}
+      {/* Layer 3b: Front circular hollow smoke ring (counter-rotating, true RGBA alpha PNG) */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none overflow-hidden"
@@ -126,17 +126,17 @@ export default function TournamentParallaxHero() {
         <motion.div
           style={
             prefersReduced
-              ? { opacity: 0.45 }
+              ? { opacity: 0.4 }
               : {
                   scale: frontSmokeScale,
                   rotate: frontSmokeRotate,
                   opacity: frontSmokeOpacity,
                 }
           }
-          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[6%] mix-blend-screen will-change-transform"
+          className="w-[135vmin] h-[135vmin] sm:w-[115vmin] sm:h-[115vmin] max-w-none shrink-0 translate-y-[6%] will-change-transform"
         >
           <img
-            src="/images/tactical-hero-smoke.jpg"
+            src="/images/tactical-hero-smoke.png"
             alt=""
             className="w-full h-full object-contain scale-x-[-1]"
           />
