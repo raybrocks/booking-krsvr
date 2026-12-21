@@ -1,49 +1,41 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ChevronDown, Crosshair } from "lucide-react";
 
 export default function TournamentParallaxHero() {
-  const heroRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
+  const { scrollY } = useScroll();
 
   // Layer 1: Background moves slower downward and scales subtly out
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.0]);
+  const bgY = useTransform(scrollY, [0, 420], [0, 110]);
+  const bgScale = useTransform(scrollY, [0, 420], [1.1, 1.0]);
 
   // Layer 3a: Back smoke drifts right and slightly down
-  const backSmokeX = useTransform(scrollYProgress, [0, 1], ["-4%", "10%"]);
-  const backSmokeY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const backSmokeScale = useTransform(scrollYProgress, [0, 1], [1.1, 1.24]);
+  const backSmokeX = useTransform(scrollY, [0, 420], [-24, 64]);
+  const backSmokeY = useTransform(scrollY, [0, 420], [0, 70]);
+  const backSmokeScale = useTransform(scrollY, [0, 420], [1.08, 1.26]);
 
   // Layer 4a/4b: "TURNERINGER" behind soldier (plus faint outline echo in front)
-  const wordY = useTransform(scrollYProgress, [0, 1], ["0%", "-32%"]);
-  const wordScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const wordOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.28]);
+  const wordY = useTransform(scrollY, [0, 420], [0, -140]);
+  const wordScale = useTransform(scrollY, [0, 420], [1, 0.88]);
+  const wordOpacity = useTransform(scrollY, [0, 360], [1, 0.2]);
 
   // Layer 2: Soldier comes closer toward camera on scroll
-  const soldierY = useTransform(scrollYProgress, [0, 1], ["0%", "-6%"]);
-  const soldierScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.16]);
+  const soldierY = useTransform(scrollY, [0, 420], [0, -32]);
+  const soldierScale = useTransform(scrollY, [0, 420], [1.0, 1.22]);
 
   // Layer 3b: Front smoke drifts left and rises
-  const frontSmokeX = useTransform(scrollYProgress, [0, 1], ["5%", "-9%"]);
-  const frontSmokeY = useTransform(scrollYProgress, [0, 1], ["4%", "-14%"]);
+  const frontSmokeX = useTransform(scrollY, [0, 420], [28, -68]);
+  const frontSmokeY = useTransform(scrollY, [0, 420], [16, -80]);
 
   // Foreground title & scroll hint
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
+  const titleY = useTransform(scrollY, [0, 420], [0, -70]);
+  const hintOpacity = useTransform(scrollY, [0, 90], [1, 0]);
 
   return (
-    <section
-      ref={heroRef}
-      className="relative w-full h-[76svh] sm:h-[82svh] min-h-[480px] max-h-[820px] overflow-hidden bg-[#08080A]"
-    >
+    <section className="relative w-full h-[76svh] sm:h-[82svh] min-h-[480px] max-h-[820px] overflow-hidden bg-[#08080A]">
       {/* Layer 1: Clean diagonal split background (soldier removed) */}
       <motion.div
         style={prefersReduced ? undefined : { y: bgY, scale: bgScale }}
