@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users } from "lucide-react";
+import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users, Crosshair } from "lucide-react";
 
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import { getLanguageInfo } from "@/lib/languages";
@@ -336,6 +336,15 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                                     {t.title}
                                   </p>
                                   <p className="text-xs text-zinc-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 tabular-nums">
+                                    {t.experienceName && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Crosshair
+                                          className="w-3 h-3 text-[#c48fff]"
+                                          strokeWidth={1.75}
+                                        />
+                                        {t.experienceName}
+                                      </span>
+                                    )}
                                     {vsLabel && (
                                       <span className="inline-flex items-center gap-1">
                                         <Users className="w-3 h-3 text-[#c48fff]" />
