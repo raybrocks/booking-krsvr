@@ -5,6 +5,7 @@ import { requireStaffAuth } from "@/lib/admin-auth";
 import { PRIMARY_ADMIN_EMAIL, normalizeEmployeeRole } from "@/lib/admin-auth-core";
 import { findAuthUserByEmail } from "@/lib/employee-invite";
 import { getEmployeeInviteDeps } from "@/lib/employee-invite-server";
+import { parseOptionalPayRate } from "@/lib/payroll";
 
 export async function DELETE(
   req: NextRequest,
@@ -86,6 +87,24 @@ export async function PATCH(
         ? data.name.trim()
         : existing.name;
 
+    let nextHourlyRate = existing.hourlyRate;
+    if (Object.prototype.hasOwnProperty.call(data, "hourlyRate")) {
+      const parsed = parseOptionalPayRate(data.hourlyRate, "Timelønn");
+      if (!parsed.ok) {
+        return NextResponse.json({ error: parsed.error }, { status: 400 });
+      }
+      nextHourlyRate = parsed.value;
+    }
+
+    let nextEveningSupplement = existing.eveningSupplement;
+    if (Object.prototype.hasOwnProperty.call(data, "eveningSupplement")) {
+      const parsed = parseOptionalPayRate(data.eveningSupplement, "Kvelds-/søndagstillegg");
+      if (!parsed.ok) {
+        return NextResponse.json({ error: parsed.error }, { status: 400 });
+      }
+      nextEveningSupplement = parsed.value;
+    }
+
     if ((isPrimary || isSelf) && (!nextIsActive || nextRole !== "admin")) {
       return NextResponse.json(
         {
@@ -103,6 +122,8 @@ export async function PATCH(
         name: nextName,
         role: nextRole,
         isActive: nextIsActive,
+        hourlyRate: nextHourlyRate,
+        eveningSupplement: nextEveningSupplement,
       },
     });
 

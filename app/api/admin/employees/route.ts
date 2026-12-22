@@ -9,6 +9,7 @@ import {
   listAllAuthUsers,
 } from "@/lib/employee-invite";
 import { getEmployeeInviteDeps } from "@/lib/employee-invite-server";
+import { parseOptionalPayRate } from "@/lib/payroll";
 
 export async function GET(req: NextRequest) {
   try {
@@ -77,11 +78,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Navn og e-post må fylles ut." }, { status: 400 });
     }
 
+    const hourlyRateRes = parseOptionalPayRate(data.hourlyRate, "Timelønn");
+    if (!hourlyRateRes.ok) {
+      return NextResponse.json({ error: hourlyRateRes.error }, { status: 400 });
+    }
+    const eveningSuppRes = parseOptionalPayRate(
+      data.eveningSupplement,
+      "Kvelds-/søndagstillegg"
+    );
+    if (!eveningSuppRes.ok) {
+      return NextResponse.json({ error: eveningSuppRes.error }, { status: 400 });
+    }
+
     const result = await createEmployeeWithInviteFlow(getEmployeeInviteDeps(), {
       email,
       name,
       role,
       baseUrl: resolveAppOrigin(req),
+      hourlyRate: hourlyRateRes.value,
+      eveningSupplement: eveningSuppRes.value,
     });
 
     if (!result.ok) {

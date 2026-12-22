@@ -389,11 +389,13 @@ model DiscountCode {
 }
 
 model Employee {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  role      String   @default("admin") // "admin"
-  isActive  Boolean  @default(true)
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String
+  role              String   @default("admin") // "admin"
+  isActive          Boolean  @default(true)
+  hourlyRate        Float?
+  eveningSupplement Float?
   
   shifts      ShiftAvailability[]
   timeEntries TimeEntry[]
@@ -416,14 +418,15 @@ model ShiftAvailability {
 }
 
 model TimeEntry {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   employeeId   String
-  date         String   // "YYYY-MM-DD"
-  startTime    String   // "HH:mm"
-  endTime      String   // "HH:mm"
+  date         String    // "YYYY-MM-DD"
+  startTime    String    // "HH:mm"
+  endTime      String    // "HH:mm"
   hours        Float
-  eveningHours Float    @default(0)
+  eveningHours Float     @default(0)
   note         String?
+  invoicedAt   DateTime?
   
   employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 

@@ -3,6 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { requireStaffAuth } from "@/lib/admin-auth";
 import { canManageEmployeeResource } from "@/lib/admin-auth-core";
 
+const SHIFT_EMPLOYEE_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  isActive: true,
+} as const;
+
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireStaffAuth(req, { allowedRoles: ["admin", "gamemaster"] });
@@ -11,7 +19,7 @@ export async function GET(req: NextRequest) {
     }
 
     const shifts = await prisma.shiftAvailability.findMany({
-      include: { employee: true },
+      include: { employee: { select: SHIFT_EMPLOYEE_SELECT } },
       orderBy: [{ date: "asc" }, { startTime: "asc" }],
     });
     return NextResponse.json(shifts);
@@ -47,7 +55,7 @@ export async function POST(req: NextRequest) {
         startTime: data.startTime,
         endTime: data.endTime,
       },
-      include: { employee: true },
+      include: { employee: { select: SHIFT_EMPLOYEE_SELECT } },
     });
 
     return NextResponse.json({ success: true, shift });

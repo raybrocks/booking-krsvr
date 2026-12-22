@@ -57,6 +57,8 @@ export async function requireStaffAuth(
       name: true,
       role: true,
       isActive: true,
+      hourlyRate: true,
+      eveningSupplement: true,
     },
   });
 

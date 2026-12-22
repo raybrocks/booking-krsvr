@@ -42,6 +42,8 @@ export interface EmployeeRepoGateway {
     name: string;
     role: StaffRole;
     isActive: boolean;
+    hourlyRate?: number | null;
+    eveningSupplement?: number | null;
   }): Promise<StaffEmployeeRecord>;
   deleteById(id: string): Promise<void>;
 }
@@ -253,6 +255,8 @@ export async function createEmployeeWithInviteFlow(
     name: string;
     role: StaffRole;
     baseUrl: string;
+    hourlyRate?: number | null;
+    eveningSupplement?: number | null;
   }
 ): Promise<
   | {
@@ -290,6 +294,8 @@ export async function createEmployeeWithInviteFlow(
     name,
     role: input.role,
     isActive: true,
+    hourlyRate: input.hourlyRate ?? null,
+    eveningSupplement: input.eveningSupplement ?? null,
   });
 
   let linkResult: {

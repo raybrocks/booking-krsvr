@@ -2,43 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaffAuth } from "@/lib/admin-auth";
 import { normalizeEmployeeRole } from "@/lib/admin-auth-core";
+import {
+  calculateShiftHours,
+  isValidIsoDate,
+  isValidTimeString,
+} from "@/lib/payroll";
 
-function calculateHours(startTime: string, endTime: string, dateStr: string) {
-  const [sH, sM] = startTime.split(":").map(Number);
-  const [eH, eM] = endTime.split(":").map(Number);
-
-  const startDecimal = sH + sM / 60;
-  let endDecimal = eH + eM / 60;
-
-  // Håndter vakter som går over midnatt
-  if (endDecimal < startDecimal) {
-    endDecimal += 24;
-  }
-
-  const totalHours = endDecimal - startDecimal;
-
-  const isSunday = new Date(dateStr).getDay() === 0;
-  let eveningHours = 0;
-
-  if (isSunday) {
-    // Alt er kveldstillegg på søndager
-    eveningHours = totalHours;
-  } else {
-    // Hverdager: tillegg etter kl 18:00
-    const eveningStart = 18;
-    const overlapStart = Math.max(startDecimal, eveningStart);
-    const overlapEnd = endDecimal;
-
-    if (overlapEnd > overlapStart) {
-      eveningHours = overlapEnd - overlapStart;
-    }
-  }
-
-  return {
-    totalHours: Number(totalHours.toFixed(2)),
-    eveningHours: Number(eveningHours.toFixed(2)),
-  };
-}
+const TIME_ENTRY_EMPLOYEE_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  isActive: true,
+  hourlyRate: true,
+  eveningSupplement: true,
+} as const;
 
 export async function GET(req: NextRequest) {
   try {
@@ -50,19 +28,20 @@ export async function GET(req: NextRequest) {
     const isAdmin = normalizeEmployeeRole(auth.employee.role) === "admin";
     const entries = isAdmin
       ? await prisma.timeEntry.findMany({
-          include: { employee: true },
+          include: { employee: { select: TIME_ENTRY_EMPLOYEE_SELECT } },
           orderBy: [{ date: "desc" }, { startTime: "desc" }],
         })
       : await prisma.timeEntry.findMany({
           where: { employeeId: auth.employee.id },
-          include: { employee: true },
+          include: { employee: { select: TIME_ENTRY_EMPLOYEE_SELECT } },
           orderBy: [{ date: "desc" }, { startTime: "desc" }],
         });
 
     return NextResponse.json(entries);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Failed to fetch time entries:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Failed to fetch time entries";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -82,7 +61,15 @@ export async function POST(request: Request) {
 
     const data = await request.json();
     const { date, startTime, endTime, note } = data;
-    const { totalHours, eveningHours } = calculateHours(startTime, endTime, date);
+
+    if (!isValidIsoDate(date)) {
+      return NextResponse.json({ error: "Ugyldig datoformat." }, { status: 400 });
+    }
+    if (!isValidTimeString(startTime) || !isValidTimeString(endTime)) {
+      return NextResponse.json({ error: "Ugyldig klokkeslett." }, { status: 400 });
+    }
+
+    const { totalHours, eveningHours } = calculateShiftHours(startTime, endTime, date);
 
     const timeEntry = await prisma.timeEntry.create({
       data: {
@@ -92,13 +79,15 @@ export async function POST(request: Request) {
         endTime,
         hours: totalHours,
         eveningHours,
-        note: note || "",
+        note: typeof note === "string" ? note.trim() : "",
       },
+      include: { employee: { select: TIME_ENTRY_EMPLOYEE_SELECT } },
     });
 
     return NextResponse.json(timeEntry);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Failed to create time entry:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Failed to create time entry";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

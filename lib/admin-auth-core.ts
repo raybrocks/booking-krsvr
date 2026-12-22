@@ -6,6 +6,8 @@ export interface StaffEmployeeRecord {
   name: string;
   role: string;
   isActive: boolean;
+  hourlyRate?: number | null;
+  eveningSupplement?: number | null;
 }
 
 export const PRIMARY_ADMIN_EMAIL = "post@krsvr.no";
@@ -81,6 +83,8 @@ export function evaluateStaffAccess(
         name: "Raymond",
         role: "admin",
         isActive: true,
+        hourlyRate: null,
+        eveningSupplement: null,
       },
     };
   }

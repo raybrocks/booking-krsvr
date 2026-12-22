@@ -25,6 +25,8 @@ export function getEmployeeInviteDeps(): {
           name: true,
           role: true,
           isActive: true,
+          hourlyRate: true,
+          eveningSupplement: true,
         },
       });
     },
@@ -37,6 +39,8 @@ export function getEmployeeInviteDeps(): {
           name: true,
           role: true,
           isActive: true,
+          hourlyRate: true,
+          eveningSupplement: true,
         },
       });
     },
