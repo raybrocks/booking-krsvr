@@ -150,7 +150,6 @@ export default function ShiftManager() {
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, []);
 
@@ -267,6 +266,59 @@ export default function ShiftManager() {
     () => summarizePayrollByEmployee(periodAndEmployeeEntries),
     [periodAndEmployeeEntries]
   );
+
+  // Unpaid (uninvoiced) shifts strictly before the active period start date
+  const priorUnpaid = useMemo(() => {
+    if (!activePeriod.start) {
+      return {
+        count: 0,
+        hours: 0,
+        pay: 0,
+        hasAnyPayRate: false,
+        combinedShiftCount: 0,
+        combinedHours: 0,
+        combinedPay: 0,
+        hasCombinedPayRate: false,
+      };
+    }
+
+    const priorEntries = timeEntries.filter((entry) => {
+      if (entry.invoicedAt) return false;
+      const d = entry.date.slice(0, 10);
+      if (d >= activePeriod.start!) return false;
+      if (isAdmin && selectedEmployeeId !== "all" && entry.employeeId !== selectedEmployeeId) {
+        return false;
+      }
+      if (!isAdmin && currentUser?.id && entry.employeeId !== currentUser.id) {
+        return false;
+      }
+      return true;
+    });
+
+    const priorTotals = summarizePayrollByEmployee(priorEntries).totals;
+    const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+    return {
+      count: priorTotals.unpaidShiftCount,
+      hours: priorTotals.unpaidHours,
+      pay: priorTotals.unpaidPay,
+      hasAnyPayRate: priorTotals.hasAnyPayRate,
+      combinedShiftCount: priorTotals.unpaidShiftCount + payrollSummary.totals.unpaidShiftCount,
+      combinedHours: round2(priorTotals.unpaidHours + payrollSummary.totals.unpaidHours),
+      combinedPay: round2(priorTotals.unpaidPay + payrollSummary.totals.unpaidPay),
+      hasCombinedPayRate: priorTotals.hasAnyPayRate || payrollSummary.totals.hasAnyPayRate,
+    };
+  }, [
+    timeEntries,
+    activePeriod.start,
+    isAdmin,
+    selectedEmployeeId,
+    currentUser?.id,
+    payrollSummary.totals.unpaidShiftCount,
+    payrollSummary.totals.unpaidHours,
+    payrollSummary.totals.unpaidPay,
+    payrollSummary.totals.hasAnyPayRate,
+  ]);
 
   // Live preview inside "+ Før timer" form
   const logPreview = useMemo(() => {
@@ -1339,6 +1391,83 @@ export default function ShiftManager() {
               </div>
             </div>
           </div>
+
+          {/* Conditional Horizontal Carry-Over Row: Prior Unpaid Shifts */}
+          {priorUnpaid.count > 0 && activePeriod.start && (
+            <div className="rounded-2xl bg-amber-500/[0.06] border border-amber-500/20 p-4 sm:px-5 sm:py-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div className="min-w-0 text-xs sm:text-sm">
+                    <span className="font-semibold text-amber-200">
+                      Utestående fra tidligere periode
+                    </span>
+                    <span className="text-amber-200/70 ml-1.5 tabular-nums">
+                      (før {formatShortDateNo(activePeriod.start)})
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPeriodMode("all");
+                    setInvoiceFilter("unpaid");
+                  }}
+                  className="apple-press inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/25 text-xs font-medium text-amber-200 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  Vis alle utestående
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3 border-t border-amber-500/15 tabular-nums">
+                <div className="flex items-baseline justify-between sm:block gap-2">
+                  <div className="text-xs text-zinc-400">Før {activePeriod.label}</div>
+                  <div className="flex items-baseline gap-2 sm:mt-0.5">
+                    <span className="text-sm sm:text-base font-semibold text-amber-200">
+                      {priorUnpaid.hasAnyPayRate
+                        ? formatNok(priorUnpaid.pay)
+                        : formatHours(priorUnpaid.hours)}
+                    </span>
+                    <span className="text-[11px] text-zinc-500">
+                      {priorUnpaid.count} skift · {formatHours(priorUnpaid.hours)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-baseline justify-between sm:block gap-2">
+                  <div className="text-xs text-zinc-400">{activePeriod.label}</div>
+                  <div className="flex items-baseline gap-2 sm:mt-0.5">
+                    <span className="text-sm sm:text-base font-semibold text-white">
+                      {payrollSummary.totals.hasAnyPayRate
+                        ? formatNok(payrollSummary.totals.unpaidPay)
+                        : payrollSummary.totals.unpaidShiftCount > 0
+                        ? formatHours(payrollSummary.totals.unpaidHours)
+                        : formatNok(0)}
+                    </span>
+                    <span className="text-[11px] text-zinc-500">
+                      {payrollSummary.totals.unpaidShiftCount} skift ·{" "}
+                      {formatHours(payrollSummary.totals.unpaidHours)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-baseline justify-between sm:block gap-2 pt-2 border-t border-amber-500/15 sm:pt-0 sm:border-t-0 sm:text-right">
+                  <div className="text-xs font-medium text-emerald-300/90">Totalt utestående</div>
+                  <div className="flex items-baseline sm:justify-end gap-2 sm:mt-0.5">
+                    <span className="text-sm sm:text-base font-semibold text-emerald-300">
+                      {priorUnpaid.hasCombinedPayRate
+                        ? formatNok(priorUnpaid.combinedPay)
+                        : formatHours(priorUnpaid.combinedHours)}
+                    </span>
+                    <span className="text-[11px] text-zinc-400">
+                      {priorUnpaid.combinedShiftCount} skift ·{" "}
+                      {formatHours(priorUnpaid.combinedHours)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Warning if any employee with shifts in period is missing hourly rate */}
           {payrollSummary.totals.missingRateEmployeeCount > 0 && (
