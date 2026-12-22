@@ -85,7 +85,13 @@ function CheckoutReturnContent() {
     );
   }
 
-  const isTerminal = bookingData?.paymentType === 'terminal' || (bookingData?.amountPaid === 0 && (bookingData?.totalPrice || 0) > 0);
+  const amountPaid = Number(bookingData?.amountPaid || 0);
+  const totalPrice = Number(bookingData?.totalPrice || 0);
+  const remainingAmount = Math.max(0, totalPrice - amountPaid);
+  const isPartialPrepaid = amountPaid > 0 && remainingAmount > 0;
+  const isTerminal =
+    !isPartialPrepaid &&
+    (bookingData?.paymentType === 'terminal' || (amountPaid === 0 && totalPrice > 0));
   const manageUrl = bookingData?.id
     ? isEn
       ? `/en/booking/manage/${bookingData.id}`
@@ -106,7 +112,43 @@ function CheckoutReturnContent() {
           {isEn ? "Booking Confirmed!" : "Bestillingen er bekreftet!"}
         </h2>
         
-        {isTerminal ? (
+        {isPartialPrepaid ? (
+          <div className="text-zinc-300 mb-8 space-y-3">
+            <p>
+              {isEn
+                ? "Thank you for your reservation deposit. Your booking is now confirmed."
+                : "Takk for reservasjonsgebyret. Reservasjonen din er nå bekreftet."}
+            </p>
+            <div className="bg-zinc-900 border border-amber-400/30 rounded-xl p-4 text-sm text-zinc-300 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-400 text-xs uppercase tracking-wider">
+                  {isEn ? "Paid now via Vipps" : "Betalt nå via Vipps"}
+                </span>
+                <strong className="text-base text-emerald-300 font-semibold tabular-nums">
+                  {amountPaid.toLocaleString("nb-NO")} kr
+                </strong>
+              </div>
+              <div className="pt-2.5 border-t border-zinc-800 flex items-center justify-between">
+                <span className="text-zinc-400 text-xs uppercase tracking-wider">
+                  {isEn ? "Remaining at card terminal" : "Restbeløp i kortterminal"}
+                </span>
+                <strong className="text-lg text-white font-semibold tabular-nums">
+                  {remainingAmount.toLocaleString("nb-NO")} kr
+                </strong>
+              </div>
+              <p className="text-xs text-zinc-400 pt-1">
+                {isEn
+                  ? "Remaining balance is paid by card terminal upon arrival."
+                  : "Restbeløpet betales med kortterminal ved oppmøte."}
+              </p>
+            </div>
+            <p className="text-sm text-zinc-400">
+              {isEn
+                ? `A receipt and confirmation have been sent to ${bookingData?.email || "your email"}.`
+                : `Kvittering og bekreftelse er sendt til ${bookingData?.email || "din e-post"}. Vi gleder oss til å ta imot dere!`}
+            </p>
+          </div>
+        ) : isTerminal ? (
           <div className="text-zinc-300 mb-8 space-y-3">
             <p>
               {isEn

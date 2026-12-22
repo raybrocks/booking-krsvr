@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users, Crosshair } from "lucide-react";
+import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users, Crosshair, Sparkles } from "lucide-react";
 
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import { getLanguageInfo } from "@/lib/languages";
@@ -24,6 +24,15 @@ import { toApproxEur } from "@/lib/currency";
 import { isTacticalArenaExperience } from "@/lib/tactical-arena";
 import { formatBookingTimeRange } from "@/lib/booking-duration";
 import { buildBookingDaySchedule, isTournamentActionable } from "@/lib/tournaments";
+import {
+  NYTTARS_LOUNGE_AGE_LIMIT,
+  NYTTARS_LOUNGE_DATE,
+  NYTTARS_LOUNGE_END_TIME,
+  NYTTARS_LOUNGE_MAX_PLAYERS,
+  NYTTARS_LOUNGE_MIN_PLAYERS,
+  NYTTARS_LOUNGE_TIME,
+  NYTTARS_LOUNGE_TOTAL_PRICE,
+} from "@/lib/nyttars-lounge";
 import TacticalSquadEditor from "@/components/TacticalSquadEditor";
 
 const ENGLISH_TERMS_SUMMARY = `Terms & Conditions – KRS VR Arena AS
@@ -57,12 +66,21 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
     giftCardError, giftCardMessage, handleApplyGiftCard, handleRemoveGiftCard,
     giftCardDeduction, priceAfterDiscount,
     bookedTimes, loadingTimes, availableTimes, bookedDates,
-    tournamentDates, tournamentsForSelectedDate,
+    tournamentDates, tournamentsForSelectedDate, nyttarsLoungeStatus,
     isVippsTest, pricePerPerson, rawTotalPrice, totalPrice, amountToPay,
     handleApplyDiscount, handleNext, handleBack, handleSubmit
   } = useBookingFlow(locale);
 
   const [showSameDayWarning, setShowSameDayWarning] = useState(false);
+
+  const showNyttarsLoungeInCalendar = Boolean(
+    nyttarsLoungeStatus?.isVisibleInCalendar
+  );
+  const selectedIsNyttarsEve = Boolean(
+    showNyttarsLoungeInCalendar &&
+      selectedDate &&
+      format(selectedDate, "yyyy-MM-dd") === NYTTARS_LOUNGE_DATE
+  );
 
   const tournamentDateObjects = useMemo(
     () =>
@@ -75,15 +93,21 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
     [tournamentDates]
   );
 
-  const daySchedule = useMemo(
-    () =>
-      buildBookingDaySchedule(
-        availableTimes,
-        bookedTimes,
-        tournamentsForSelectedDate
-      ),
-    [availableTimes, bookedTimes, tournamentsForSelectedDate]
+  const nyttarsLoungeDateObjects = useMemo(
+    () => (showNyttarsLoungeInCalendar ? [new Date(2026, 11, 31)] : []),
+    [showNyttarsLoungeInCalendar]
   );
+
+  const daySchedule = useMemo(() => {
+    const base = buildBookingDaySchedule(
+      availableTimes,
+      bookedTimes,
+      tournamentsForSelectedDate
+    );
+    if (!selectedIsNyttarsEve) return base;
+    // Replace 21:00 and later slots on New Year's Eve with the exclusive Nyttårslounge card (keep 19:30!)
+    return base.filter((item) => item.sortMinutes < 21 * 60);
+  }, [availableTimes, bookedTimes, tournamentsForSelectedDate, selectedIsNyttarsEve]);
 
   const onNextClick = () => {
     if (step === 1 && selectedDate && selectedTime) {
@@ -209,15 +233,34 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       setSelectedTime("");
                     }}
                     modifiers={
-                      tournamentDateObjects.length > 0
-                        ? { tournament: tournamentDateObjects }
+                      tournamentDateObjects.length > 0 ||
+                      nyttarsLoungeDateObjects.length > 0
+                        ? {
+                            ...(tournamentDateObjects.length > 0
+                              ? { tournament: tournamentDateObjects }
+                              : {}),
+                            ...(nyttarsLoungeDateObjects.length > 0
+                              ? { nyttarsLounge: nyttarsLoungeDateObjects }
+                              : {}),
+                          }
                         : undefined
                     }
                     modifiersClassNames={
-                      tournamentDateObjects.length > 0
+                      tournamentDateObjects.length > 0 ||
+                      nyttarsLoungeDateObjects.length > 0
                         ? {
-                            tournament:
-                              "after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:rounded-full after:bg-[#c48fff] after:pointer-events-none after:z-20 [&[data-selected=true]]:after:bg-white",
+                            ...(tournamentDateObjects.length > 0
+                              ? {
+                                  tournament:
+                                    "after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:rounded-full after:bg-[#c48fff] after:pointer-events-none after:z-20 [&[data-selected=true]]:after:bg-white",
+                                }
+                              : {}),
+                            ...(nyttarsLoungeDateObjects.length > 0
+                              ? {
+                                  nyttarsLounge:
+                                    "after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:rounded-full after:bg-[#F7D774] after:shadow-[0_0_6px_rgba(247,215,116,0.9)] after:pointer-events-none after:z-20 [&[data-selected=true]]:after:bg-white",
+                                }
+                              : {}),
                           }
                         : undefined
                     }
@@ -226,6 +269,7 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       const isPast = date < new Date(new Date().setHours(0,0,0,0));
                       if (isPast) return true;
 
+                      if (showNyttarsLoungeInCalendar && dateString === NYTTARS_LOUNGE_DATE) return false;
                       if (tournamentDates.includes(dateString)) return false;
                       if (bookedDates.includes(dateString)) return false;
 
@@ -233,17 +277,35 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                     }}
                     className="rounded-2xl border border-zinc-800 p-4 bg-zinc-950 w-full mx-auto"
                   />
-                  {tournamentDateObjects.length > 0 && (
-                    <div className="mt-2.5 flex items-center gap-2 px-1 text-xs text-zinc-400">
-                      <span
-                        aria-hidden="true"
-                        className="inline-block w-2 h-2 rounded-full bg-[#c48fff]"
-                      />
-                      <span>
-                        {isEn
-                          ? "Date with open tournament"
-                          : "Dag med åpen turnering"}
-                      </span>
+                  {(tournamentDateObjects.length > 0 ||
+                    nyttarsLoungeDateObjects.length > 0) && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-xs text-zinc-400">
+                      {tournamentDateObjects.length > 0 && (
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block w-2 h-2 rounded-full bg-[#c48fff]"
+                          />
+                          <span>
+                            {isEn
+                              ? "Date with open tournament"
+                              : "Dag med åpen turnering"}
+                          </span>
+                        </span>
+                      )}
+                      {nyttarsLoungeDateObjects.length > 0 && (
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block w-2 h-2 rounded-full bg-[#F7D774] shadow-[0_0_6px_rgba(247,215,116,0.75)]"
+                          />
+                          <span className="text-[#F7D774]/90">
+                            {isEn
+                              ? "New Year's Lounge (Dec 31)"
+                              : "Nyttårslounge (31. des)"}
+                          </span>
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -258,7 +320,7 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       <div className="flex items-center justify-center py-8">
                         <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
                       </div>
-                    ) : daySchedule.length > 0 ? (
+                    ) : (daySchedule.length > 0 || selectedIsNyttarsEve) ? (
                       <div className="grid grid-cols-2 gap-3">
                         {daySchedule.map((item) => {
                           if (item.kind === "slot") {
@@ -396,6 +458,77 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                             </Link>
                           );
                         })}
+                        {selectedIsNyttarsEve && nyttarsLoungeStatus && (
+                          <Link
+                            href="/nyttars-lounge"
+                            className="group col-span-2 block rounded-xl border border-[#F7D774]/55 bg-gradient-to-br from-[#F7D774]/18 via-[#B8860B]/12 to-zinc-950/90 hover:border-[#F7D774] hover:from-[#F7D774]/24 p-4 text-left transition-all shadow-[0_0_24px_rgba(247,215,116,0.12)] hover:shadow-[0_0_32px_rgba(247,215,116,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D774]"
+                          >
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7D774] tabular-nums">
+                                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                                  <span>
+                                    {isEn
+                                      ? `${NYTTARS_LOUNGE_TIME}–${NYTTARS_LOUNGE_END_TIME}`
+                                      : `kl. ${NYTTARS_LOUNGE_TIME}–${NYTTARS_LOUNGE_END_TIME}`}
+                                  </span>
+                                </span>
+                                <span
+                                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                                    nyttarsLoungeStatus.isSoldOut
+                                      ? "bg-amber-500/15 text-amber-200 border-amber-400/35"
+                                      : nyttarsLoungeStatus.isPastDeadline
+                                        ? "bg-zinc-800 text-zinc-300 border-zinc-700"
+                                        : "bg-[#F7D774]/20 text-[#FFF3C4] border-[#F7D774]/45"
+                                  }`}
+                                >
+                                  {nyttarsLoungeStatus.isSoldOut
+                                    ? isEn
+                                      ? "Reserved · Waitlist"
+                                      : "Utsolgt · Venteliste"
+                                    : nyttarsLoungeStatus.isPastDeadline
+                                      ? isEn
+                                        ? "Deadline passed"
+                                        : "Frist utløpt"
+                                      : isEn
+                                        ? "Available"
+                                        : "Ledig"}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-end justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-white">
+                                    {isEn
+                                      ? "New Year's Lounge — Private arcade rental"
+                                      : "Nyttårslounge — Privat leie av hele arkaden"}
+                                  </p>
+                                  <p className="text-xs text-amber-100/80 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 tabular-nums">
+                                    <span>
+                                      {NYTTARS_LOUNGE_MIN_PLAYERS}–{NYTTARS_LOUNGE_MAX_PLAYERS}{" "}
+                                      {isEn ? "guests" : "personer"}
+                                    </span>
+                                    <span>{NYTTARS_LOUNGE_AGE_LIMIT}</span>
+                                    <span className="font-medium text-[#F7D774]">
+                                      {NYTTARS_LOUNGE_TOTAL_PRICE.toLocaleString("nb-NO")} kr
+                                    </span>
+                                  </p>
+                                </div>
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F7D774] group-hover:text-white transition-colors shrink-0">
+                                  <span>
+                                    {nyttarsLoungeStatus.isSoldOut
+                                      ? isEn
+                                        ? "Join waitlist"
+                                        : "Sett på venteliste"
+                                      : isEn
+                                        ? "Details & reserve"
+                                        : "Se detaljer & reserver"}
+                                  </span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </span>
+                              </div>
+                            </div>
+                          </Link>
+                        )}
                       </div>
                     ) : (
                       <p className="text-zinc-400 text-sm">

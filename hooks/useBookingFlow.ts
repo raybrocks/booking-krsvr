@@ -12,6 +12,7 @@ import {
 import {
   type PublicTournamentSummary,
 } from "@/lib/tournaments";
+import { type NyttarsLoungeStatus } from "@/lib/nyttars-lounge";
 import {
   SeasonalPeriod,
   SeasonalSchedules,
@@ -123,6 +124,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   const [loadingTimes, setLoadingTimes] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>([]);
   const [publicTournaments, setPublicTournaments] = useState<PublicTournamentSummary[]>([]);
+  const [nyttarsLoungeStatus, setNyttarsLoungeStatus] = useState<NyttarsLoungeStatus | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -141,11 +143,12 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
           ? `/api/experiences?active_only=true&include_test=true&t=${timestamp}`
           : `/api/experiences?active_only=true&t=${timestamp}`;
 
-        const [expRes, settingsRes, datesRes, tournamentsRes] = await Promise.all([
+        const [expRes, settingsRes, datesRes, tournamentsRes, nyeRes] = await Promise.all([
           fetch(expApiUrl),
           fetch(`/api/settings?t=${timestamp}`),
           fetch(`/api/booking/dates?t=${timestamp}`),
           fetch(`/api/tournaments?t=${timestamp}`).catch(() => null),
+          fetch(`/api/nyttars-lounge/status?t=${timestamp}`).catch(() => null),
         ]);
         
         if (expRes.ok) {
@@ -190,6 +193,13 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
            const tData = await tournamentsRes.json();
            if (Array.isArray(tData)) {
              setPublicTournaments(tData);
+           }
+         }
+
+         if (nyeRes && nyeRes.ok) {
+           const nyeData = await nyeRes.json();
+           if (nyeData && typeof nyeData.isVisibleInCalendar === "boolean") {
+             setNyttarsLoungeStatus(nyeData);
            }
          }
       } catch (error) {
@@ -602,7 +612,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
     giftCardError, giftCardMessage, handleApplyGiftCard, handleRemoveGiftCard,
     giftCardDeduction, priceAfterDiscount,
     globalPricing, bookedTimes: effectiveBookedTimes, loadingTimes, availableTimes, bookedDates,
-    openTournaments, tournamentDates, tournamentsForSelectedDate,
+    openTournaments, tournamentDates, tournamentsForSelectedDate, nyttarsLoungeStatus,
     isVippsTest, pricePerPerson, rawTotalPrice, discountAmount, totalPrice, amountToPay,
     handleApplyDiscount, handleNext, handleBack, handleSubmit
   };

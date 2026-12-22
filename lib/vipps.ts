@@ -384,12 +384,22 @@ export async function confirmPaidVippsBookingAtomically(params: {
         phone: '+47 408 28 302',
       };
 
-      const experienceData = confirmedBooking.experience || {
-        name: 'Valgt VR Opplevelse',
-        picture: 'https://images.unsplash.com/photo-1592478411213-6153e4ebc07d',
-        age: 'Alle',
-        duration: '90 min',
-      };
+      const { isNyttarsLoungeBooking } = await import('@/lib/nyttars-lounge');
+      const isNyttarsLounge = isNyttarsLoungeBooking(confirmedBooking);
+
+      const experienceData = isNyttarsLounge
+        ? {
+            name: 'Nyttårslounge – Privat leie av hele arkaden (21:00–01:00)',
+            picture: 'https://www.krsvr.no/images/vr-utdrikningslag-kristiansand.jpg',
+            age: '20+',
+            duration: '4 timer (21:00–01:00)',
+          }
+        : confirmedBooking.experience || {
+            name: 'Valgt VR Opplevelse',
+            picture: 'https://images.unsplash.com/photo-1592478411213-6153e4ebc07d',
+            age: 'Alle',
+            duration: '90 min',
+          };
 
       await sendEmail(
         confirmedBooking.email,
@@ -405,7 +415,9 @@ export async function confirmPaidVippsBookingAtomically(params: {
       // Send instant Web Push notification to Admin's iPhone / devices
       try {
         const { sendAdminPushNotification } = await import('@/lib/push');
-        const expName = confirmedBooking.experience?.name || 'VR Opplevelse';
+        const expName = isNyttarsLounge
+          ? 'Nyttårslounge (21:00–01:00)'
+          : confirmedBooking.experience?.name || 'VR Opplevelse';
         const dateStr = confirmedBooking.date;
         const timeStr = confirmedBooking.time;
         const playersStr = `${confirmedBooking.players} ${confirmedBooking.players === 1 ? 'spiller' : 'spillere'}`;

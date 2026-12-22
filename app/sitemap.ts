@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/kontakt',
     '/booking',
     '/turnering',
+    '/nyttars-lounge',
     '/personvern',
     '/vilkar',
     // English static routes
