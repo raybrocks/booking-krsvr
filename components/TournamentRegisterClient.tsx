@@ -275,6 +275,28 @@ export default function TournamentRegisterClient({
         </div>
       </div>
 
+      {/* Tournament Description (placed above registration form) */}
+      <div className="rounded-3xl bg-[#111114] border border-white/10 p-6 sm:p-8 space-y-3">
+        <h2 className="text-base font-semibold text-white">Om turneringen</h2>
+        <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line max-w-3xl">
+          {tournament.description}
+        </p>
+        {tournament.practicalInfo && (
+          <div className="pt-3 border-t border-white/[0.08] space-y-1">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Praktisk info
+            </h3>
+            <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line max-w-3xl">
+              {tournament.practicalInfo}
+            </p>
+          </div>
+        )}
+        <div className="pt-3 border-t border-white/[0.08] flex items-start gap-2 text-xs text-zinc-400">
+          <ShieldCheck className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+          <span>Møt presist for å ikke miste spilletid.</span>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_380px] gap-6 items-start">
         {/* Main Column: Registration Form or Confirmation */}
         <div className="space-y-6">
@@ -598,29 +620,8 @@ export default function TournamentRegisterClient({
           )}
         </div>
 
-        {/* Side Column: Info & Public Team List */}
+        {/* Side Column: Experience Info & Public Team List */}
         <aside className="space-y-5">
-          <div className="rounded-3xl bg-[#111114] border border-white/10 p-6 space-y-3">
-            <h2 className="text-base font-semibold text-white">Om turneringen</h2>
-            <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
-              {tournament.description}
-            </p>
-            {tournament.practicalInfo && (
-              <div className="pt-3 border-t border-white/[0.08] space-y-1">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  Praktisk info
-                </h3>
-                <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
-                  {tournament.practicalInfo}
-                </p>
-              </div>
-            )}
-            <div className="pt-3 border-t border-white/[0.08] flex items-start gap-2 text-xs text-zinc-400">
-              <ShieldCheck className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-              <span>Møt presist for å ikke miste spilletid.</span>
-            </div>
-          </div>
-
           {tournament.experiencePicture && (
             <div className="rounded-3xl bg-[#111114] border border-white/10 overflow-hidden">
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-950">
