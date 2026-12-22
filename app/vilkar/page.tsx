@@ -38,7 +38,7 @@ Bookinger for ordinære grupper (2–10 spillere) kan endres eller avbestilles k
 Møt presist for å ikke miste spilletid. Registrering, gjennomgang og sikkerhetsbriefing starter til avtalt klokkeslett. Ved forsinket oppmøte kan aktiv spilletid måtte avkortes av hensyn til etterfølgende bookinger.
 
 5. Sikkerhet, utstyr og alkoholregler
-Alle deltakere må følge instruksjoner fra spillvert (gamemaster). Synlig berusede personer vil av sikkerhetshensyn ikke få benytte VR-utstyret. Det er ikke anledning til medbrakt mat og drikke på teambuilding, firmaarrangementer, voksenbursdager (18+) og utdrikningslag. Ved barnebursdager er det tillatt å ta med egen bursdagskake, snacks og brus.
+Alle deltakere må følge instruksjoner fra spillvert (gamemaster). Vi benytter kostbart VR-utstyr, og av hensyn til sikkerhet og utstyr kan personer som er overstadig eller synlig beruset nektes VR-spill uten refusjon. Det er ikke anledning til medbrakt mat og drikke på teambuilding, firmaarrangementer, voksenbursdager (18+) og utdrikningslag. Ved barnebursdager er det tillatt å ta med egen bursdagskake, snacks og brus.
 
 6. Kontaktinformasjon
 KRS VR Arena AS · Industrigata 12, 4632 Kristiansand · E-post: post@krsvr.no · Telefon: +47 40 82 83 02.`;

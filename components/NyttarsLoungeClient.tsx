@@ -248,7 +248,7 @@ export default function NyttarsLoungeClient({
                   Aldersgrense {NYTTARS_LOUNGE_AGE_LIMIT} & frist
                 </h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Arrangementet har 20 års aldersgrense. Bestillingsfrist er onsdag 30. desember kl. 23:59.
+                  Arrangementet har 20 års aldersgrense. Bestillingsfrist er onsdag 30. desember kl. 23:59. Vi benytter kostbart VR-utstyr, og personer som er overstadig beruset kan nektes VR-spill.
                 </p>
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function NyttarsLoungeClient({
                   >
                     vilkårene
                   </Link>{" "}
-                  og bekrefter at gruppen er 20+, at medbrakt mat og drikke ikke er tillatt, og at reservasjonsgebyret på 2 000 kr er ikke-refunderbart.
+                  og bekrefter at gruppen er 20+, at medbrakt mat og drikke ikke er tillatt, at reservasjonsgebyret på 2 000 kr er ikke-refunderbart, samt at vi benytter kostbart VR-utstyr og at personer som er overstadig beruset kan nektes VR-spill.
                 </span>
               </label>
 

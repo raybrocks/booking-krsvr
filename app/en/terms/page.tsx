@@ -75,7 +75,7 @@ export default function EnglishTermsPage() {
               5. Safety, Equipment & Alcohol Policy
             </h2>
             <p className="text-zinc-400 leading-relaxed">
-              All participants must follow the safety instructions given by the gamemaster. Visibly intoxicated individuals will not be permitted to use the VR equipment for safety reasons. Outside food and alcohol are not permitted at team building events, corporate gatherings, adult birthdays (18+), or bachelor/bachelorette parties.
+              All participants must follow the safety instructions given by the gamemaster. We use high-value VR equipment, and for the safety of our guests and equipment, visibly or heavily intoxicated individuals may be denied VR gameplay without refund. Outside food and alcohol are not permitted at team building events, corporate gatherings, adult birthdays (18+), or bachelor/bachelorette parties.
             </p>
           </section>
 

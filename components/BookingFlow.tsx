@@ -47,7 +47,7 @@ You can pay on arrival in the arena by card (Visa, Mastercard, Apple Pay, Google
 Cancellations or rescheduling must be made at least 48 hours prior to the booked start time via the 'Manage Booking' link in your confirmation email or by contacting post@krsvr.no / +47 40 82 83 02.
 
 4. Arrival & Safety
-Please arrive on time so you do not lose any game time. Participants must follow instructions given by the gamemaster. Minimum age is 8 years (18+ for Zombie Shooter).`;
+Please arrive on time so you do not lose any game time. Participants must follow instructions given by the gamemaster. We use high-value VR equipment; visibly or heavily intoxicated individuals may be denied VR gameplay. Minimum age is 8 years (18+ for Zombie Shooter).`;
 
 export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" }) {
   const isEn = locale === "en";
