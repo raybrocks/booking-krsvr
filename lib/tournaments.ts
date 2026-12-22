@@ -1,4 +1,5 @@
 import { clampBookingDuration } from "./booking-duration";
+import { parseTimeToMinutes } from "./opening-hours";
 import {
   clampSquadCount,
   getDefaultSquadName,
@@ -741,4 +742,102 @@ export function validateRegistrationInput(
       acceptedNewsletter: Boolean(body.acceptedNewsletter),
     },
   };
+}
+
+export type BookingDayScheduleItem =
+  | {
+      kind: "slot";
+      time: string;
+      isBooked: boolean;
+      sortMinutes: number;
+    }
+  | {
+      kind: "tournament";
+      tournament: PublicTournamentSummary;
+      sortMinutes: number;
+    };
+
+/**
+ * Checks whether a tournament is open for customer action in the booking calendar.
+ */
+export function isTournamentActionable(
+  tournament: Pick<PublicTournamentSummary, "status" | "isFull" | "allowWaitlist">
+): boolean {
+  return tournament.status === "open" && (!tournament.isFull || tournament.allowWaitlist);
+}
+
+/**
+ * Merges regular booking slots and open tournaments for a single date into one
+ * chronological schedule, hiding booked slots already covered by an open tournament.
+ */
+export function buildBookingDaySchedule(
+  availableTimes: string[],
+  bookedTimes: string[],
+  tournamentsForDate: PublicTournamentSummary[]
+): BookingDayScheduleItem[] {
+  const openTournaments = tournamentsForDate.filter((t) => t.status === "open");
+  const tournamentWindows = openTournaments
+    .map((t) => {
+      const start = parseTimeToMinutes(t.time);
+      if (start === null) return null;
+      const duration = clampBookingDuration(t.duration || 90);
+      return { tournament: t, start, end: start + duration };
+    })
+    .filter(
+      (
+        w
+      ): w is { tournament: PublicTournamentSummary; start: number; end: number } =>
+        w !== null
+    );
+
+  const bookedSet = new Set(
+    bookedTimes.map((t) => (typeof t === "string" ? t.trim() : String(t)))
+  );
+  const allSlotTimes = Array.from(
+    new Set(
+      [...availableTimes, ...bookedTimes].map((t) =>
+        typeof t === "string" ? t.trim() : String(t)
+      )
+    )
+  ).filter(Boolean);
+
+  const items: BookingDayScheduleItem[] = [];
+
+  for (const timeStr of allSlotTimes) {
+    const isBooked = bookedSet.has(timeStr);
+    const slotStart = parseTimeToMinutes(timeStr);
+    const slotMinutes = slotStart ?? 0;
+
+    // Suppress booked blocks that overlap with an open tournament shown inline
+    if (isBooked && slotStart !== null && tournamentWindows.length > 0) {
+      const slotEnd = slotStart + 90;
+      const coveredByTournament = tournamentWindows.some(
+        (w) => slotStart < w.end && w.start < slotEnd
+      );
+      if (coveredByTournament) continue;
+    }
+
+    items.push({
+      kind: "slot",
+      time: timeStr,
+      isBooked,
+      sortMinutes: slotMinutes,
+    });
+  }
+
+  for (const w of tournamentWindows) {
+    items.push({
+      kind: "tournament",
+      tournament: w.tournament,
+      sortMinutes: w.start,
+    });
+  }
+
+  items.sort((a, b) => {
+    if (a.sortMinutes !== b.sortMinutes) return a.sortMinutes - b.sortMinutes;
+    if (a.kind === b.kind) return 0;
+    return a.kind === "tournament" ? -1 : 1;
+  });
+
+  return items;
 }

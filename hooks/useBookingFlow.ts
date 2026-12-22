@@ -10,6 +10,9 @@ import {
   resizePlayerTeams,
 } from "@/lib/tactical-arena";
 import {
+  type PublicTournamentSummary,
+} from "@/lib/tournaments";
+import {
   SeasonalPeriod,
   SeasonalSchedules,
   getAvailableTimesForDate,
@@ -115,10 +118,11 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
     "2": 460, "3": 395, "4": 395, "5": 385, "6": 385, "7": 385, "8": 375
   });
   
-  // Booked Times
+  // Booked Times & Public Tournaments
   const [rawBookingsForDate, setRawBookingsForDate] = useState<any[]>([]);
   const [loadingTimes, setLoadingTimes] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>([]);
+  const [publicTournaments, setPublicTournaments] = useState<PublicTournamentSummary[]>([]);
 
   useEffect(() => {
     async function loadData() {
@@ -137,10 +141,11 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
           ? `/api/experiences?active_only=true&include_test=true&t=${timestamp}`
           : `/api/experiences?active_only=true&t=${timestamp}`;
 
-        const [expRes, settingsRes, datesRes] = await Promise.all([
+        const [expRes, settingsRes, datesRes, tournamentsRes] = await Promise.all([
           fetch(expApiUrl),
           fetch(`/api/settings?t=${timestamp}`),
-          fetch(`/api/booking/dates?t=${timestamp}`)
+          fetch(`/api/booking/dates?t=${timestamp}`),
+          fetch(`/api/tournaments?t=${timestamp}`).catch(() => null),
         ]);
         
         if (expRes.ok) {
@@ -180,6 +185,13 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
            const datesData = await datesRes.json();
            setBookedDates(datesData);
          }
+
+         if (tournamentsRes && tournamentsRes.ok) {
+           const tData = await tournamentsRes.json();
+           if (Array.isArray(tData)) {
+             setPublicTournaments(tData);
+           }
+         }
       } catch (error) {
         console.error("Failed to load data", error);
         toast.error(isEn ? "Failed to load booking data. Please try again later." : "Kunne ikke laste bookingdata. Prøv igjen.");
@@ -191,6 +203,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
   }, [locale, isEn]);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchBookedTimes() {
       if (!selectedDate) {
         setRawBookingsForDate([]);
@@ -202,6 +215,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
         const response = await fetch(`/api/booking?date=${dateString}`);
         if (!response.ok) throw new Error('Failed to fetch booked times');
         const existingBookings = await response.json();
+        if (cancelled) return;
         
         const now = Date.now();
         const activeBookings = existingBookings.filter((b: any) => {
@@ -224,12 +238,15 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
         
         setRawBookingsForDate(activeBookings);
       } catch (error) {
-        console.error("Failed to fetch booked times", error);
+        if (!cancelled) console.error("Failed to fetch booked times", error);
       } finally {
-        setLoadingTimes(false);
+        if (!cancelled) setLoadingTimes(false);
       }
     }
     fetchBookedTimes();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedDate]);
 
   useEffect(() => {
@@ -551,6 +568,25 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
     return Array.from(blocked);
   }, [rawBookingsForDate, selectedDate, availableTimes]);
 
+  const openTournaments = useMemo(() => {
+    const todayStr = format(new Date(), "yyyy-MM-dd");
+    return publicTournaments.filter(
+      (t) => t.status === "open" && t.date >= todayStr
+    );
+  }, [publicTournaments]);
+
+  const tournamentDates = useMemo(() => {
+    return Array.from(new Set(openTournaments.map((t) => t.date))).sort();
+  }, [openTournaments]);
+
+  const tournamentsForSelectedDate = useMemo(() => {
+    if (!selectedDate) return [];
+    const dateString = format(selectedDate, "yyyy-MM-dd");
+    return openTournaments
+      .filter((t) => t.date === dateString)
+      .sort((a, b) => a.time.localeCompare(b.time));
+  }, [selectedDate, openTournaments]);
+
   return {
     step, setStep, experiences, settings, loading,
     selectedDate, setSelectedDate, selectedTime, setSelectedTime,
@@ -566,6 +602,7 @@ export function useBookingFlow(locale: "no" | "en" = "no") {
     giftCardError, giftCardMessage, handleApplyGiftCard, handleRemoveGiftCard,
     giftCardDeduction, priceAfterDiscount,
     globalPricing, bookedTimes: effectiveBookedTimes, loadingTimes, availableTimes, bookedDates,
+    openTournaments, tournamentDates, tournamentsForSelectedDate,
     isVippsTest, pricePerPerson, rawTotalPrice, discountAmount, totalPrice, amountToPay,
     handleApplyDiscount, handleNext, handleBack, handleSubmit
   };

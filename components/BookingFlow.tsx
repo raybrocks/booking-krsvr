@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format, isSameDay } from "date-fns";
 import { getAvailableTimesForDate } from "@/lib/opening-hours";
 import { nb as dfNb } from "date-fns/locale";
@@ -16,12 +16,14 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock } from "lucide-react";
+import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users } from "lucide-react";
 
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import { getLanguageInfo } from "@/lib/languages";
 import { toApproxEur } from "@/lib/currency";
 import { isTacticalArenaExperience } from "@/lib/tactical-arena";
+import { formatBookingTimeRange } from "@/lib/booking-duration";
+import { buildBookingDaySchedule, isTournamentActionable } from "@/lib/tournaments";
 import TacticalSquadEditor from "@/components/TacticalSquadEditor";
 
 const ENGLISH_TERMS_SUMMARY = `Terms & Conditions – KRS VR Arena AS
@@ -55,11 +57,33 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
     giftCardError, giftCardMessage, handleApplyGiftCard, handleRemoveGiftCard,
     giftCardDeduction, priceAfterDiscount,
     bookedTimes, loadingTimes, availableTimes, bookedDates,
+    tournamentDates, tournamentsForSelectedDate,
     isVippsTest, pricePerPerson, rawTotalPrice, totalPrice, amountToPay,
     handleApplyDiscount, handleNext, handleBack, handleSubmit
   } = useBookingFlow(locale);
 
   const [showSameDayWarning, setShowSameDayWarning] = useState(false);
+
+  const tournamentDateObjects = useMemo(
+    () =>
+      tournamentDates
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+        .map((d) => {
+          const [y, m, day] = d.split("-").map(Number);
+          return new Date(y, m - 1, day);
+        }),
+    [tournamentDates]
+  );
+
+  const daySchedule = useMemo(
+    () =>
+      buildBookingDaySchedule(
+        availableTimes,
+        bookedTimes,
+        tournamentsForSelectedDate
+      ),
+    [availableTimes, bookedTimes, tournamentsForSelectedDate]
+  );
 
   const onNextClick = () => {
     if (step === 1 && selectedDate && selectedTime) {
@@ -184,17 +208,44 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       setSelectedDate(date);
                       setSelectedTime("");
                     }}
+                    modifiers={
+                      tournamentDateObjects.length > 0
+                        ? { tournament: tournamentDateObjects }
+                        : undefined
+                    }
+                    modifiersClassNames={
+                      tournamentDateObjects.length > 0
+                        ? {
+                            tournament:
+                              "after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:rounded-full after:bg-[#c48fff] after:pointer-events-none after:z-20 [&[data-selected=true]]:after:bg-white",
+                          }
+                        : undefined
+                    }
                     disabled={(date) => {
                       const dateString = format(date, "yyyy-MM-dd");
                       const isPast = date < new Date(new Date().setHours(0,0,0,0));
                       if (isPast) return true;
-                      
+
+                      if (tournamentDates.includes(dateString)) return false;
                       if (bookedDates.includes(dateString)) return false;
-                      
+
                       return getAvailableTimesForDate(dateString, settings).length === 0;
                     }}
                     className="rounded-2xl border border-zinc-800 p-4 bg-zinc-950 w-full mx-auto"
                   />
+                  {tournamentDateObjects.length > 0 && (
+                    <div className="mt-2.5 flex items-center gap-2 px-1 text-xs text-zinc-400">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-2 h-2 rounded-full bg-[#c48fff]"
+                      />
+                      <span>
+                        {isEn
+                          ? "Date with open tournament"
+                          : "Dag med åpen turnering"}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 
                 <div>
@@ -207,26 +258,133 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                       <div className="flex items-center justify-center py-8">
                         <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
                       </div>
-                    ) : (availableTimes.length > 0 || bookedTimes.length > 0) ? (
+                    ) : daySchedule.length > 0 ? (
                       <div className="grid grid-cols-2 gap-3">
-                        {Array.from(new Set([...availableTimes, ...bookedTimes])).sort().map((time) => {
-                          const timeStr = typeof time === 'string' ? time.trim() : String(time);
-                          const isBooked = bookedTimes.includes(timeStr);
+                        {daySchedule.map((item) => {
+                          if (item.kind === "slot") {
+                            const { time: timeStr, isBooked } = item;
+                            return (
+                              <button
+                                key={`slot-${timeStr}`}
+                                onClick={() => !isBooked && setSelectedTime(timeStr)}
+                                disabled={isBooked}
+                                className={`py-3 px-4 rounded-xl border text-sm font-medium transition-all ${
+                                  isBooked
+                                    ? "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 line-through decoration-zinc-500 cursor-not-allowed"
+                                    : selectedTime === timeStr
+                                      ? "bg-[#9C39FF] text-white border-[#9C39FF] shadow-[0_0_15px_rgba(156,57,255,0.3)]"
+                                      : "border-zinc-800 hover:border-zinc-600 text-zinc-300"
+                                }`}
+                              >
+                                {timeStr} {isBooked && (isEn ? "(Booked)" : "(Booket)")}
+                              </button>
+                            );
+                          }
+
+                          const t = item.tournament;
+                          const actionable = isTournamentActionable(t);
+                          const timeRange = formatBookingTimeRange(t.time, t.duration);
+                          const vsLabel =
+                            t.minPlayersPerTeam === t.maxPlayersPerTeam &&
+                            t.minPlayersPerTeam >= 1 &&
+                            t.minPlayersPerTeam <= 5
+                              ? `${t.minPlayersPerTeam} vs ${t.minPlayersPerTeam}`
+                              : null;
+                          const priceUnit =
+                            t.pricingMode === "per_team"
+                              ? isEn
+                                ? "/team"
+                                : "/lag"
+                              : isEn
+                                ? "/player"
+                                : "/pers";
+                          const badgeText = t.isFull
+                            ? t.allowWaitlist
+                              ? isEn
+                                ? "Waitlist open"
+                                : "Venteliste åpen"
+                              : isEn
+                                ? "Fully booked"
+                                : "Fullbooket"
+                            : isEn
+                              ? `${t.spotsLeft} ${t.spotsLeft === 1 ? "spot" : "spots"} left`
+                              : `Kun ${t.spotsLeft} ${t.spotsLeft === 1 ? "lagplass" : "lagplasser"} igjen`;
+                          const badgeClass = t.isFull
+                            ? t.allowWaitlist
+                              ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                              : "bg-zinc-800 text-zinc-400 border border-zinc-700"
+                            : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+
+                          const cardBody = (
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c48fff] tabular-nums">
+                                  <Trophy className="w-3.5 h-3.5 shrink-0" />
+                                  <span>
+                                    {isEn ? timeRange : `kl. ${timeRange}`}
+                                  </span>
+                                </span>
+                                <span
+                                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${badgeClass}`}
+                                >
+                                  {badgeText}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-end justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-white truncate">
+                                    {t.title}
+                                  </p>
+                                  <p className="text-xs text-zinc-300 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 tabular-nums">
+                                    {vsLabel && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Users className="w-3 h-3 text-[#c48fff]" />
+                                        {vsLabel}
+                                      </span>
+                                    )}
+                                    <span>
+                                      {t.priceAmount.toLocaleString("nb-NO")} kr
+                                      {priceUnit}
+                                    </span>
+                                  </p>
+                                </div>
+                                {actionable && (
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#c48fff] group-hover:text-white transition-colors shrink-0">
+                                    <span>
+                                      {t.isFull && t.allowWaitlist
+                                        ? isEn
+                                          ? "Join waitlist"
+                                          : "Sett på venteliste"
+                                        : isEn
+                                          ? "Register team"
+                                          : "Meld på lag"}
+                                    </span>
+                                    <ArrowRight className="w-3.5 h-3.5" />
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+
+                          if (!actionable) {
+                            return (
+                              <div
+                                key={`tournament-${t.id}`}
+                                className="col-span-2 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3.5 text-left opacity-75"
+                              >
+                                {cardBody}
+                              </div>
+                            );
+                          }
+
                           return (
-                            <button
-                              key={timeStr}
-                              onClick={() => !isBooked && setSelectedTime(timeStr)}
-                              disabled={isBooked}
-                              className={`py-3 px-4 rounded-xl border text-sm font-medium transition-all ${
-                                isBooked
-                                  ? "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 line-through decoration-zinc-500 cursor-not-allowed"
-                                  : selectedTime === timeStr 
-                                    ? "bg-[#9C39FF] text-white border-[#9C39FF] shadow-[0_0_15px_rgba(156,57,255,0.3)]" 
-                                    : "border-zinc-800 hover:border-zinc-600 text-zinc-300"
-                              }`}
+                            <Link
+                              key={`tournament-${t.id}`}
+                              href={`/turnering/${t.slug}`}
+                              className="group col-span-2 block rounded-xl border border-[#9C39FF]/45 bg-[#9C39FF]/12 hover:bg-[#9C39FF]/20 hover:border-[#c48fff]/75 p-3.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9C39FF]"
                             >
-                              {timeStr} {isBooked && (isEn ? "(Booked)" : "(Booket)")}
-                            </button>
+                              {cardBody}
+                            </Link>
                           );
                         })}
                       </div>
