@@ -74,7 +74,7 @@ export default function OpenTournamentBanner({
       } igjen`;
 
   return (
-    <div className="pt-2 flex justify-center">
+    <div className="flex justify-center">
       <Link
         href={targetHref}
         className="group inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-[#9C39FF]/35 bg-[#111114]/90 hover:bg-[#17171d] hover:border-[#9C39FF]/60 px-4 py-2 text-xs sm:text-sm text-zinc-200 transition-colors"

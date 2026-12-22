@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import HomeCarousel from "@/components/HomeCarousel";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import OpenTournamentBanner from "@/components/OpenTournamentBanner";
+import NyttarsLoungeBanner from "@/components/NyttarsLoungeBanner";
 import { motion, useReducedMotion } from "motion/react";
 import { 
   ArrowRight, 
@@ -209,7 +210,10 @@ export default function LandingPage({ locale = "no" }: { locale?: "no" | "en" })
             </Button>
           </div>
 
-          <OpenTournamentBanner locale={locale} />
+          <div className="flex flex-col items-center gap-2.5 [&:not(:empty)]:pt-2">
+            <OpenTournamentBanner locale={locale} />
+            <NyttarsLoungeBanner locale={locale} />
+          </div>
 
           {/* 3-Photo Showcase Row Above the Fold */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 md:gap-5 pt-4 md:pt-6 max-w-5xl mx-auto text-left">
