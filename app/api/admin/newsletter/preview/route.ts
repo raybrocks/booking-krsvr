@@ -24,6 +24,13 @@ export async function POST(req: NextRequest) {
       ctaButtonUrl,
       discountCode,
       adminEmail,
+      layoutVariant,
+      editionLabel,
+      heroImageUrl,
+      heroImageAlt,
+      eventList,
+      openingHours,
+      signOff,
     } = body;
 
     const html = await render(
@@ -37,6 +44,13 @@ export async function POST(req: NextRequest) {
         ctaButtonUrl: ctaButtonUrl || undefined,
         discountCode: discountCode || undefined,
         adminEmail: adminEmail || 'post@krsvr.no',
+        layoutVariant: layoutVariant === 'classic' ? 'classic' : 'default',
+        editionLabel: editionLabel || undefined,
+        heroImageUrl: heroImageUrl || undefined,
+        heroImageAlt: heroImageAlt || undefined,
+        eventList: eventList || undefined,
+        openingHours: openingHours || undefined,
+        signOff: signOff || undefined,
       })
     );
 

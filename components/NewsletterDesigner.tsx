@@ -34,6 +34,34 @@ interface FeaturedExp {
   picture?: string;
   buttonText?: string;
   buttonUrl?: string;
+  accentColor?: string;
+}
+
+interface NewsletterEventItem {
+  title: string;
+  meta: string;
+  tag?: string;
+}
+
+interface NewsletterEventList {
+  heading: string;
+  intro?: string;
+  items: NewsletterEventItem[];
+  footnote?: string;
+  buttonText?: string;
+  buttonUrl?: string;
+}
+
+interface NewsletterOpeningHourRow {
+  day: string;
+  hours: string;
+  note?: string;
+}
+
+interface NewsletterOpeningHours {
+  heading: string;
+  intro?: string;
+  rows: NewsletterOpeningHourRow[];
 }
 
 interface NewsletterFormState {
@@ -49,6 +77,13 @@ interface NewsletterFormState {
   includeCta: boolean;
   ctaButtonText: string;
   ctaButtonUrl: string;
+  layoutVariant?: "default" | "classic";
+  editionLabel?: string;
+  heroImageUrl?: string;
+  heroImageAlt?: string;
+  eventList?: NewsletterEventList | null;
+  openingHours?: NewsletterOpeningHours | null;
+  signOff?: string;
 }
 
 interface SavedDraft {
@@ -242,13 +277,20 @@ export default function NewsletterDesigner() {
     loadSubscribers();
   }, []);
 
+  const autoLoadedDraftRef = useRef(false);
+
   // Fetch drafts
   const loadDrafts = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/newsletter/drafts");
       if (res.ok) {
         const data = await res.json();
-        setDrafts(data.drafts || []);
+        const loadedDrafts: SavedDraft[] = Array.isArray(data.drafts) ? data.drafts : [];
+        setDrafts(loadedDrafts);
+        if (!autoLoadedDraftRef.current && loadedDrafts.length > 0 && loadedDrafts[0]?.data) {
+          autoLoadedDraftRef.current = true;
+          setForm(loadedDrafts[0].data);
+        }
       }
     } catch (e) {
       console.error("Failed to load drafts:", e);
@@ -276,6 +318,13 @@ export default function NewsletterDesigner() {
           ctaButtonText: formData.includeCta ? formData.ctaButtonText : undefined,
           ctaButtonUrl: formData.includeCta ? formData.ctaButtonUrl : undefined,
           adminEmail: "post@krsvr.no",
+          layoutVariant: formData.layoutVariant || "default",
+          editionLabel: formData.editionLabel || undefined,
+          heroImageUrl: formData.heroImageUrl || undefined,
+          heroImageAlt: formData.heroImageAlt || undefined,
+          eventList: formData.eventList || null,
+          openingHours: formData.openingHours || null,
+          signOff: formData.signOff || undefined,
         }),
       });
 
@@ -609,6 +658,31 @@ export default function NewsletterDesigner() {
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
               />
             </div>
+
+            {form.layoutVariant === "classic" && (
+              <div className="space-y-3 pt-3 border-t border-zinc-800/70">
+                <div className="space-y-1.5">
+                  <label className="text-xs text-zinc-400 font-medium">Utgave-linje under logo</label>
+                  <input
+                    type="text"
+                    value={form.editionLabel || ""}
+                    onChange={(e) => setForm({ ...form, editionLabel: e.target.value })}
+                    placeholder="F.eks. ROMJUL 2026 · KRISTIANSAND"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs text-zinc-400 font-medium">Toppbilde-URL (full bredde)</label>
+                  <input
+                    type="text"
+                    value={form.heroImageUrl || ""}
+                    onChange={(e) => setForm({ ...form, heroImageUrl: e.target.value })}
+                    placeholder="https://www.krsvr.no/images/..."
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35 transition-colors"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Main Content Card: Headline, Teaser, Paragraphs */}
@@ -674,6 +748,19 @@ export default function NewsletterDesigner() {
                 </div>
               ))}
             </div>
+
+            {form.layoutVariant === "classic" && (
+              <div className="space-y-1.5 pt-2 border-t border-zinc-800/60">
+                <label className="text-xs text-zinc-400 font-medium">Avslutningshilsen</label>
+                <textarea
+                  value={form.signOff || ""}
+                  onChange={(e) => setForm({ ...form, signOff: e.target.value })}
+                  rows={2}
+                  placeholder="Hilsen oss i KRS VR Arena"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-white/35 transition-colors resize-y"
+                />
+              </div>
+            )}
           </div>
 
           {/* Featured Experience Card */}
