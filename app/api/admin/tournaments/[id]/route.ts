@@ -201,14 +201,13 @@ export async function DELETE(
 
     const regIds = tournament.registrations.map((r) => r.id);
     if (regIds.length > 0) {
-      const paidReceiptCount = await prisma.receipt.count({
+      const receiptCount = await prisma.receipt.count({
         where: {
           tournamentRegistrationId: { in: regIds },
-          status: { in: ['CAPTURED', 'REFUNDED'] },
         },
       });
 
-      if (paidReceiptCount > 0) {
+      if (receiptCount > 0) {
         return NextResponse.json(
           {
             error:

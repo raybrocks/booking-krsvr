@@ -173,7 +173,7 @@ export default function TournamentsManager({
   onOpenSessionPlanner,
   onRefreshBookings,
 }: TournamentsManagerProps) {
-  const isAdmin = currentUserRole === "admin";
+  const isAdmin = currentUserRole?.trim().toLowerCase() === "admin";
   const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -188,6 +188,8 @@ export default function TournamentsManager({
   const [savingForm, setSavingForm] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [overlapConflicts, setOverlapConflicts] = useState<DurationConflict[]>([]);
+  const [deletingTournamentId, setDeletingTournamentId] = useState<string | null>(null);
+  const [modalConfirmDelete, setModalConfirmDelete] = useState(false);
 
   const defaultExperienceId = useMemo(() => {
     const tac = experiences.find((e) => isTacticalArenaExperience(e, e.id));
@@ -274,6 +276,7 @@ export default function TournamentsManager({
     setEditingTournament(null);
     setSlugTouched(false);
     setOverlapConflicts([]);
+    setModalConfirmDelete(false);
     setFormState({
       title: "",
       slug: "",
@@ -305,6 +308,7 @@ export default function TournamentsManager({
     setEditingTournament(t);
     setSlugTouched(true);
     setOverlapConflicts([]);
+    setModalConfirmDelete(false);
     setFormState({
       title: t.title,
       slug: t.slug,
@@ -426,7 +430,7 @@ export default function TournamentsManager({
   };
 
   const handleDeleteTournament = async (t: TournamentItem) => {
-    setSavingForm(true);
+    setDeletingTournamentId(t.id);
     try {
       const res = await fetch(`/api/admin/tournaments/${t.id}`, { method: "DELETE" });
       const data = await res.json();
@@ -436,12 +440,16 @@ export default function TournamentsManager({
       }
       toast.success("Turnering slettet");
       setConfirmState(null);
+      setModalConfirmDelete(false);
+      setFormOpen(false);
+      setEditingTournament(null);
+      setSelectedId((prev) => (prev === t.id ? null : prev));
       await fetchTournaments();
       onRefreshBookings();
     } catch {
       toast.error("Nettverksfeil");
     } finally {
-      setSavingForm(false);
+      setDeletingTournamentId(null);
     }
   };
 
@@ -861,43 +869,63 @@ export default function TournamentsManager({
                   </div>
 
                   {isAdmin && (
-                    confirmState?.kind === "delete_tournament" &&
-                    confirmState.targetId === selectedTournament.id ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-red-300">Slette turneringen?</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmState((prev) =>
+                          prev?.kind === "delete_tournament" &&
+                          prev.targetId === selectedTournament.id
+                            ? null
+                            : {
+                                kind: "delete_tournament",
+                                targetId: selectedTournament.id,
+                              }
+                        )
+                      }
+                      className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-300 text-xs font-medium cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Slett turnering</span>
+                    </button>
+                  )}
+                </div>
+
+                {isAdmin &&
+                  confirmState?.kind === "delete_tournament" &&
+                  confirmState.targetId === selectedTournament.id && (
+                    <div className="rounded-xl bg-red-500/10 border border-red-500/25 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5 text-xs text-red-200">
+                        <p>
+                          Slette «<strong className="text-white">{selectedTournament.title}</strong>» permanent? Dette fjerner også den koblede kalendersperringen.
+                        </p>
+                        {selectedTournament.registrations.length > 0 && (
+                          <p className="text-[11px] text-red-200/80">
+                            Ubetalte påmeldinger slettes også. Turneringer med bokførte Vipps-kvitteringer kan ikke slettes.
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => setConfirmState(null)}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.08] text-zinc-300 text-xs cursor-pointer"
+                          className="apple-press px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs cursor-pointer"
                         >
                           Avbryt
                         </button>
                         <button
                           type="button"
-                          disabled={savingForm}
+                          disabled={deletingTournamentId === selectedTournament.id}
                           onClick={() => handleDeleteTournament(selectedTournament)}
-                          className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
+                          className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                         >
-                          Bekreft slett
+                          {deletingTournamentId === selectedTournament.id && (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          )}
+                          <span>Bekreft slett</span>
                         </button>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmState({
-                            kind: "delete_tournament",
-                            targetId: selectedTournament.id,
-                          })
-                        }
-                        className="text-[11px] text-zinc-500 hover:text-red-300 inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                        <span>Slett turnering</span>
-                      </button>
-                    )
+                    </div>
                   )}
-                </div>
 
                 {/* KPI Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1541,7 +1569,10 @@ export default function TournamentsManager({
               </h2>
               <button
                 type="button"
-                onClick={() => setFormOpen(false)}
+                onClick={() => {
+                  setFormOpen(false);
+                  setModalConfirmDelete(false);
+                }}
                 className="apple-press p-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-zinc-300 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1924,22 +1955,75 @@ export default function TournamentsManager({
                 </div>
               )}
 
-              <div className="pt-3 border-t border-white/[0.08] flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFormOpen(false)}
-                  className="apple-press px-4 py-2 rounded-xl bg-white/[0.07] text-xs text-zinc-300 cursor-pointer"
-                >
-                  Avbryt
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingForm}
-                  className="apple-press px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  {savingForm && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {editingTournament ? "Lagre endringer" : "Opprett turnering"}
-                </button>
+              {editingTournament && isAdmin && modalConfirmDelete && (
+                <div className="rounded-xl bg-red-500/10 border border-red-500/25 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5 text-xs text-red-200">
+                    <p>
+                      Slette «<strong className="text-white">{editingTournament.title}</strong>» permanent? Dette fjerner også den koblede kalendersperringen.
+                    </p>
+                    {editingTournament.registrations.length > 0 && (
+                      <p className="text-[11px] text-red-200/80">
+                        Ubetalte påmeldinger slettes også. Turneringer med bokførte Vipps-kvitteringer kan ikke slettes.
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setModalConfirmDelete(false)}
+                      className="apple-press px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs cursor-pointer"
+                    >
+                      Avbryt
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingTournamentId === editingTournament.id}
+                      onClick={() => handleDeleteTournament(editingTournament)}
+                      className="apple-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {deletingTournamentId === editingTournament.id && (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      )}
+                      <span>Bekreft slett</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  {editingTournament && isAdmin && (
+                    <button
+                      type="button"
+                      disabled={deletingTournamentId === editingTournament.id}
+                      onClick={() => setModalConfirmDelete((prev) => !prev)}
+                      className="apple-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-300 text-xs font-medium cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Slett turnering</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormOpen(false);
+                      setModalConfirmDelete(false);
+                    }}
+                    className="apple-press px-4 py-2 rounded-xl bg-white/[0.07] text-xs text-zinc-300 cursor-pointer"
+                  >
+                    Avbryt
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingForm || deletingTournamentId === editingTournament?.id}
+                    className="apple-press px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {savingForm && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {editingTournament ? "Lagre endringer" : "Opprett turnering"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
