@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users, Crosshair, Sparkles } from "lucide-react";
+import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Clock, Trophy, ArrowRight, Users, Crosshair } from "lucide-react";
 
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import { getLanguageInfo } from "@/lib/languages";
@@ -466,7 +466,7 @@ export default function BookingFlow({ locale = "no" }: { locale?: "no" | "en" })
                             <div className="space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7D774] tabular-nums">
-                                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                                  <Clock className="w-3.5 h-3.5 shrink-0" />
                                   <span>
                                     {isEn
                                       ? `${NYTTARS_LOUNGE_TIME}–${NYTTARS_LOUNGE_END_TIME}`

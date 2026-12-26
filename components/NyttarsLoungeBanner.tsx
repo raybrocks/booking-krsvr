@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   isNyttarsLoungeVisibleInCalendar,
   type NyttarsLoungeStatus,
@@ -60,10 +60,7 @@ export default function NyttarsLoungeBanner({
         href="/nyttars-lounge"
         className="group inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-[#F7D774]/45 bg-gradient-to-r from-[#1a1508]/95 via-[#111114]/95 to-[#1a1508]/95 hover:border-[#F7D774]/80 hover:from-[#261e0a]/95 hover:to-[#261e0a]/95 shadow-[0_0_20px_rgba(247,215,116,0.12)] px-4 py-2 text-xs sm:text-sm text-zinc-200 transition-colors"
       >
-        <span className="inline-flex items-center gap-1.5 text-[#F7D774] font-medium">
-          <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} />
-          Nyttårslounge
-        </span>
+        <span className="text-[#F7D774] font-medium">Nyttårslounge</span>
         <span className="text-[#F7D774]/40 hidden sm:inline">•</span>
         <span className="font-medium text-white">{description}</span>
         <span className="inline-flex items-center gap-1 text-[#F7D774] motion-safe:group-hover:translate-x-0.5 motion-safe:transition-transform font-medium">

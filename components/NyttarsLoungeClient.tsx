@@ -11,7 +11,6 @@ import {
   Minus,
   Plus,
   ShieldCheck,
-  Sparkles,
   Users,
   Wine,
   Gamepad2,
@@ -168,8 +167,7 @@ export default function NyttarsLoungeClient({
     >
       <TournamentIntroReveal>
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#F7D774]/35 bg-[#F7D774]/10 text-[#F7D774] text-xs font-medium">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3 py-1 rounded-full border border-[#F7D774]/35 bg-[#F7D774]/10 text-[#F7D774] text-xs font-medium">
             <span>
               {status.isSoldOut
                 ? "Reservert · Venteliste åpen"
