@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Plus, Trash2, Save, Calendar as CalendarIcon, AlertTriangle, Lock, Unlock, Users, RotateCcw, X, ShieldAlert, Pencil, Clock, Copy, Check } from "lucide-react";
+import { Loader2, Plus, Trash2, Save, Calendar as CalendarIcon, AlertTriangle, Lock, Unlock, Users, RotateCcw, X, ShieldAlert, Pencil, Clock, Copy, Check, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { format, addDays } from "date-fns";
 import { nb } from "date-fns/locale";
@@ -167,6 +167,7 @@ export default function SettingsManager({
 
   // Seasonal schedules & periods states
   const [activeSeasonTab, setActiveSeasonTab] = useState<SeasonKey>("low");
+  const [weeklyPlansOpen, setWeeklyPlansOpen] = useState(false);
   const [newPeriodStart, setNewPeriodStart] = useState("");
   const [newPeriodEnd, setNewPeriodEnd] = useState("");
   const [newPeriodSeason, setNewPeriodSeason] = useState<SeasonKey>("high");
@@ -1058,9 +1059,8 @@ export default function SettingsManager({
             )}
           </div>
 
-          <div className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
-            {activeSettingsTab === "general" && (
-              <>
+          {activeSettingsTab === "general" && (
+            <div className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
                 <VatSettingsControl />
 
                 <div className="mb-6 bg-red-950/20 border border-red-900/50 p-6 rounded-2xl">
@@ -1166,117 +1166,163 @@ export default function SettingsManager({
             className="w-full h-64 bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white focus:outline-none focus:border-white/35"
           />
         </div>
-              </>
-            )}
+            </div>
+          )}
 
-            {activeSettingsTab === "hours" && (
-              <>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-6">
-                  <div>
-                    <h3 className="text-lg font-medium">Faste åpningstider (ukeplaner)</h3>
-                    <p className="text-xs text-zinc-400 mt-1">
-                      Rediger starttider for Lavsesong (standard hele året) og Høysesong (brukes i valgte perioder).
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex rounded-xl bg-zinc-950 border border-zinc-800 p-1">
-                      <button
-                        type="button"
-                        onClick={() => setActiveSeasonTab("low")}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                          activeSeasonTab === "low"
-                            ? "bg-zinc-800 text-white"
-                            : "text-zinc-400 hover:text-zinc-200"
-                        }`}
-                      >
-                        Lavsesong (Standard)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveSeasonTab("high")}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                          activeSeasonTab === "high"
-                            ? "bg-white/[0.14] text-white border border-white/35"
-                            : "text-zinc-400 hover:text-zinc-200"
-                        }`}
-                      >
-                        Høysesong
-                      </button>
-                    </div>
+          {activeSettingsTab === "hours" && (
+            <div className="space-y-6 w-full max-w-full">
+              {/* Panel 1: Faste åpningstider (ukeplaner) */}
+              {(() => {
+                const todaySeason = getSeasonForDate(format(new Date(), "yyyy-MM-dd"), settings);
+                return (
+                  <section className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden">
                     <button
                       type="button"
-                      onClick={() =>
-                        handleCopySeasonSchedule(
-                          activeSeasonTab === "low" ? "high" : "low",
-                          activeSeasonTab
-                        )
-                      }
-                      className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-2 rounded-lg transition-colors"
-                      title={
-                        activeSeasonTab === "low"
-                          ? "Kopier tider fra Høysesong til Lavsesong"
-                          : "Kopier tider fra Lavsesong til Høysesong"
-                      }
+                      aria-expanded={weeklyPlansOpen}
+                      onClick={() => setWeeklyPlansOpen((prev) => !prev)}
+                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
                     >
-                      <Copy className="w-3.5 h-3.5" />
-                      {activeSeasonTab === "low" ? "Kopier fra Høysesong" : "Kopier fra Lavsesong"}
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-medium text-white flex flex-wrap items-center gap-2">
+                          <Clock className="w-4 h-4 text-zinc-400 shrink-0" />
+                          <span>Faste åpningstider (ukeplaner)</span>
+                          <span
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                              todaySeason === "high"
+                                ? "bg-white/[0.12] text-white border-white/25"
+                                : "bg-zinc-900 text-zinc-300 border-zinc-700"
+                            }`}
+                          >
+                            Aktiv i dag: {todaySeason === "high" ? "Høysesong" : "Lavsesong"}
+                          </span>
+                        </h3>
+                        <p className="text-xs text-zinc-400 mt-1">
+                          Rediger starttider for Lavsesong (standard hele året) og Høysesong (brukes i valgte perioder).
+                        </p>
+                      </div>
+                      <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 group-hover:text-white transition-colors">
+                        <span className="hidden sm:inline">{weeklyPlansOpen ? "Skjul" : "Vis"}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            weeklyPlansOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </span>
                     </button>
-                  </div>
+
+                    {weeklyPlansOpen && (
+                      <div className="mt-5 pt-5 border-t border-white/[0.08] space-y-5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="inline-flex rounded-xl bg-zinc-950 border border-zinc-800 p-1">
+                            <button
+                              type="button"
+                              onClick={() => setActiveSeasonTab("low")}
+                              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                                activeSeasonTab === "low"
+                                  ? "bg-zinc-800 text-white"
+                                  : "text-zinc-400 hover:text-zinc-200"
+                              }`}
+                            >
+                              Lavsesong (Standard)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActiveSeasonTab("high")}
+                              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                                activeSeasonTab === "high"
+                                  ? "bg-white/[0.14] text-white border border-white/35"
+                                  : "text-zinc-400 hover:text-zinc-200"
+                              }`}
+                            >
+                              Høysesong
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopySeasonSchedule(
+                                activeSeasonTab === "low" ? "high" : "low",
+                                activeSeasonTab
+                              )
+                            }
+                            className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-2 rounded-lg transition-colors cursor-pointer"
+                            title={
+                              activeSeasonTab === "low"
+                                ? "Kopier tider fra Høysesong til Lavsesong"
+                                : "Kopier tider fra Lavsesong til Høysesong"
+                            }
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            {activeSeasonTab === "low" ? "Kopier fra Høysesong" : "Kopier fra Lavsesong"}
+                          </button>
+                        </div>
+
+                        <div className="divide-y divide-white/[0.06]">
+                          {daysOfWeek.map(({ name: day, index: dayIndex }) => {
+                            const activeSchedule =
+                              settings.seasonalSchedules?.[activeSeasonTab] || settings.openingHours || {};
+                            const times = activeSchedule[dayIndex] || [];
+
+                            return (
+                              <div
+                                key={day}
+                                className="py-3.5 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-start gap-3 md:gap-4"
+                              >
+                                <div className="w-32 font-medium text-zinc-300 pt-2">{day}</div>
+                                <div className="flex-1 flex flex-wrap gap-3">
+                                  {times.map((time: string, tIndex: number) => (
+                                    <div key={tIndex} className="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-lg p-1">
+                                      <input
+                                        type="time"
+                                        value={time}
+                                        onChange={(e) => updateTimeSlot(dayIndex, tIndex, e.target.value)}
+                                        onBlur={handleBlurTimeSlot}
+                                        className="w-auto min-w-[5.5rem] bg-transparent text-base sm:text-sm text-white px-2 py-1 focus:outline-none"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => removeTimeSlot(dayIndex, tIndex)}
+                                        className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-colors cursor-pointer"
+                                        title="Fjern tidspunkt"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                  <button
+                                    type="button"
+                                    onClick={() => addTimeSlot(dayIndex)}
+                                    className="flex items-center gap-1 text-sm bg-zinc-800/50 hover:bg-zinc-800 text-zinc-300 px-3 py-2 rounded-lg transition-colors border border-dashed border-zinc-700 cursor-pointer"
+                                  >
+                                    <Plus className="w-3.5 h-3.5" /> Legg til tid
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                );
+              })()}
+
+              {/* Panel 2: Sesongperioder */}
+              <section className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden space-y-5">
+                <div>
+                  <h3 className="text-base sm:text-lg font-medium text-white flex flex-wrap items-center gap-2">
+                    <CalendarIcon className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <span>Sesongperioder</span>
+                    {(settings.seasonalPeriods?.length || 0) > 0 && (
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 border border-white/[0.1] tabular-nums">
+                        {settings.seasonalPeriods.length}
+                      </span>
+                    )}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Datoer som ikke faller innenfor en periode bruker automatisk Lavsesong. Begge datoene (fra og til) inngår i perioden, og datounntak lenger ned har alltid prioritet over ukeplanen.
+                  </p>
                 </div>
-
-        <div className="space-y-6">
-          {daysOfWeek.map(({ name: day, index: dayIndex }) => {
-            const activeSchedule =
-              settings.seasonalSchedules?.[activeSeasonTab] || settings.openingHours || {};
-            const times = activeSchedule[dayIndex] || [];
-
-            return (
-              <div key={day} className="flex flex-col md:flex-row md:items-start gap-4">
-                <div className="w-32 font-medium text-zinc-300 pt-2">{day}</div>
-                <div className="flex-1 flex flex-wrap gap-3">
-                  {times.map((time: string, tIndex: number) => (
-                    <div key={tIndex} className="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-lg p-1">
-                      <input
-                        type="time"
-                        value={time}
-                        onChange={(e) => updateTimeSlot(dayIndex, tIndex, e.target.value)}
-                        onBlur={handleBlurTimeSlot}
-                        className="w-auto min-w-[5.5rem] bg-transparent text-base sm:text-sm text-white px-2 py-1 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeTimeSlot(dayIndex, tIndex)}
-                        className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-colors"
-                        title="Fjern tidspunkt"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => addTimeSlot(dayIndex)}
-                    className="flex items-center gap-1 text-sm bg-zinc-800/50 hover:bg-zinc-800 text-zinc-300 px-3 py-2 rounded-lg transition-colors border border-dashed border-zinc-700"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Legg til tid
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Sesongperioder */}
-        <div className="mt-10 p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-5">
-          <div>
-            <h3 className="text-lg font-medium text-white flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-zinc-300" />
-              Sesongperioder
-            </h3>
-            <p className="text-xs text-zinc-400 mt-1">
-              Datoer som ikke faller innenfor en periode bruker automatisk Lavsesong. Begge datoene (fra og til) inngår i perioden, og datounntak lenger ned har alltid prioritet over ukeplanen.
-            </p>
-          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end min-w-0">
             <div className="min-w-0">
@@ -1394,7 +1440,7 @@ export default function SettingsManager({
                                 season: e.target.value as SeasonKey,
                               })
                             }
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35"
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                           >
                             <option value="high">Høysesong</option>
                             <option value="low">Lavsesong</option>
@@ -1409,7 +1455,7 @@ export default function SettingsManager({
                               setEditingPeriod({ ...editingPeriod, label: e.target.value })
                             }
                             placeholder="Valgfritt navn"
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-white/35"
+                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-base sm:text-sm text-white focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -1507,11 +1553,26 @@ export default function SettingsManager({
               })}
             </div>
           )}
-        </div>
-        <h3 className="text-lg font-medium mb-4 border-b border-zinc-800 pb-2 mt-10">Spesielle datoer og unntak</h3>
-        <p className="text-sm text-zinc-400 mb-4">Overstyr åpningstider for enkeltdatoer (f.eks. helligdager eller ferier). For å stenge en hel dag, legg til datoen og fjern alle tidspunkter.</p>
-        
-        <div className="flex flex-col sm:flex-row gap-3 mb-6 min-w-0">
+              </section>
+
+              {/* Panel 3: Spesielle datoer og unntak */}
+              <section className="apple-surface rounded-2xl p-4 sm:p-6 w-full max-w-full overflow-hidden space-y-5">
+                <div>
+                  <h3 className="text-base sm:text-lg font-medium text-white flex flex-wrap items-center gap-2">
+                    <CalendarIcon className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <span>Spesielle datoer og unntak</span>
+                    {specialDates.length > 0 && (
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 border border-white/[0.1] tabular-nums">
+                        {specialDates.length}
+                      </span>
+                    )}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Overstyr åpningstider for enkeltdatoer (f.eks. helligdager eller ferier). For å stenge en hel dag, legg til datoen og fjern alle tidspunkter.
+                  </p>
+                </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 min-w-0">
           <input 
             type="date" 
             value={newOverrideDate}
@@ -1521,13 +1582,13 @@ export default function SettingsManager({
           <button 
             onClick={addOverrideDate}
             disabled={!newOverrideDate}
-            className="flex items-center justify-center gap-2 bg-zinc-800 text-white px-4 py-2 rounded-xl hover:bg-zinc-700 transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-2 bg-zinc-800 text-white px-4 py-2 rounded-xl hover:bg-zinc-700 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Legg til unntaksdato
           </button>
         </div>
 
-        <div className="mb-8 p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl">
+        <div className="p-4 sm:p-5 bg-zinc-950/50 border border-white/[0.08] rounded-xl">
           <h4 className="text-md font-medium text-zinc-200 mb-2 flex items-center gap-2">
             <CalendarIcon className="w-4 h-4 text-zinc-300" /> Feriemodus (steng datointervall)
           </h4>
@@ -1880,9 +1941,9 @@ export default function SettingsManager({
             })}
           </div>
         )}
-            </>
+              </section>
+            </div>
           )}
-        </div>
       </div>
     )}
       {activeSettingsTab === "tactical" && (
