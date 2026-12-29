@@ -266,6 +266,7 @@ export default function AdminDashboard() {
   const [disabledHeadsets, setDisabledHeadsets] = useState<string[]>([]);
   const [headsetPanelOpen, setHeadsetPanelOpen] = useState(false);
   const fetchDataRef = useRef<(() => Promise<void>) | null>(null);
+  const didInitialTabEffectRef = useRef(false);
 
   // Modals & Inspector
   const [inspectedBookingId, setInspectedBookingId] = useState<string | null>(null);
@@ -627,26 +628,47 @@ export default function AdminDashboard() {
     syncTabFromUrl();
     window.addEventListener("popstate", syncTabFromUrl);
 
-    const fetchData = async () => {
-      try {
-        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes, headsetsRes, meRes] = await Promise.all([
-          fetch("/api/admin/bookings"),
-          fetch("/api/experiences?include_test=true"),
-          fetch("/api/settings"),
-          fetch("/api/admin/closed-notes"),
-          fetch("/api/admin/headsets"),
-          fetch("/api/admin/me"),
-        ]);
+    let isMounted = true;
+    let inFlight = false;
+    let lastPollAt = 0;
+    let lastStaticRefreshAt = 0;
+    let meLoaded = false;
 
-        if (meRes.ok) {
+    const fetchData = async (options?: { includeStatic?: boolean; force?: boolean }) => {
+      const includeStatic = options?.includeStatic === true;
+      if (inFlight && !options?.force) return;
+      inFlight = true;
+      lastPollAt = Date.now();
+      if (includeStatic) {
+        lastStaticRefreshAt = lastPollAt;
+      }
+
+      try {
+        const shouldFetchMe = includeStatic && !meLoaded;
+        const [bookingsRes, experiencesRes, settingsRes, closedNotesRes, headsetsRes, meRes] =
+          await Promise.all([
+            fetch("/api/admin/bookings"),
+            includeStatic ? fetch("/api/experiences?include_test=true") : Promise.resolve(null),
+            includeStatic ? fetch("/api/settings") : Promise.resolve(null),
+            includeStatic ? fetch("/api/admin/closed-notes") : Promise.resolve(null),
+            includeStatic ? fetch("/api/admin/headsets") : Promise.resolve(null),
+            shouldFetchMe ? fetch("/api/admin/me") : Promise.resolve(null),
+          ]);
+
+        if (!isMounted) return;
+
+        if (meRes?.ok) {
           const meData = await meRes.json().catch(() => null);
+          if (!isMounted) return;
           if (meData?.user?.role) {
             setCurrentUserRole(meData.user.role);
+            meLoaded = true;
           }
         }
 
         if (bookingsRes.ok) {
           const data = await bookingsRes.json();
+          if (!isMounted) return;
           setBookings(data);
           setLoading(false);
 
@@ -672,8 +694,9 @@ export default function AdminDashboard() {
           isFirstLoad.current = false;
         }
 
-        if (experiencesRes.ok) {
+        if (experiencesRes?.ok) {
           const exps = await experiencesRes.json();
+          if (!isMounted) return;
           setExperiencesList(exps);
           const expsMap: Record<string, string> = {};
           exps.forEach((e: any) => {
@@ -682,8 +705,9 @@ export default function AdminDashboard() {
           setExperiencesMap(expsMap);
         }
 
-        if (settingsRes.ok) {
+        if (settingsRes?.ok) {
           const sett = await settingsRes.json();
+          if (!isMounted) return;
           if (sett?.pricing?.pricing) {
             setPricingTiers(sett.pricing.pricing);
           } else if (sett?.pricing && typeof sett.pricing === "object") {
@@ -698,8 +722,9 @@ export default function AdminDashboard() {
           );
         }
 
-        if (closedNotesRes.ok) {
+        if (closedNotesRes?.ok) {
           const notesPayload = await closedNotesRes.json();
+          if (!isMounted) return;
           setClosedDayNotes(
             notesPayload?.notes && typeof notesPayload.notes === "object"
               ? notesPayload.notes
@@ -707,8 +732,9 @@ export default function AdminDashboard() {
           );
         }
 
-        if (headsetsRes.ok) {
+        if (headsetsRes?.ok) {
           const headsetsPayload = await headsetsRes.json();
+          if (!isMounted) return;
           setDisabledHeadsets(normalizeDisabledHeadsets(headsetsPayload?.disabledHeadsets));
         }
 
@@ -716,23 +742,49 @@ export default function AdminDashboard() {
         fetchNotificationsCount();
       } catch (error) {
         console.error("Error fetching data:", error);
-        setLoading(false);
+        if (isMounted) setLoading(false);
+      } finally {
+        inFlight = false;
       }
     };
 
-    fetchDataRef.current = fetchData;
-    fetchData();
-    const intervalData = setInterval(fetchData, 10000);
-    const intervalTime = setInterval(() => setCurrentTime(Date.now()), 5000);
+    fetchDataRef.current = () => fetchData({ includeStatic: true, force: true });
+    void fetchData({ includeStatic: true });
+
+    const intervalData = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      void fetchData({ includeStatic: false });
+    }, 30000);
+
+    const intervalTime = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setCurrentTime(Date.now());
+    }, 5000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      setCurrentTime(now);
+      if (now - lastPollAt >= 10000) {
+        void fetchData({ includeStatic: now - lastStaticRefreshAt >= 120000 });
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
+      isMounted = false;
       window.removeEventListener("popstate", syncTabFromUrl);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearInterval(intervalData);
       clearInterval(intervalTime);
     };
   }, []);
 
   useEffect(() => {
+    if (!didInitialTabEffectRef.current) {
+      didInitialTabEffectRef.current = true;
+      return;
+    }
     if (activeTab === "upcoming" || activeTab === "archive") {
       fetchDataRef.current?.();
     }
